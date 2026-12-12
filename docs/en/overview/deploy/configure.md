@@ -4,7 +4,7 @@ This page lists some recommended subsequent deployment steps. Although not manda
 
 ## Configure Site in Admin Dashboard {#configure-site-in-admin-panel}
 
-The first user will be set as the administrator. After logging in, go to `{your-domain}/admin` to enter the admin dashboard, and it is recommended to configure the following:
+Create the administrator with `cloudreve admin create --email <email>`, which reads the password from the first line of stdin. After logging in, go to `{your-domain}/admin` to enter the admin dashboard, and it is recommended to configure the following:
 
 - Change or add `Site URL`;
 - Add or modify storage policies in `Storage Policies`;
