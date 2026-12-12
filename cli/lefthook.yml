@@ -1,0 +1,5 @@
+pre-commit:
+  commands:
+    check:
+      glob: "cli/**"
+      run: mise -C cli run check

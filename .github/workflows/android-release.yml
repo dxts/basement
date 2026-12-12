@@ -1,0 +1,156 @@
+name: Android Release
+
+# Tag `android-v*` builds the release APK + AAB and publishes them to a
+# GitHub release. If ANDROID_KEYSTORE_* secrets are configured the
+# artifacts are signed with the real release key; otherwise the debug
+# cert is used so APKs remain sideload-installable.
+on:
+  push:
+    tags: ['android-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GH_REPO: ${{ github.repository }}
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: [self-hosted, linux, x64]
+    defaults:
+      run:
+        working-directory: android
+    env:
+      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        # KERN job containers ship no JDK; self-heal installs whatever the
+        # distro calls default (Java 25 on Ubuntu 26.04), which Gradle 8.11
+        # rejects. Scan for an installed 17-21 JDK first, then install one.
+        run: |
+          set -e
+          scan_jdk() {
+            pathbindir=""
+            command -v java >/dev/null 2>&1 && pathbindir="$(dirname "$(command -v java)")"
+            for bindir in "$pathbindir" /usr/lib/jvm/*/bin /usr/java/*/bin \
+                "$RUNNER_TOOL_CACHE"/*/*/x64/bin "$RUNNER_TOOL_CACHE"/*/*/bin; do
+              [ -n "$bindir" ] && [ -x "$bindir/java" ] || continue
+              jv=$("$bindir/java" -version 2>&1 | sed -n 's/.*version "\([0-9][0-9]*\).*/\1/p' | head -1)
+              if [ -n "$jv" ] && [ "$jv" -ge 17 ] && [ "$jv" -le 21 ]; then
+                echo "$bindir"
+                return 0
+              fi
+            done
+            return 1
+          }
+          bindir=$(scan_jdk || true)
+          if [ -z "$bindir" ]; then
+            if command -v apt-get >/dev/null; then
+              apt-get update -qq
+              apt-get install -y -qq openjdk-21-jdk-headless || apt-get install -y -qq openjdk-17-jdk-headless
+            elif command -v apk >/dev/null; then
+              apk add --no-cache openjdk21 || apk add --no-cache openjdk17
+            elif command -v microdnf >/dev/null; then
+              microdnf install -y java-21-openjdk-headless || microdnf install -y java-17-openjdk-headless
+            fi
+            bindir=$(scan_jdk || true)
+          fi
+          if [ -n "$bindir" ]; then
+            export PATH="$bindir:$PATH"
+            echo "$bindir" >> "$GITHUB_PATH"
+          fi
+          java -version
+          echo "JAVA_HOME=$(cd "$(dirname "$(command -v java)")/.." && pwd)" >> "$GITHUB_ENV"
+
+      - name: Configure Gradle home
+        # KERN exports GRADLE_USER_HOME=/kern/cache/gradle, but on some
+        # runner hosts that tree is root-owned and uid-1000 jobs get EACCES
+        # when setup-gradle writes init.d. Use a writable per-job home,
+        # seed the same fleet mirror init script, and keep the warm
+        # dependency cache read-only via GRADLE_RO_DEP_CACHE when present.
+        run: |
+          set -e
+          gh="$RUNNER_TEMP/gradle-home"
+          mkdir -p "$gh/init.d"
+          cat > "$gh/init.d/kern-mirror.init.gradle" <<'GRADLE_INIT_EOF'
+          // KERN-managed: fleet Maven Central mirror. Do not edit — the runner
+          // rewrites this file on every job.
+          // Inserted FIRST everywhere Gradle resolves artifacts so repo.maven.apache.org
+          // becomes the fallback, not the default. Nothing is removed.
+          // KERN_MAVEN_MIRROR overrides the URL (e.g. a LAN pull-through cache).
+          def mirrorUrl = System.getenv('KERN_MAVEN_MIRROR') ?: 'https://maven-central.storage-download.googleapis.com/maven2/'
+          def addMirror
+          addMirror = { repos ->
+              if (repos.findByName('kern-central-mirror') == null) {
+                  // allowInsecureProtocol: the fleet LAN pull-through mirror is
+                  // plain http on the trusted segment; Gradle >= 7 refuses http
+                  // repos without the opt-in or every resolve fails outright.
+                  repos.maven { url mirrorUrl; name 'kern-central-mirror'; allowInsecureProtocol = true }
+                  def repo = repos.findByName('kern-central-mirror')
+                  repos.remove(repo)
+                  repos.add(0, repo)
+              }
+          }
+          gradle.settingsEvaluated { settings ->
+              try { addMirror(settings.pluginManagement.repositories) } catch (Throwable ignored) {}
+              try { addMirror(settings.dependencyResolutionManagement.repositories) } catch (Throwable ignored) {}
+              def mode = ''
+              try { mode = settings.dependencyResolutionManagement.repositoriesMode.get().name() } catch (Throwable ignored) {}
+              if (mode != 'FAIL_ON_PROJECT_REPOS') {
+                  settings.gradle.projectsLoaded {
+                      settings.gradle.rootProject { root ->
+                          root.allprojects { p ->
+                              addMirror(p.buildscript.repositories)
+                              addMirror(p.repositories)
+                          }
+                      }
+                  }
+              }
+          }
+          GRADLE_INIT_EOF
+          echo "GRADLE_USER_HOME=$gh" >> "$GITHUB_ENV"
+          if [ -d /kern/cache/gradle/caches/modules-2 ]; then
+            echo "GRADLE_RO_DEP_CACHE=/kern/cache/gradle/caches/modules-2" >> "$GITHUB_ENV"
+          fi
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode release keystore
+        if: ${{ env.KEYSTORE_B64 != '' }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          {
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.keystore"
+            echo "ANDROID_KEYSTORE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
+            echo "ANDROID_KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS }}"
+            echo "ANDROID_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}"
+          } >> "$GITHUB_ENV"
+
+      - name: Build release APK + AAB
+        run: ./gradlew :app:assembleRelease :app:bundleRelease --console=plain
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK=$(find app/build/outputs/apk/release -name 'app-release*.apk' | head -1)
+          AAB=$(find app/build/outputs/bundle/release -name 'app-release*.aab' | head -1)
+          cp "$APK" "cloudreve-${{ github.ref_name }}.apk"
+          cp "$AAB" "cloudreve-${{ github.ref_name }}.aab"
+          if [ -n "$ANDROID_KEYSTORE_FILE" ]; then
+            SIG_NOTE="Signed with the release key."
+          else
+            SIG_NOTE="Signed with the debug certificate — sideload-installable. Configure the ANDROID_KEYSTORE_* secrets to sign with a release key."
+          fi
+          gh release create "${{ github.ref_name }}" \
+            --title "Cloudreve Android ${{ github.ref_name }}" \
+            --notes "Cloudreve Android app. ${SIG_NOTE}" \
+            "cloudreve-${{ github.ref_name }}.apk" \
+            "cloudreve-${{ github.ref_name }}.aab"

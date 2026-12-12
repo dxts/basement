@@ -1,0 +1,45 @@
+name: Upstream Watch
+
+on:
+  schedule:
+    - cron: "17 3 * * *" # daily 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  watch:
+    runs-on: [self-hosted, linux, x64]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Ensure git worktree config
+        working-directory: .
+        run: '[ "$(git rev-parse --is-inside-work-tree 2>/dev/null || true)" = "true" ] || git -c core.bare=false config --worktree core.bare false'
+
+      - name: Ensure complete fork history
+        run: |
+          if [ "$(git rev-parse --is-shallow-repository 2>/dev/null || echo false)" = "true" ]; then
+            git fetch --unshallow origin
+          else
+            git fetch --tags --prune origin
+          fi
+          git fetch origin '+refs/heads/master:refs/remotes/origin/master'
+          echo "citation-scan commits: $(git rev-list --count origin/master)"
+
+      - name: Fetch upstream backend (divergence report)
+        run: |
+          git remote add upstream https://github.com/cloudreve/cloudreve.git || true
+          git fetch upstream master
+
+      - name: Scan upstream repos and update tracking issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/upstream_watch.py

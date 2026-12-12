@@ -1,0 +1,23 @@
+node_modules/
+dist/
+coverage/
+.artifacts/
+.runtime/
+mise.local.toml
+
+.ruff_cache/
+
+# Local planning and historical verification records
+/AGENTS.md
+/docs/cli-contract.md
+/docs/linux-validation.md
+/docs/parity.md
+/docs/parity/
+/docs/paths.md
+/docs/terminal-output.md
+/docs/validation.md
+
+# Root .gitignore's bare `output/` rule targets Go build dirs; the CLI's
+# source and test folders of the same name must stay tracked.
+!/src/output/
+!/tests/output/

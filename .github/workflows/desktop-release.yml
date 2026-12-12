@@ -1,0 +1,230 @@
+name: Desktop Release
+
+# Tag `desktop-v*` builds and publishes the Tauri desktop app for
+# Windows, macOS and Linux. Server releases stay on the `v*` tags
+# handled by release.yml (goreleaser).
+on:
+  push:
+    tags: ['desktop-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GH_REPO: ${{ github.repository }}
+
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  bundle:
+    strategy:
+      fail-fast: false
+      matrix:
+        ro: [[self-hosted, linux, x64], [self-hosted, windows, x64], [self-hosted, macos, x64]]
+    runs-on: ${{ matrix.ro }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: desktop/ui/yarn.lock
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev libgtk-3-dev librsvg2-dev patchelf libfuse2 fuse3
+
+      - name: Install UI dependencies
+        working-directory: desktop/ui
+        run: yarn install --frozen-lockfile
+
+      # Build + sign the sparse identity package that gives the NSIS-installed
+      # app package identity (Explorer context menu, packaged COM) without
+      # Developer Mode. The msix + public cert land in package/ and the NSIS
+      # hook (installer-hooks.nsh) files them into $INSTDIR when present.
+      - name: Build signed sparse identity package
+        if: runner.os == 'Windows'
+        # KERN's host executor has no pwsh shell — run the script through
+        # powershell.exe from a bash step instead (same pattern as release.yml).
+        shell: bash
+        env:
+          SPARSE_SIGNING_PFX_BASE64: ${{ secrets.SPARSE_SIGNING_PFX_BASE64 }}
+          SPARSE_SIGNING_PFX_PASSWORD: ${{ secrets.SPARSE_SIGNING_PFX_PASSWORD }}
+        run: |
+          cat > sparse-identity.ps1 <<'PS1EOF'
+          $ErrorActionPreference = 'Stop'
+          $ver = (Select-String -Path desktop/src-tauri/Cargo.toml -Pattern '^version = "([^"]+)"').Matches[0].Groups[1].Value
+          if ($ver.Split('.').Count -eq 3) { $ver = "$ver.0" }
+
+          $stage = New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\sparse-pkg"
+          $manifest = Get-Content desktop/package/AppxManifest.sparse.xml -Raw
+          $manifest = $manifest -replace '__VERSION__', $ver -replace '__ARCH__', 'x64'
+          [IO.File]::WriteAllText("$stage\AppxManifest.xml", $manifest, (New-Object System.Text.UTF8Encoding $true))
+          Copy-Item desktop/package/Images "$stage\Images" -Recurse
+
+          $makeappx = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object { $_.FullName } | Select-Object -Last 1
+          $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object { $_.FullName } | Select-Object -Last 1
+          if (-not $makeappx -or -not $signtool) {
+            Write-Host "Windows SDK tools missing; attempting winget install"
+            if (Get-Command winget -ErrorAction SilentlyContinue) {
+              winget install --id Microsoft.WindowsSDK.10.0.22621 -e --silent --accept-package-agreements --accept-source-agreements | Out-Null
+              $makeappx = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object { $_.FullName } | Select-Object -Last 1
+              $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object { $_.FullName } | Select-Object -Last 1
+            }
+          }
+          if (-not $makeappx -or -not $signtool) {
+            Write-Host "::warning::Windows SDK makeappx/signtool unavailable; skipping sparse identity package (Explorer shell integration will be degraded)"
+            exit 0
+          }
+          & $makeappx.FullName pack /o /d $stage /nv /p "$env:RUNNER_TEMP\Cloudreve-Identity.msix"
+          if ($LASTEXITCODE -ne 0) { throw "makeappx failed" }
+
+          $pfx = "$env:RUNNER_TEMP\sparse-sign.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SPARSE_SIGNING_PFX_BASE64))
+          & $signtool.FullName sign /fd SHA256 /f $pfx /p $env:SPARSE_SIGNING_PFX_PASSWORD "$env:RUNNER_TEMP\Cloudreve-Identity.msix"
+          if ($LASTEXITCODE -ne 0) { throw "signtool failed" }
+
+          # The signing cert must be an end-entity code-signing cert. A CA
+          # certificate (basicConstraints CA:true) makes WinVerifyTrust return
+          # 0x80096019 and every Add-AppxPackage of this msix fails 0x87EA0003.
+          $signCert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($pfx, $env:SPARSE_SIGNING_PFX_PASSWORD)
+          $bc = $signCert.Extensions | Where-Object { $_.Oid.Value -eq '2.5.29.19' }
+          if ($bc -and $bc.Format($false) -match 'Subject Type=CA') {
+            throw "sparse signing cert is a CA certificate; must be an end-entity code-signing cert"
+          }
+          $eku = $signCert.Extensions | Where-Object { $_.Oid.Value -eq '2.5.29.37' }
+          if (-not ($eku -and $eku.Format($false) -match '1\.3\.6\.1\.5\.5\.7\.3\.3')) {
+            throw "sparse signing cert lacks the codeSigning EKU"
+          }
+          # Export the public half of the same cert so the shipped .cer always
+          # matches the package signature (it previously went stale, which made
+          # trusted-store imports useless on end-user devices).
+          [IO.File]::WriteAllBytes("$PWD\desktop\package\cloudreve-identity.cer", $signCert.Export('Cert'))
+
+          Copy-Item "$env:RUNNER_TEMP\Cloudreve-Identity.msix" desktop/package/Cloudreve-Identity.msix -Force
+          PS1EOF
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File sparse-identity.ps1
+
+      # tauri-action is not used: it shells out to `npm install -g
+      # @tauri-apps/cli`, and KERN's bundled node runtime on the Linux
+      # runner is missing lib/node_modules (ENOENT). Mirror release.yml's
+      # proven path instead — fetch the pinned cargo-tauri binary, run
+      # `cargo tauri build`, upload bundles with gh.
+      - name: Install tauri-cli (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$RUNNER_OS" in
+            Linux) asset="cargo-tauri-x86_64-unknown-linux-gnu.tgz" ;;
+            macOS) asset="cargo-tauri-x86_64-apple-darwin.zip" ;;
+            *) echo "unsupported OS: $RUNNER_OS" >&2; exit 1 ;;
+          esac
+          tmp="$RUNNER_TEMP/tauri-cli"
+          mkdir -p "$tmp/bin"
+          curl -fsSL "https://github.com/tauri-apps/tauri/releases/download/tauri-cli-v2.12.4/$asset" -o "$tmp/$asset"
+          case "$asset" in
+            *.tgz) tar -xzf "$tmp/$asset" -C "$tmp" ;;
+            *.zip) unzip -o "$tmp/$asset" -d "$tmp" ;;
+          esac
+          mv "$tmp/cargo-tauri" "$tmp/bin/"
+          echo "$tmp/bin" >> "$GITHUB_PATH"
+
+      # Windows has no unzip; bsdtar handles the zip.
+      - name: Install tauri-cli (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          asset="cargo-tauri-x86_64-pc-windows-msvc.zip"
+          tmp="$RUNNER_TEMP/tauri-cli"
+          mkdir -p "$tmp/bin"
+          curl -fsSL "https://github.com/tauri-apps/tauri/releases/download/tauri-cli-v2.12.4/$asset" -o "$tmp/$asset"
+          # Git Bash's tar is GNU tar (no zip support, treats C: as a remote
+          # host). bsdtar from System32 handles both zip and drive paths.
+          "C:/Windows/System32/tar.exe" -xf "$tmp/$asset" -C "$tmp"
+          mv "$tmp/cargo-tauri.exe" "$tmp/bin/"
+          echo "$tmp/bin" >> "$GITHUB_PATH"
+
+      # `cargo tauri build` triggers beforeBuildCommand -> the UI build and
+      # signs updater artifacts when TAURI_SIGNING_PRIVATE_KEY is set.
+      # macOS builds `--bundles app` only: bundle_dmg.sh's Finder AppleScript
+      # cannot run in KERN's headless SSH session on the iMac (-10810), while
+      # the .app + .app.tar.gz targets work fine.
+      - name: Build desktop bundles
+        working-directory: desktop
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -e
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            # KERN's rust cache restores dead shim links (cargo.exe ->
+            # missing rustup.exe) - it poisoned work\_cache\cargo\bin
+            # first, then $USERPROFILE\.cargo\bin too. cargo-tauri spawns
+            # `cargo` via CreateProcess which dies on a dead link (os
+            # error 2), so probe candidates and export the first shim or
+            # toolchain binary that actually runs.
+            home="$(cygpath -u "${USERPROFILE:-$HOME}")"
+            for cand in \
+              "$home"/.rustup/toolchains/*/bin/cargo.exe \
+              "$home/.cargo/bin/cargo.exe" \
+              /c/Windows/System32/config/systemprofile/.rustup/toolchains/*/bin/cargo.exe \
+              /c/Windows/System32/config/systemprofile/.cargo/bin/cargo.exe; do
+              if [ -x "$cand" ] && "$cand" --version >/dev/null 2>&1; then
+                export CARGO="$(cygpath -w "$cand")"
+                export PATH="$(dirname "$cand"):$PATH"
+                break
+              fi
+            done
+            [ -z "${CARGO:-}" ] && { echo "::error::no working cargo found"; exit 1; }
+          fi
+          args=""
+          if [ "$RUNNER_OS" = "macOS" ]; then args="--bundles app"; fi
+          cargo tauri build $args
+
+      - name: Publish bundles to GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -e
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" \
+              --title "Cloudreve Desktop $TAG" \
+              --notes "Cloudreve Desktop for Linux, macOS, and Windows."
+          FILES=$(find desktop/target/release/bundle -type f \
+            \( -name '*.deb' -o -name '*.AppImage' \
+               -o -name '*.exe' -o -name '*.dmg' \
+               -o -name '*.app.tar.gz' -o -name '*.sig' \))
+          [ -n "$FILES" ]
+          echo "$FILES" | while read -r f; do
+            name="cloudreve-desktop-$(basename "$f")"
+            cp "$f" "$name"
+            gh release upload "$TAG" "$name" --clobber
+          done
+
+  updater-manifest:
+    needs: bundle
+    if: startsWith(github.ref_name, 'desktop-v')
+    runs-on: [self-hosted, linux, x64]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and publish latest.json
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: desktop/scripts/publish_updater_manifest.sh "$TAG"

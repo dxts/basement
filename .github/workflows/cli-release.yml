@@ -1,0 +1,67 @@
+name: CLI Release
+
+# Tag `cli-v*` builds and publishes the standalone `cr`/`cloudreve-cli`
+# binaries for Linux, macOS and Windows. Server releases stay on the `v*`
+# tags handled by release.yml; the tag must match cli/package.json, so a
+# release is always preceded by a version bump on master.
+on:
+  push:
+    tags: ['cli-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GH_REPO: ${{ github.repository }}
+
+# Never cancel an in-flight release — a canceled run can leave the
+# GitHub release half-populated. Re-tags queue instead.
+concurrency:
+  group: cli-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        ro: [[self-hosted, linux, x64], [self-hosted, windows, x64], [self-hosted, macos, x64]]
+    runs-on: ${{ matrix.ro }}
+    defaults:
+      run:
+        working-directory: cli
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+      - run: mise install
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - name: Verify tag matches package version
+        shell: bash
+        run: |
+          pkg=$(node -p "require('./package.json').version")
+          [ "${GITHUB_REF_NAME#cli-v}" = "$pkg" ] || {
+            echo "tag $GITHUB_REF_NAME must be cli-v$pkg (bump cli/package.json first)"
+            exit 1
+          }
+      - run: mise run release:build
+      - name: Publish binaries to GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -e
+          # The three matrix legs race to create the release: try to create,
+          # and fall back to "it already exists" if another leg won. Never
+          # mark it Latest - that slot belongs to the server (v*) releases
+          # (README links, desktop updater).
+          gh release create "$TAG" --latest=false \
+            --title "Cloudreve CLI ${TAG#cli-v}" \
+            --notes "Cloudreve CLI (\`cr\` / \`cloudreve-cli\`) standalone binaries. Install: https://github.com/${GITHUB_REPOSITORY}/blob/master/cli/README.md#install" \
+            2>/dev/null || gh release view "$TAG" >/dev/null
+          # No --clobber: a published asset is never replaced. Re-run only the
+          # failed legs; a leg that already uploaded fails here on purpose.
+          for f in .artifacts/release/*.tar.gz .artifacts/release/*.tar.gz.sha256; do
+            gh release upload "$TAG" "$f"
+          done
