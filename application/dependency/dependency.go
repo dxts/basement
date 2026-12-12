@@ -108,8 +108,6 @@ type Dep interface {
 	ShareClient() inventory.ShareClient
 	// AclClient Get a singleton inventory.AclClient instance for access DB ACL entry store.
 	AclClient() inventory.AclClient
-	// VasClient Get a singleton inventory.VasClient instance for credits, gift codes and grants.
-	VasClient() inventory.VasClient
 	// ActivityClient Get a singleton inventory.ActivityClient instance for the audit event store.
 	ActivityClient() inventory.ActivityClient
 	// AbuseReportClient Get a singleton inventory.AbuseReportClient instance for the abuse review queue.
@@ -173,7 +171,6 @@ type dependency struct {
 	fileClient            inventory.FileClient
 	shareClient           inventory.ShareClient
 	aclClient             inventory.AclClient
-	vasClient             inventory.VasClient
 	activityClient        inventory.ActivityClient
 	abuseReportClient     inventory.AbuseReportClient
 	ssoBindingClient      inventory.SsoBindingClient
@@ -848,15 +845,6 @@ func (d *dependency) AclClient() inventory.AclClient {
 
 	d.aclClient = inventory.NewAclClient(d.DBClient(), d.ConfigProvider().Database().Type)
 	return d.aclClient
-}
-
-func (d *dependency) VasClient() inventory.VasClient {
-	if d.vasClient != nil {
-		return d.vasClient
-	}
-
-	d.vasClient = inventory.NewVasClient(d.DBClient(), d.ConfigProvider().Database().Type)
-	return d.vasClient
 }
 
 func (d *dependency) ActivityClient() inventory.ActivityClient {

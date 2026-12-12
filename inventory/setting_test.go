@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// Settings added after an installation shipped (e.g. shop_nav, share_score_rate)
+// Settings added after an installation shipped
 // have no DB row; Set must insert them instead of silently updating zero rows.
 func TestSettingSetUpsertsMissingRows(t *testing.T) {
 	client := enttest.Open(t, "sqlite3", "file:"+t.Name()+"?mode=memory&cache=shared")
@@ -17,22 +17,22 @@ func TestSettingSetUpsertsMissingRows(t *testing.T) {
 	ctx := context.Background()
 
 	// New key: inserted, not silently dropped.
-	err := c.Set(ctx, map[string]string{"shop_nav": "1", "share_score_rate": "100"})
+	err := c.Set(ctx, map[string]string{"new_key_a": "1", "new_key_b": "100"})
 	require.NoError(t, err)
 
-	v, err := c.Get(ctx, "shop_nav")
+	v, err := c.Get(ctx, "new_key_a")
 	require.NoError(t, err)
 	require.Equal(t, "1", v)
 
-	got, err := c.Gets(ctx, []string{"shop_nav", "share_score_rate"})
+	got, err := c.Gets(ctx, []string{"new_key_a", "new_key_b"})
 	require.NoError(t, err)
-	require.Equal(t, "100", got["share_score_rate"])
+	require.Equal(t, "100", got["new_key_b"])
 
 	// Existing key: updated in place, still a single row.
-	err = c.Set(ctx, map[string]string{"shop_nav": "0"})
+	err = c.Set(ctx, map[string]string{"new_key_a": "0"})
 	require.NoError(t, err)
 
-	v, err = c.Get(ctx, "shop_nav")
+	v, err = c.Get(ctx, "new_key_a")
 	require.NoError(t, err)
 	require.Equal(t, "0", v)
 

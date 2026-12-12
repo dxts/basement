@@ -343,27 +343,17 @@ type Share struct {
 	Password       string `json:"password,omitempty"`
 	ListedPublicly bool   `json:"listed_publicly,omitempty"`
 	// Slug is the owner-defined custom link name, if set.
-	Slug           string `json:"slug,omitempty"`
-	ShareView      bool   `json:"share_view,omitempty"`
-	AllowUpload    bool   `json:"allow_upload,omitempty"`
-	AllowEdit      bool   `json:"allow_edit,omitempty"`
-	PreviewOnly    bool   `json:"preview_only,omitempty"`
-	UploadOnly     bool   `json:"upload_only,omitempty"`
-	Note           string `json:"note,omitempty"`
-	HideReadMe     bool   `json:"hide_readme,omitempty"`
+	Slug        string `json:"slug,omitempty"`
+	ShareView   bool   `json:"share_view,omitempty"`
+	AllowUpload bool   `json:"allow_upload,omitempty"`
+	AllowEdit   bool   `json:"allow_edit,omitempty"`
+	PreviewOnly bool   `json:"preview_only,omitempty"`
+	UploadOnly  bool   `json:"upload_only,omitempty"`
+	Note        string `json:"note,omitempty"`
+	HideReadMe  bool   `json:"hide_readme,omitempty"`
 
 	// Only viewable if explicitly unlocked by owner
 	SourceUri string `json:"source_uri,omitempty"`
-
-	// Points price for paid shares. Always visible so visitors can render
-	// the purchase gate.
-	Price int `json:"price,omitempty"`
-	// Paid is true when the requester is the owner, has purchased the
-	// share, or presented a valid resume ticket. Omitted for free shares.
-	Paid *bool `json:"paid,omitempty"`
-	// PurchaseTicket is the requester's resume credential; only set for
-	// the purchasing user, never for the owner or other visitors.
-	PurchaseTicket string `json:"purchase_ticket,omitempty"`
 
 	// FileCount is the linked file count of a multi-file share; 0 for
 	// legacy single-file shares.
@@ -387,7 +377,6 @@ func BuildShare(ctx context.Context, s *ent.Share, base *url.URL, hasher hashid.
 		Visited:           s.Views,
 		SourceType:        util.ToPtr(t),
 		PasswordProtected: s.Password != "",
-		Price:             s.PricePoints,
 	}
 
 	if unlocked {

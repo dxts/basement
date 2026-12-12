@@ -43,7 +43,6 @@ export function createOrUpdateShareLink(
       preview_only: setting.preview_only,
       upload_only: setting.upload_only,
       note: setting.note?.trim() || undefined,
-      price_points: setting.price_points ?? undefined,
       listed_publicly: setting.listed_publicly,
       slug: setting.slug?.trim() ?? "",
       downloads: setting.downloads && setting.downloads_val.value > 0 ? setting.downloads_val.value : undefined,

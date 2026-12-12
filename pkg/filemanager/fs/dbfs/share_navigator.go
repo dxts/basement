@@ -7,7 +7,6 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/cloudreve/Cloudreve/v4/application/constants"
 	"github.com/cloudreve/Cloudreve/v4/ent"
 	entfile "github.com/cloudreve/Cloudreve/v4/ent/file"
 	"github.com/cloudreve/Cloudreve/v4/inventory"
@@ -24,13 +23,8 @@ import (
 
 var (
 	ErrShareNotFound          = serializer.NewError(serializer.CodeNotFound, "Shared file does not exist", nil)
-	ErrNotPurchased           = serializer.NewError(serializer.CodePurchaseRequired, "You need to purchased this share", nil)
 	ErrShareDownloadDisabled  = serializer.NewError(serializer.CodeNoPermissionErr, "Download is disabled for this share", nil)
 	ErrShareOperationDisabled = serializer.NewError(serializer.CodeNoPermissionErr, "This operation is not allowed for this share", nil)
-)
-
-const (
-	PurchaseTicketHeader = constants.CrHeaderPrefix + "Purchase-Ticket"
 )
 
 // shareNavigatorCapability is the static capability superset of the share
@@ -43,14 +37,13 @@ var shareNavigatorCapability = &boolset.BooleanSet{}
 
 // NewShareNavigator creates a navigator for user's "shared" file system.
 func NewShareNavigator(u *ent.User, fileClient inventory.FileClient, shareClient inventory.ShareClient,
-	aclClient inventory.AclClient, vasClient inventory.VasClient, l logging.Logger, config *setting.DBFS, hasher hashid.Encoder) Navigator {
+	aclClient inventory.AclClient, l logging.Logger, config *setting.DBFS, hasher hashid.Encoder) Navigator {
 	n := &shareNavigator{
 		user:        u,
 		l:           l,
 		fileClient:  fileClient,
 		shareClient: shareClient,
 		aclClient:   aclClient,
-		vasClient:   vasClient,
 		config:      config,
 	}
 	n.baseNavigator = newBaseNavigator(fileClient, defaultFilter, u, hasher, config)
@@ -77,12 +70,8 @@ type (
 		// shared file matching the acting user. nil means no entry matched —
 		// capabilities then fall back to share props.
 		aclCaps        *boolset.BooleanSet
-		vasClient      inventory.VasClient
 		disableRecycle bool
 		persist        func()
-		// sharePaid is resolved at Root() and persisted with the navigator
-		// state: free shares, the owner, and buyers/ticket holders are true.
-		sharePaid bool
 	}
 
 	shareNavigatorState struct {
@@ -93,7 +82,6 @@ type (
 		Share           *ent.Share
 		Owner           *ent.User
 		AclCaps         *boolset.BooleanSet
-		SharePaid       bool
 	}
 )
 
@@ -108,7 +96,6 @@ func (n *shareNavigator) PersistState(kv cache.Driver, key string) {
 			Share:           n.share,
 			Owner:           n.owner,
 			AclCaps:         n.aclCaps,
-			SharePaid:       n.sharePaid,
 		}, ContextHintTTL)
 	}
 }
@@ -123,7 +110,6 @@ func (n *shareNavigator) RestoreState(s State) error {
 		n.share = state.Share
 		n.aclCaps = state.AclCaps
 		n.owner = state.Owner
-		n.sharePaid = state.SharePaid
 		return nil
 	}
 
@@ -178,7 +164,6 @@ func (n *shareNavigator) Root(ctx context.Context, path *fs.URI) (*File, error) 
 
 	// Share must be assigned before capabilities are derived from its props.
 	n.share = share
-	n.sharePaid = n.checkSharePaid(ctx, share)
 
 	// Resolve per-file ACL entries for non-owner visitors; matched rows
 	// replace the share-props capability set for this user.
@@ -521,7 +506,6 @@ func (n *shareNavigator) shareCapabilities() *boolset.BooleanSet {
 		}, bs)
 	}
 
-	n.stripUnpaid(bs)
 	return bs
 }
 
@@ -574,15 +558,6 @@ func (n *shareNavigator) propsCapabilities() *boolset.BooleanSet {
 	}
 
 	return bs
-}
-
-// stripUnpaid removes download/thumbnail capabilities for visitors who have
-// not paid for a priced share; listing stays so the paywall can render.
-func (n *shareNavigator) stripUnpaid(bs *boolset.BooleanSet) {
-	if n.share != nil && n.share.PricePoints > 0 && !n.sharePaid {
-		boolset.Set(int(NavigatorCapabilityDownloadFile), false, bs)
-		boolset.Set(int(NavigatorCapabilityGenerateThumb), false, bs)
-	}
 }
 
 // aclPermsToCapabilities maps ACL permission bits (read/create/update/delete)
@@ -648,11 +623,6 @@ func (n *shareNavigator) FollowTx(ctx context.Context) (func(), error) {
 func (n *shareNavigator) ExecuteHook(ctx context.Context, hookType fs.HookType, file *File) error {
 	switch hookType {
 	case fs.HookTypeBeforeDownload:
-		// Priced shares deny every entity fetch — previews included — until
-		// the visitor holds a purchase or a valid resume ticket.
-		if n.share != nil && n.share.PricePoints > 0 && !n.sharePaid {
-			return ErrNotPurchased
-		}
 		// Preview-only shares deny explicit downloads but still allow
 		// entity fetches for inline viewers.
 		if n.share != nil && n.share.Props != nil && n.share.Props.PreviewOnly {
@@ -665,36 +635,6 @@ func (n *shareNavigator) ExecuteHook(ctx context.Context, hookType fs.HookType, 
 		}
 	}
 	return nil
-}
-
-// checkSharePaid resolves whether the acting user may fetch entities of a
-// priced share. Free shares, the owner, existing buyers, and holders of a
-// valid resume ticket pass; everyone else — including anonymous users
-// without a ticket — is denied.
-func (n *shareNavigator) checkSharePaid(ctx context.Context, share *ent.Share) bool {
-	if share.PricePoints <= 0 || n.user.ID == share.Edges.User.ID {
-		return true
-	}
-	// Groups with the share-free bit (staff/VIP) bypass the paywall.
-	if inventory.EffectiveGroup(n.user) != nil &&
-		inventory.EffectiveGroup(n.user).Permissions.Enabled(int(types.GroupPermissionShareFree)) {
-		return true
-	}
-	if n.vasClient == nil {
-		return false
-	}
-	if ticket, ok := ctx.Value(PurchaseTicketCtxKey{}).(string); ok && ticket != "" {
-		if _, err := n.vasClient.SharePurchaseByTicket(ctx, share.ID, ticket); err == nil {
-			return true
-		}
-	}
-	if inventory.IsAnonymousUser(n.user) {
-		return false
-	}
-	if _, err := n.vasClient.SharePurchase(ctx, share.ID, n.user.ID); err == nil {
-		return true
-	}
-	return false
 }
 
 func (n *shareNavigator) Walk(ctx context.Context, levelFiles []*File, limit, depth int, f WalkFunc) error {

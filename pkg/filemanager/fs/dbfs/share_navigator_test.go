@@ -57,7 +57,7 @@ func newShareNavigatorForTest(t *testing.T, singleFile bool, userID int) (*share
 			private.ID: {secret.Name: secret},
 		},
 	}
-	n := NewShareNavigator(user, client, nil, nil, nil, nil, &setting.DBFS{}, nil).(*shareNavigator)
+	n := NewShareNavigator(user, client, nil, nil, nil, &setting.DBFS{}, nil).(*shareNavigator)
 	n.shareRoot = root
 	n.ownerRoot = root
 	n.owner = owner
@@ -103,7 +103,7 @@ func TestShareNavigatorSingleFileBoundary(t *testing.T) {
 							Share:           n.share,
 							Owner:           n.owner,
 						}
-						n = NewShareNavigator(n.user, client, nil, nil, nil, nil, &setting.DBFS{}, nil).(*shareNavigator)
+						n = NewShareNavigator(n.user, client, nil, nil, nil, &setting.DBFS{}, nil).(*shareNavigator)
 						require.NoError(t, n.RestoreState(state))
 					}
 

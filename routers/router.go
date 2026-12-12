@@ -574,11 +574,6 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 		// 回调接口
 		callback := v4.Group("callback")
 		{
-			// Stripe payment webhook — signature-verified in the service
-			callback.POST(
-				"stripe",
-				controllers.StripeWebhook,
-			)
 			// 远程策略上传回调
 			callback.POST(
 				"remote/:sessionID/:key",
@@ -1047,13 +1042,6 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 				controllers.FromQuery[sharesvc.ListPublicShareService](sharesvc.ListPublicShareParamCtx{}),
 				controllers.ListPublicShares,
 			)
-			// Purchase a paid share with credits
-			share.POST("purchase/:id",
-				middleware.LoginRequired(),
-				middleware.ShareHashID(),
-				controllers.FromUri[sharesvc.SharePurchaseService](sharesvc.SharePurchaseParamCtx{}),
-				controllers.PurchaseShare,
-			)
 			// List my shares
 			share.GET("",
 				middleware.LoginRequired(),
@@ -1423,56 +1411,6 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 					)
 				}
 
-				vas := admin.Group("vas", middleware.AdminSection(types.GroupPermissionAdminPayment))
-				{
-					// 列出礼品码
-					vas.GET("giftcode",
-						controllers.FromQuery[adminsvc.GiftCodeListService](adminsvc.GiftCodeListParamCtx{}),
-						controllers.AdminListGiftCodes,
-					)
-					// 生成礼品码
-					vas.PUT("giftcode",
-						middleware.RequiredScopes(types.ScopeAdminWrite),
-						controllers.FromJSON[adminsvc.CreateGiftCodeService](adminsvc.CreateGiftCodeParamCtx{}),
-						controllers.AdminCreateGiftCode,
-					)
-					// 删除礼品码
-					vas.DELETE("giftcode/:id",
-						middleware.RequiredScopes(types.ScopeAdminWrite),
-						controllers.FromUri[adminsvc.SingleGiftCodeService](adminsvc.SingleGiftCodeParamCtx{}),
-						controllers.AdminDeleteGiftCode,
-					)
-					// 手动调整用户积分
-					vas.POST("credit",
-						middleware.RequiredScopes(types.ScopeAdminWrite),
-						controllers.FromJSON[adminsvc.AdjustCreditService](adminsvc.AdjustCreditParamCtx{}),
-						controllers.AdminAdjustCredit,
-					)
-					// 列出商品
-					vas.GET("sku",
-						controllers.FromQuery[adminsvc.SkuListService](adminsvc.SkuListParamCtx{}),
-						controllers.AdminListSkus,
-					)
-					// 创建商品
-					vas.PUT("sku",
-						middleware.RequiredScopes(types.ScopeAdminWrite),
-						controllers.FromJSON[adminsvc.SkuUpsertService](adminsvc.SkuUpsertParamCtx{}),
-						controllers.AdminCreateSku,
-					)
-					// 更新商品
-					vas.PUT("sku/:id",
-						middleware.RequiredScopes(types.ScopeAdminWrite),
-						controllers.FromJSON[adminsvc.SkuUpsertService](adminsvc.SkuUpsertParamCtx{}),
-						controllers.AdminUpdateSku,
-					)
-					// 删除商品
-					vas.DELETE("sku/:id",
-						middleware.RequiredScopes(types.ScopeAdminWrite),
-						controllers.FromUri[adminsvc.SingleSkuService](adminsvc.SingleSkuParamCtx{}),
-						controllers.AdminDeleteSku,
-					)
-				}
-
 				event := admin.Group("event", middleware.AdminSection(types.GroupPermissionAdminEvents))
 				{
 					// 列出审计事件
@@ -1714,59 +1652,6 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 					)
 				}
 
-				// 积分与兑换
-				credit := user.Group("credit")
-				{
-					// 余额与权益
-					credit.GET("",
-						middleware.RequiredScopes(types.ScopeUserInfoRead),
-						controllers.FromQuery[usersvc.CreditService](usersvc.CreditParamCtx{}),
-						controllers.UserCredit,
-					)
-					// 积分流水
-					credit.GET("txns",
-						middleware.RequiredScopes(types.ScopeUserInfoRead),
-						controllers.FromQuery[usersvc.CreditTxnListService](usersvc.CreditTxnListParamCtx{}),
-						controllers.UserCreditTxns,
-					)
-					// 兑换礼品码
-					credit.POST("redeem",
-						middleware.RequiredScopes(types.ScopeUserInfoWrite),
-						middleware.RateLimitByIP("redeem", 20, time.Hour),
-						controllers.FromJSON[usersvc.RedeemGiftCodeService](usersvc.RedeemGiftCodeParamCtx{}),
-						controllers.UserRedeemGiftCode,
-					)
-				}
-
-				// 积分商城
-				shop := user.Group("shop")
-				{
-					// 列出商品
-					shop.GET("skus",
-						middleware.RequiredScopes(types.ScopeUserInfoRead),
-						controllers.FromQuery[usersvc.SkuListService](usersvc.SkuListParamCtx{}),
-						controllers.UserListSkus,
-					)
-					// 积分购买商品
-					shop.POST("purchase",
-						middleware.RequiredScopes(types.ScopeUserInfoWrite),
-						controllers.FromJSON[usersvc.PurchaseSkuService](usersvc.PurchaseSkuParamCtx{}),
-						controllers.UserPurchaseSku,
-					)
-					// 现金购买商品（托管收银台）
-					shop.POST("checkout",
-						middleware.RequiredScopes(types.ScopeUserInfoWrite),
-						middleware.RateLimitByIP("checkout", 20, time.Hour),
-						controllers.FromJSON[usersvc.CheckoutSessionService](usersvc.CheckoutSessionParamCtx{}),
-						controllers.UserCheckoutSession,
-					)
-					// 支付订单状态（触发兜底结算）
-					shop.GET("order/:id",
-						middleware.RequiredScopes(types.ScopeUserInfoRead),
-						controllers.FromUri[usersvc.PaymentOrderService](usersvc.PaymentOrderParamCtx{}),
-						controllers.UserPaymentOrder,
-					)
-				}
 			}
 
 			// WebDAV and devices

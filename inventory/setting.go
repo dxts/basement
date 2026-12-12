@@ -542,13 +542,6 @@ var DefaultSettings = map[string]string{
 	"mail_http_headers":                          ``,
 	"mail_http_body_tpl":                         `{"to": "{to}", "from": "{from}", "subject": "{subject}", "html": "{body}", "reply_to": "{reply_to}"}`,
 	"ban_time":                                   `604800`,
-	"shop_nav":                                   `1`,
-	"share_score_rate":                           `100`,
-	"payment_stripe_enabled":                     `0`,
-	"payment_stripe_secret_key":                  ``,
-	"payment_stripe_webhook_secret":              ``,
-	"payment_stripe_publishable_key":             ``,
-	"payment_stripe_currency":                    `usd`,
 	"maxEditSize":                                `52428800`,
 	"archive_timeout":                            `600`,
 	"upload_session_timeout":                     `86400`,
@@ -767,14 +760,12 @@ var DefaultSettings = map[string]string{
 }
 
 var RedactedSettings = map[string]struct{}{
-	"encrypt_master_key":            {},
-	"secret_key":                    {},
-	"oidc_signing_private_key":      {},
-	"sso_client_secret":             {},
-	"qq_connect_app_secret":         {},
-	"wechat_connect_app_secret":     {},
-	"payment_stripe_secret_key":     {},
-	"payment_stripe_webhook_secret": {},
+	"encrypt_master_key":        {},
+	"secret_key":                {},
+	"oidc_signing_private_key":  {},
+	"sso_client_secret":         {},
+	"qq_connect_app_secret":     {},
+	"wechat_connect_app_secret": {},
 }
 
 func init() {

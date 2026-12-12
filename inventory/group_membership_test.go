@@ -253,32 +253,6 @@ func TestAclEffectivePermissionsMultiGroup(t *testing.T) {
 	require.True(t, res.Enabled(int(types.AclPermCreate)))
 }
 
-func TestApplyGroupGrantAddsMembership(t *testing.T) {
-	client := enttest.Open(t, "sqlite3", "file:"+t.Name()+"?mode=memory&cache=shared")
-	t.Cleanup(func() { require.NoError(t, client.Close()) })
-	ctx := context.Background()
-
-	base := client.Group.Create().SetName("base").SetPermissions(permSet()).SaveX(ctx)
-	vip := client.Group.Create().SetName("vip").SetPermissions(permSet(types.GroupPermissionWebDAV)).SaveX(ctx)
-	u := client.User.Create().SetEmail("v@example.com").SetNick("v").SetGroup(base).SaveX(ctx)
-
-	vc := NewVasClient(client, conf.SQLiteDB).(*vasClient)
-	require.NoError(t, vc.applyGroupGrant(ctx, u.ID, vip.ID, 3600))
-
-	// Primary group untouched; membership created with expiry.
-	u2 := client.User.GetX(ctx, u.ID)
-	require.Equal(t, base.ID, u2.GroupUsers)
-	ms := client.GroupMembership.Query().AllX(ctx)
-	require.Len(t, ms, 1)
-	require.Equal(t, vip.ID, ms[0].GroupID)
-	require.NotNil(t, ms[0].Expires)
-
-	// Re-purchase extends rather than duplicating.
-	require.NoError(t, vc.applyGroupGrant(ctx, u.ID, vip.ID, 7200))
-	ms = client.GroupMembership.Query().AllX(ctx)
-	require.Len(t, ms, 1)
-}
-
 func TestListUsersGroupFilterIncludesMemberships(t *testing.T) {
 	client := enttest.Open(t, "sqlite3", "file:"+t.Name()+"?mode=memory&cache=shared")
 	t.Cleanup(func() { require.NoError(t, client.Close()) })

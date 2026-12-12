@@ -44,9 +44,6 @@ type (
 	// IsDownloadCtxKey marks the request as an explicit file download (as
 	// opposed to an inline preview fetch). Navigator hooks consult it.
 	IsDownloadCtxKey struct{}
-	// PurchaseTicketCtxKey carries a paid-share resume ticket used to
-	// restore download access after session loss.
-	PurchaseTicketCtxKey struct{}
 	// ExpectedSourceIDsCtxKey carries source-file identity preconditions
 	// for move/copy/rename: a []int positionally aligned with the source
 	// URI list. An entry of 0 disables the check for that position (#3565).
@@ -103,7 +100,6 @@ type DBFSDependencies struct {
 	FileClient          inventory.FileClient
 	ShareClient         inventory.ShareClient
 	AclClient           inventory.AclClient
-	VasClient           inventory.VasClient
 	ActivityClient      inventory.ActivityClient
 	UserClient          inventory.UserClient
 	StoragePolicyClient inventory.StoragePolicyClient
@@ -125,7 +121,6 @@ func NewDatabaseFS(u *ent.User, deps DBFSDependencies) fs.FileSystem {
 		fileClient:          deps.FileClient,
 		shareClient:         deps.ShareClient,
 		aclClient:           deps.AclClient,
-		vasClient:           deps.VasClient,
 		activityClient:      deps.ActivityClient,
 		l:                   deps.Logger,
 		ls:                  deps.LockSystem,
@@ -199,7 +194,6 @@ type DBFS struct {
 	storagePolicyClient inventory.StoragePolicyClient
 	shareClient         inventory.ShareClient
 	aclClient           inventory.AclClient
-	vasClient           inventory.VasClient
 	activityClient      inventory.ActivityClient
 	directLinkClient    inventory.DirectLinkClient
 	l                   logging.Logger
@@ -381,11 +375,6 @@ func (f *DBFS) Capacity(ctx context.Context, u *ent.User) (*fs.Capacity, error) 
 	res.Used = f.user.Storage
 	res.Total = requesterGroup.MaxStorage
 
-	if f.vasClient != nil {
-		if bonus, err := f.vasClient.StorageBonus(ctx, u.ID); err == nil {
-			res.Total += bonus
-		}
-	}
 	return res, nil
 }
 
@@ -1058,7 +1047,7 @@ func (f *DBFS) getNavigator(ctx context.Context, path *fs.URI, requiredCapabilit
 		case constants.FileSystemMy:
 			n = NewMyNavigator(f.user, f.fileClient, f.userClient, f.l, config, f.hasher)
 		case constants.FileSystemShare:
-			n = NewShareNavigator(f.user, f.fileClient, f.shareClient, f.aclClient, f.vasClient, f.l, config, f.hasher)
+			n = NewShareNavigator(f.user, f.fileClient, f.shareClient, f.aclClient, f.l, config, f.hasher)
 		case constants.FileSystemTrash:
 			n = NewTrashNavigator(f.user, f.fileClient, f.l, config, f.hasher)
 		case constants.FileSystemSharedWithMe:

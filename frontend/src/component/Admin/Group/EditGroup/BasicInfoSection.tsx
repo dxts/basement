@@ -179,7 +179,6 @@ const BasicInfoSection = () => {
                       [GroupPermission.admin_storage, "group.sectionStorage"],
                       [GroupPermission.admin_queue, "group.sectionQueue"],
                       [GroupPermission.admin_settings, "group.sectionSettings"],
-                      [GroupPermission.admin_payment, "group.sectionPayment"],
                       [GroupPermission.admin_events, "group.sectionEvents"],
                       [GroupPermission.admin_reports, "group.sectionReports"],
                     ] as [number, string][]

@@ -10,8 +10,6 @@ import SessionManager from "../../../session";
 import { GroupBS } from "../../../session/utils.ts";
 import BoxMultiple from "../../Icons/BoxMultiple.tsx";
 import BoxMultipleFilled from "../../Icons/BoxMultipleFilled.tsx";
-import BuildingShop from "../../Icons/BuildingShop.tsx";
-import BuildingShopFilled from "../../Icons/BuildingShopFilled.tsx";
 import CloudDownload from "../../Icons/CloudDownload.tsx";
 import CloudDownloadOutlined from "../../Icons/CloudDownloadOutlined.tsx";
 import CubeSync from "../../Icons/CubeSync.tsx";
@@ -83,12 +81,6 @@ const RemoteDownloadNavigationItem: NavigationItem = {
   label: "navbar.remoteDownload",
   icon: [CloudDownload, CloudDownloadOutlined],
   path: "/downloads",
-};
-
-const ShopNavigationItem: NavigationItem = {
-  label: "navbar.shop",
-  icon: [BuildingShopFilled, BuildingShop],
-  path: "/shop",
 };
 
 // Public share directory — rendered for anonymous visitors too.
@@ -258,7 +250,6 @@ AdminPageNavigation.displayName = "AdminPageNavigation";
 
 const PageNavigation = () => {
   const appPromotionEnabled = useAppSelector((state) => state.siteConfig.basic.config.app_promotion);
-  const shopNavEnabled = useAppSelector((state) => state.siteConfig.basic.config.shop_nav !== false);
   const user = SessionManager.currentLoginOrNull();
   const isAdmin = useMemo(() => {
     return isAnyAdmin(GroupBS(user?.user));
@@ -284,7 +275,6 @@ const PageNavigation = () => {
             {connectEnabled && <SideNavItemComponent item={ConnectNavigationItem} />}
             <SideNavItemComponent item={TaskNavigationItem} />
             {remoteDownloadEnabled && <SideNavItemComponent item={RemoteDownloadNavigationItem} />}
-            {shopNavEnabled && <SideNavItemComponent item={ShopNavigationItem} />}
           </>
         </Box>
       )}

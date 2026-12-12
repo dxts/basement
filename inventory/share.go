@@ -74,9 +74,8 @@ type (
 		FileID          int
 		// FileIDs is the full set of a multi-file share, anchor included.
 		// Create-only: an existing share's file set never changes.
-		FileIDs     []int
-		Props       *types.ShareProps
-		PricePoints int
+		FileIDs []int
+		Props   *types.ShareProps
 		// Slug is the owner-defined custom link name. nil = leave
 		// unchanged (update) or unset (create); "" clears an existing
 		// slug; any other value sets it. Validation lives in the service
@@ -163,7 +162,6 @@ func (c *shareClient) Upsert(ctx context.Context, params *CreateShareParams) (*e
 		} else {
 			createQuery.ClearPassword()
 		}
-		createQuery.SetPricePoints(params.PricePoints)
 		createQuery.SetListedPublicly(params.ListedPublicly)
 		if params.Slug != nil {
 			if *params.Slug == "" {
@@ -190,9 +188,6 @@ func (c *shareClient) Upsert(ctx context.Context, params *CreateShareParams) (*e
 	}
 	if params.Props != nil {
 		query.SetProps(params.Props)
-	}
-	if params.PricePoints > 0 {
-		query.SetPricePoints(params.PricePoints)
 	}
 	if params.ListedPublicly {
 		query.SetListedPublicly(true)

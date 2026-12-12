@@ -92,11 +92,6 @@ func EncodeGroupID(encoder Encoder, uid int) string {
 	return encodeID(encoder, uid, GroupID)
 }
 
-// EncodePaymentID encode payment id to hash id
-func EncodePaymentID(encoder Encoder, uid int) string {
-	return encodeID(encoder, uid, PaymentID)
-}
-
 // EncodeFileID encode file id to hash id
 func EncodeFileID(encoder Encoder, uid int) string {
 	return encodeID(encoder, uid, FileID)
@@ -145,11 +140,6 @@ func EncodeSourceLinkID(encoder Encoder, id int) string {
 // EncodeInvitationCodeID encode invitation code id to hash id
 func EncodeInvitationCodeID(encoder Encoder, id int) string {
 	return encodeID(encoder, id, InvitationCodeID)
-}
-
-// EncodeSkuID encode sku id to hash id
-func EncodeSkuID(encoder Encoder, id int) string {
-	return encodeID(encoder, id, SkuID)
 }
 
 func FromContext(c context.Context) int {

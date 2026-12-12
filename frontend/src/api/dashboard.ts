@@ -617,7 +617,6 @@ export interface Share extends CommonMixin {
   downloads?: number;
   expires?: string;
   remain_downloads?: number;
-  price?: number;
   edges: {
     user?: User;
     file?: File;
@@ -668,52 +667,6 @@ export interface UpsertOAuthClientService {
   client: OAuthClient;
 }
 
-export interface GiftCode {
-  id: number;
-  code: string;
-  type: "points" | "storage" | "group" | "traffic" | "stream_traffic";
-  amount: number;
-  duration?: number;
-  used_by_id?: number;
-  used_at?: string;
-  des?: string;
-  created_at: string;
-  edges?: {
-    redeemer?: {
-      id: number;
-      email: string;
-      nick: string;
-    };
-  };
-}
-
-export interface GiftCodeListResponse {
-  codes: GiftCode[];
-  total: number;
-}
-
-export interface Sku {
-  id: number;
-  name: string;
-  type: "storage" | "group" | "traffic" | "stream_traffic";
-  amount: number;
-  duration?: number;
-  price?: number;
-  points?: number;
-  label?: string;
-  des?: string;
-  name_i18n?: { [lang: string]: string };
-  des_i18n?: { [lang: string]: string };
-  enabled: boolean;
-  weight: number;
-  created_at?: string;
-  updated_at?: string;
-}
-
-export interface SkuUpsertService {
-  sku: Sku;
-}
-
 export interface ActivityEvent {
   id: string;
   type: number;
@@ -730,20 +683,6 @@ export interface ActivityEvent {
 export interface ActivityEventListResponse {
   events: ActivityEvent[];
   total: number;
-}
-
-export interface CreateGiftCodeService {
-  type: "points" | "storage" | "group" | "traffic" | "stream_traffic";
-  amount: number;
-  duration?: number;
-  qty: number;
-  des?: string;
-}
-
-export interface AdjustCreditService {
-  email: string;
-  delta: number;
-  des?: string;
 }
 
 export type AbuseTargetType = "share" | "user";

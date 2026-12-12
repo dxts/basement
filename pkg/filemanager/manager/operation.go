@@ -418,7 +418,6 @@ func (l *manager) CreateOrUpdateShare(ctx context.Context, paths []*fs.URI, args
 		RemainDownloads: args.RemainDownloads,
 		Existed:         existed,
 		Props:           props,
-		PricePoints:     args.PricePoints,
 		ListedPublicly:  args.ListedPublicly && password == "",
 		Slug:            args.Slug,
 	})

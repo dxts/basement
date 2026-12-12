@@ -6,14 +6,10 @@ import {
   AbuseReportListResponse,
   ReportAbuseService,
   UpdateAbuseReportService,
-  AdjustCreditService,
   AdminListGroupResponse,
   AdminListService,
   ListShareResponse as AdminListShareResponse,
   StoragePolicy as AdminStoragePolicy,
-  CreateGiftCodeService,
-  GiftCode,
-  GiftCodeListResponse,
   BatchIDService,
   CleanupTaskService,
   CreateStoragePolicyCorsService,
@@ -39,7 +35,6 @@ import {
   QueueMetric,
   SetSettingService,
   Share as ShareEnt,
-  Sku,
   Task,
   TestNodeDownloaderService,
   TestNodeService,
@@ -102,9 +97,6 @@ import { CaptchaResponse, SiteConfig } from "./site.ts";
 import {
   AppRegistration,
   Capacity,
-  CheckoutSession,
-  CreditInfo,
-  CreditTxnList,
   FinishPasskeyLoginService,
   FinishPasskeyRegistrationService,
   GrantResponse,
@@ -114,13 +106,11 @@ import {
   PasskeyCredentialOption,
   PasswordLoginRequest,
   PatchUserSetting,
-  PaymentOrder,
   PrepareLoginResponse,
   PreparePasskeyLoginResponse,
   RefreshTokenRequest,
   ResetPasswordService,
   SendResetEmailService,
-  ShopSku,
   SignUpService,
   SmsBindRequest,
   SmsLoginRequest,
@@ -131,7 +121,6 @@ import {
   User,
   UserSettings,
 } from "./user.ts";
-import CrUri, { Filesystem } from "../util/uri.ts";
 import {
   ArchiveWorkflowService,
   DownloadWorkflowService,
@@ -331,23 +320,11 @@ export function getFileList(req: ListFileService, skipSnackbar = true): ThunkRes
 
 export function getFileThumb(path: string, contextHint?: string): ThunkResponse<FileThumbResponse> {
   return async (dispatch, _getState) => {
-    const params: Record<string, string> = { uri: path };
-    try {
-      const uri = new CrUri(path);
-      if (uri.fs() == Filesystem.share) {
-        const ticket = getSharePurchaseTicket(uri.id());
-        if (ticket) {
-          params.purchase_ticket = ticket;
-        }
-      }
-    } catch {
-      // non-CrUri inputs fall through unchanged
-    }
     return await dispatch(
       send(
         "/file/thumb",
         {
-          params,
+          params: { uri: path },
           method: "GET",
           headers: contextHint
             ? {
@@ -749,48 +726,6 @@ export function sendDeleteShares(ids: string[]): ThunkResponse<void> {
   };
 }
 
-const shareTicketKey = (shareId: string) => `cloudreve.share_ticket.${shareId}`;
-
-export const getSharePurchaseTicket = (shareId: string): string | undefined => {
-  try {
-    return localStorage.getItem(shareTicketKey(shareId)) ?? undefined;
-  } catch {
-    return undefined;
-  }
-};
-
-export const setSharePurchaseTicket = (shareId: string, ticket: string) => {
-  try {
-    localStorage.setItem(shareTicketKey(shareId), ticket);
-  } catch {
-    // storage unavailable; resume simply won't survive a reload
-  }
-};
-
-export interface SharePurchaseResponse {
-  ticket: string;
-}
-
-export function purchaseShare(id: string): ThunkResponse<SharePurchaseResponse> {
-  return async (dispatch, _getState) => {
-    const res = await dispatch(
-      send<SharePurchaseResponse>(
-        "/share/purchase/" + id,
-        {
-          method: "POST",
-        },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-    if (res?.ticket) {
-      setSharePurchaseTicket(id, res.ticket);
-    }
-    return res;
-  };
-}
-
 export function getShareInfo(
   id: string,
   password?: string,
@@ -802,10 +737,6 @@ export function getShareInfo(
     const query = new URLSearchParams();
     if (password && password != "") {
       query.set("password", password);
-    }
-    const purchaseTicket = getSharePurchaseTicket(id);
-    if (purchaseTicket) {
-      query.set("purchase_ticket", purchaseTicket);
     }
     if (count_views) {
       query.set("count_views", "true");
@@ -828,11 +759,6 @@ export function getShareInfo(
         },
       ),
     );
-    // Persist the server-issued resume ticket so entity/thumb downloads keep
-    // working for buyers who purchased on another device or browser.
-    if (res?.purchase_ticket) {
-      setSharePurchaseTicket(id, res.purchase_ticket);
-    }
     return res;
   };
 }
@@ -856,21 +782,6 @@ export function sendCreateFile(req: CreateFileService): ThunkResponse<FileRespon
 
 export function getFileEntityUrl(req: FileURLService): ThunkResponse<FileURLResponse> {
   return async (dispatch, _getState) => {
-    // Attach the stored purchase ticket for share URIs so paid-share
-    // downloads resume without a session.
-    if (!req.purchase_ticket && req.uris.length > 0) {
-      try {
-        const uri = new CrUri(req.uris[0]);
-        if (uri.fs() == Filesystem.share) {
-          const ticket = getSharePurchaseTicket(uri.id());
-          if (ticket) {
-            req = { ...req, purchase_ticket: ticket };
-          }
-        }
-      } catch {
-        // non-CrUri inputs fall through unchanged
-      }
-    }
     return await dispatch(
       send(
         "/file/url",
@@ -3028,188 +2939,6 @@ export function sendRebuildFTSIndex(req: RebuildFTSIndexWorkflowService): ThunkR
   };
 }
 
-export function getCredit(): ThunkResponse<CreditInfo> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        "/user/credit",
-        { method: "GET" },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export function getCreditTxns(page: number, pageSize: number): ThunkResponse<CreditTxnList> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        `/user/credit/txns?page=${page}&page_size=${pageSize}`,
-        { method: "GET" },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export function redeemGiftCode(code: string): ThunkResponse<GiftCode> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        "/user/credit/redeem",
-        { method: "POST", data: { code } },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export function adminListGiftCodes(page: number, pageSize: number): ThunkResponse<GiftCodeListResponse> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        `/admin/vas/giftcode?page=${page}&page_size=${pageSize}`,
-        { method: "GET" },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export function adminCreateGiftCode(args: CreateGiftCodeService): ThunkResponse<GiftCode[]> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        "/admin/vas/giftcode",
-        { method: "PUT", data: args },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export function adminDeleteGiftCode(id: number): ThunkResponse<void> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        `/admin/vas/giftcode/${id}`,
-        { method: "DELETE" },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export function getShopSkus(): ThunkResponse<ShopSku[]> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        "/user/shop/skus",
-        { method: "GET" },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export function purchaseSku(sku: string): ThunkResponse<CreditInfo> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        "/user/shop/purchase",
-        { method: "POST", data: { sku } },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export function checkoutSku(sku: string): ThunkResponse<CheckoutSession> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        "/user/shop/checkout",
-        { method: "POST", data: { sku } },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export function getPaymentOrder(id: string): ThunkResponse<PaymentOrder> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        `/user/shop/order/${id}`,
-        { method: "GET" },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export function adminListSkus(): ThunkResponse<Sku[]> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        "/admin/vas/sku",
-        { method: "GET" },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export function adminUpsertSku(sku: Sku): ThunkResponse<Sku> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        sku.id > 0 ? `/admin/vas/sku/${sku.id}` : "/admin/vas/sku",
-        { method: "PUT", data: { sku } },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export function adminDeleteSku(id: number): ThunkResponse<void> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        `/admin/vas/sku/${id}`,
-        { method: "DELETE" },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
 export function adminListEvents(args: {
   page: number;
   pageSize: number;
@@ -3319,16 +3048,3 @@ export function adminUpdateAbuseReport(id: string, args: UpdateAbuseReportServic
   };
 }
 
-export function adminAdjustCredit(args: AdjustCreditService): ThunkResponse<void> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        "/admin/vas/credit",
-        { method: "POST", data: args },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}

@@ -269,15 +269,6 @@ const ShareList = () => {
                     {t("share.downloads")}
                   </TableSortLabel>
                 </NoWrapTableCell>
-                <NoWrapTableCell width={100}>
-                  <TableSortLabel
-                    active={orderBy === "price"}
-                    direction={orderBy === "price" ? direction : "asc"}
-                    onClick={onSortClick("price")}
-                  >
-                    {t("share.price")}
-                  </TableSortLabel>
-                </NoWrapTableCell>
                 <NoWrapTableCell width={150}>{t("share.autoExpire")}</NoWrapTableCell>
                 <NoWrapTableCell width={150}>{t("share.owner")}</NoWrapTableCell>
                 <NoWrapTableCell width={180}>

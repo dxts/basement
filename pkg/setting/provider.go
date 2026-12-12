@@ -48,8 +48,6 @@ type (
 		ForgotPasswordCaptchaEnabled(ctx context.Context) bool
 		// AbuseCaptchaEnabled returns true if abuse reports require captcha.
 		AbuseCaptchaEnabled(ctx context.Context) bool
-		// ShopNavEnabled returns true if the sidebar should show the Shop entry.
-		ShopNavEnabled(ctx context.Context) bool
 		// CaptchaType returns the type of captcha used.
 		CaptchaType(ctx context.Context) CaptchaType
 		// ReCaptcha returns the Google reCaptcha settings.
@@ -320,25 +318,9 @@ type (
 		// Announcement returns the site-wide markdown announcement shown to
 		// logged-in users. "" disables the announcement modal.
 		Announcement(ctx context.Context) string
-		// ShareScoreRate returns the fraction (0..1) of a paid share's
-		// points price the owner receives as income.
-		ShareScoreRate(ctx context.Context) float64
-		// Payment returns the cash-checkout (Stripe) configuration.
-		Payment(ctx context.Context) *PaymentSettings
 	}
 	UseFirstSiteUrlCtxKey = struct{}
 )
-
-// PaymentSettings carries the Stripe cash-checkout configuration. Enabled
-// requires a secret key; the webhook secret is required before webhook
-// fulfillment is accepted.
-type PaymentSettings struct {
-	Enabled        bool
-	SecretKey      string
-	WebhookSecret  string
-	PublishableKey string
-	Currency       string
-}
 
 // NewProvider creates a new setting provider.
 func NewProvider(root SettingStoreAdapter) Provider {
@@ -1015,25 +997,6 @@ func (s *settingProvider) ForgotPasswordCaptchaEnabled(ctx context.Context) bool
 
 func (s *settingProvider) AbuseCaptchaEnabled(ctx context.Context) bool {
 	return s.getBoolean(ctx, "abuse_captcha", true)
-}
-
-func (s *settingProvider) ShopNavEnabled(ctx context.Context) bool {
-	return s.getBoolean(ctx, "shop_nav", true)
-}
-
-func (s *settingProvider) ShareScoreRate(ctx context.Context) float64 {
-	return s.getFloat64(ctx, "share_score_rate", 100) / 100
-}
-
-// Payment implements Provider.Payment.
-func (s *settingProvider) Payment(ctx context.Context) *PaymentSettings {
-	return &PaymentSettings{
-		Enabled:        s.getBoolean(ctx, "payment_stripe_enabled", false),
-		SecretKey:      s.getString(ctx, "payment_stripe_secret_key", ""),
-		WebhookSecret:  s.getString(ctx, "payment_stripe_webhook_secret", ""),
-		PublishableKey: s.getString(ctx, "payment_stripe_publishable_key", ""),
-		Currency:       s.getString(ctx, "payment_stripe_currency", "usd"),
-	}
 }
 
 func (s *settingProvider) AuthnEnabled(ctx context.Context) bool {

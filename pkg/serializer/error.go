@@ -201,14 +201,10 @@ const (
 	CodeSlavePingMaster = 40060
 	// Cloudreve 版本不一致
 	CodeVersionMismatch = 40061
-	// 积分不足
-	CodeInsufficientCredit = 40062
 	// 用户组冲突
 	CodeGroupConflict = 40063
 	// 当前已处于此用户组中
 	CodeGroupInvalid = 40064
-	// 兑换码无效
-	CodeInvalidGiftCode = 40065
 	// 已绑定了对应账号
 	CodeOpenIDBindConflict = 40066
 	// 对应账号已被绑定其他账号
@@ -243,8 +239,6 @@ const (
 	CodeBatchOperationNotFullyCompleted = 40081
 	// CodeOwnerOnly owner operation only
 	CodeOwnerOnly = 40082
-	// CodePurchaseRequired purchase required
-	CodePurchaseRequired = 40083
 	// CodeManagedAccountMinimumOpenID managed account minimum openid
 	CodeManagedAccountMinimumOpenID = 40084
 	// CodeAmountTooSmall amount too small

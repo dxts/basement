@@ -91,9 +91,6 @@ const ShareRow = ({
           <Skeleton variant="text" width={50} />
         </NoWrapTableCell>
         <NoWrapTableCell>
-          <Skeleton variant="text" width={50} />
-        </NoWrapTableCell>
-        <NoWrapTableCell>
           <Skeleton variant="text" width={130} />
         </NoWrapTableCell>
         <NoWrapTableCell>
@@ -168,9 +165,6 @@ const ShareRow = ({
       </NoWrapTableCell>
       <NoWrapTableCell>
         <NoWrapTypography variant="inherit">{share?.downloads ?? 0}</NoWrapTypography>
-      </NoWrapTableCell>
-      <NoWrapTableCell>
-        <NoWrapTypography variant="inherit">{share?.price}</NoWrapTypography>
       </NoWrapTableCell>
       <TableCell>
         <ShareExpires expires={share?.expires} remain_downloads={share?.remain_downloads} />

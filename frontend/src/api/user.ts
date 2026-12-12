@@ -125,7 +125,6 @@ export const DelegatedAdminPermissions = [
   GroupPermission.admin_storage,
   GroupPermission.admin_queue,
   GroupPermission.admin_settings,
-  GroupPermission.admin_payment,
   GroupPermission.admin_events,
   GroupPermission.admin_reports,
 ];
@@ -335,65 +334,4 @@ export interface GrantResponse {
   code?: string;
   error?: string;
   state: string;
-}
-
-export interface UserGrant {
-  id: number;
-  type: "storage" | "group";
-  amount: number;
-  expires_at?: string;
-}
-
-export interface CreditInfo {
-  credits: number;
-  storage_bonus: number;
-  // Remaining direct-link download allowance in bytes; -1 means unlimited.
-  dl_traffic: number;
-  // Remaining streaming/preview allowance in bytes; -1 means unlimited.
-  stream_traffic: number;
-  grants: UserGrant[];
-}
-
-export interface CreditTxn {
-  id: number;
-  amount: number;
-  type: "purchase" | "gift" | "share_income" | "adjust";
-  ref?: string;
-  des?: string;
-  created_at: string;
-}
-
-export interface CreditTxnList {
-  txns: CreditTxn[];
-  total: number;
-}
-
-export interface ShopSku {
-  id: string;
-  name: string;
-  type: "storage" | "group" | "traffic" | "stream_traffic";
-  amount: number;
-  group?: string;
-  group_id?: string;
-  duration: number;
-  price: number;
-  points?: number;
-  label?: string;
-  des?: string;
-}
-
-export interface CheckoutSession {
-  order_id: string;
-  url: string;
-}
-
-export interface PaymentOrder {
-  id: string;
-  sku_id: string;
-  sku_name: string;
-  provider: string;
-  amount: number;
-  currency: string;
-  status: "pending" | "paid" | "expired";
-  created_at: number;
 }

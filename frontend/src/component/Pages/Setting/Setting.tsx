@@ -1,4 +1,4 @@
-import { AccountBalanceWalletOutlined, PersonOutline, SmartToyOutlined } from "@mui/icons-material";
+import { PersonOutline, SmartToyOutlined } from "@mui/icons-material";
 import { Box, Container } from "@mui/material";
 import { useQueryState } from "nuqs";
 import { useEffect, useMemo, useState } from "react";
@@ -14,7 +14,6 @@ import EditSetting from "../../Icons/EditSetting.tsx";
 import LockClosedOutlined from "../../Icons/LockClosedOutlined.tsx";
 import PageContainer from "../PageContainer.tsx";
 import PageHeader, { PageTabQuery } from "../PageHeader.tsx";
-import FinanceSetting from "./FinanceSetting.tsx";
 import PreferenceSetting from "./PreferenceSetting.tsx";
 import ProfileSetting from "./ProfileSetting.tsx";
 import SecuritySetting from "./Security/SecuritySetting.tsx";
@@ -26,7 +25,6 @@ export enum SettingPageTab {
   Profile = "profile",
   Preference = "preference",
   Security = "security",
-  Finance = "finance",
   Tags = "tags",
   Agents = "agents",
 }
@@ -68,11 +66,6 @@ const Setting = () => {
           label: t("application:setting.security"),
           value: SettingPageTab.Security,
           icon: <LockClosedOutlined />,
-        },
-        {
-          label: t("application:setting.finance"),
-          value: SettingPageTab.Finance,
-          icon: <AccountBalanceWalletOutlined />,
         },
         {
           label: t("application:setting.tags"),
@@ -129,7 +122,6 @@ const Setting = () => {
                   )}
                   {tab == SettingPageTab.Preference && <PreferenceSetting setting={setting} setSetting={setSetting} />}
                   {tab == SettingPageTab.Security && <SecuritySetting setting={setting} setSetting={setSetting} />}
-                  {tab == SettingPageTab.Finance && <FinanceSetting />}
                   {tab == SettingPageTab.Tags && <TagSetting />}
                   {tab == SettingPageTab.Agents && <McpConnect />}
                 </Box>

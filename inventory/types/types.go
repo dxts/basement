@@ -374,8 +374,8 @@ const (
 	GroupPermissionArchiveTask
 	GroupPermissionWebDAVProxy
 	GroupPermissionShareDownload
-	// GroupPermissionShareFree lets members access paid shares without
-	// purchasing (e.g. staff or VIP groups).
+	// GroupPermissionShareFree is unused since paid shares were removed; the
+	// bit position stays so stored group permissions keep their meaning.
 	GroupPermissionShareFree
 	GroupPermissionRemoteDownload
 	GroupPermission_CommunityPlaceholder2
@@ -403,11 +403,11 @@ const (
 	GroupPermissionAdminStorage
 	GroupPermissionAdminQueue
 	GroupPermissionAdminSettings
-	GroupPermissionAdminPayment
+	GroupPermissionAdminPayment // unused, position kept
 	GroupPermissionAdminEvents
 	GroupPermissionAdminReports
-	// GroupPermissionShareSell allows members to set a points price on
-	// shares they create (paid shares).
+	// GroupPermissionShareSell is unused since paid shares were removed; the
+	// bit position stays.
 	GroupPermissionShareSell
 	// GroupPermissionSharePublicList allows members to list their shares in
 	// the public share directory exposed to anonymous visitors.
@@ -446,7 +446,6 @@ func DelegatedAdminPermissions() []GroupPermission {
 		GroupPermissionAdminStorage,
 		GroupPermissionAdminQueue,
 		GroupPermissionAdminSettings,
-		GroupPermissionAdminPayment,
 		GroupPermissionAdminEvents,
 		GroupPermissionAdminReports,
 	}

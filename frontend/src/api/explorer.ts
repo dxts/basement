@@ -98,9 +98,6 @@ export interface Share {
   note?: string;
   listed_publicly?: boolean;
   slug?: string;
-  price?: number;
-  paid?: boolean;
-  purchase_ticket?: string;
   file_count?: number;
 }
 
@@ -369,7 +366,6 @@ export interface ShareCreateService {
   preview_only?: boolean;
   upload_only?: boolean;
   note?: string;
-  price_points?: number;
   listed_publicly?: boolean;
   slug?: string;
 }
@@ -395,7 +391,6 @@ export interface FileURLService extends MultipleUriService {
   skip_error?: boolean;
   use_primary_site_url?: boolean;
   archive?: boolean;
-  purchase_ticket?: string;
 }
 
 export interface FileURLResponse {

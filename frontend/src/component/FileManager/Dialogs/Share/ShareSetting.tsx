@@ -28,7 +28,6 @@ import { FilledTextField, SmallFormControlLabel } from "../../../Common/StyledCo
 import BookInformation from "../../../Icons/BookInformation.tsx";
 import ChevronRight from "../../../Icons/ChevronRight.tsx";
 import ClockArrowDownload from "../../../Icons/ClockArrowDownload.tsx";
-import CoinStack from "../../../Icons/CoinStack.tsx";
 import Eye from "../../../Icons/Eye.tsx";
 import Globe from "../../../Icons/Globe.tsx";
 import RenameOutlined from "../../../Icons/RenameOutlined.tsx";
@@ -103,7 +102,6 @@ export interface ShareSetting {
   use_custom_link?: boolean;
   downloads?: boolean;
   expires?: boolean;
-  price_points?: number;
 
   downloads_val: valueOption;
   expires_val: valueOption;
@@ -222,7 +220,6 @@ const ShareSettingContent = ({ setting, file, editing, onSettingChange }: ShareS
   const advancedSummary = [
     setting.use_custom_link ? t("application:modals.customLink") : undefined,
     setting.note ? t("application:modals.shareNote") : undefined,
-    setting.price_points ? t("application:modals.paidShare") : undefined,
     setting.listed_publicly ? t("application:modals.publicListing") : undefined,
     setting.downloads ? t("application:modals.expireAfterDownload") : undefined,
     setting.share_view ? t("application:modals.shareView") : undefined,
@@ -464,44 +461,6 @@ const ShareSettingContent = ({ setting, file, editing, onSettingChange }: ShareS
                     }}
                     value={setting.note ?? ""}
                     onChange={(e) => onSettingChange({ ...setting, note: e.target.value })}
-                  />
-                </FormControl>
-              </AccordionDetails>
-            </Accordion>
-            <Accordion expanded={expanded === "price"} onChange={handleExpand("price")}>
-              <AccordionSummary aria-controls="panel-price-content" id="panel-price-header">
-                <StyledListItemButton>
-                  <ListItemIcon>
-                    <CoinStack />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={t("application:modals.paidShare")}
-                    secondary={
-                      setting.price_points
-                        ? t("application:modals.paidSharePrice", { price: setting.price_points })
-                        : undefined
-                    }
-                  />
-                </StyledListItemButton>
-              </AccordionSummary>
-              <AccordionDetails>
-                <Typography variant="body2" sx={{ mb: 1 }}>
-                  {t("application:modals.paidShareDes")}
-                </Typography>
-                <FormControl variant="standard" fullWidth>
-                  <FilledTextField
-                    label={t("application:modals.paidSharePriceLabel")}
-                    type="number"
-                    slotProps={{
-                      htmlInput: {
-                        min: 0,
-                      },
-                    }}
-                    value={setting.price_points ?? 0}
-                    onChange={(e) => {
-                      const v = Math.max(0, Math.floor(Number(e.target.value) || 0));
-                      onSettingChange({ ...setting, price_points: v > 0 ? v : undefined });
-                    }}
                   />
                 </FormControl>
               </AccordionDetails>

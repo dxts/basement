@@ -150,7 +150,6 @@ func TestShareEditDiff(t *testing.T) {
 	newShare := func() *ent.Share {
 		return &ent.Share{
 			Slug:           "docs",
-			PricePoints:    0,
 			ListedPublicly: false,
 			Props: &types.ShareProps{
 				PreviewOnly: true,
@@ -163,7 +162,6 @@ func TestShareEditDiff(t *testing.T) {
 		require.Contains(t, diff, "slug")
 		require.Contains(t, diff, "preview_only")
 		require.NotContains(t, diff, "note")
-		require.NotContains(t, diff, "price_points")
 		require.NotContains(t, diff, "password")
 	})
 

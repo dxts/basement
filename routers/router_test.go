@@ -70,7 +70,6 @@ func TestMasterRouteWiring(t *testing.T) {
 		"GET /api/v4/file/tag",
 		"PATCH /api/v4/file/tag",
 		"DELETE /api/v4/file/tag",
-		"POST /api/v4/share/purchase/:id",
 		"GET /api/v4/share/listed",
 		"GET /api/v4/session/qq/login",
 		"GET /api/v4/session/qq/callback",

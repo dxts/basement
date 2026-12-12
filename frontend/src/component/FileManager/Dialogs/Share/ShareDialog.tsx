@@ -71,7 +71,6 @@ const shareToSetting = (share: ShareModel, t: TFunction): ShareSetting => {
     listed_publicly: share.listed_publicly,
     slug: share.slug,
     use_custom_link: !!share.slug,
-    price_points: share.price && share.price > 0 ? share.price : undefined,
     downloads: share.remain_downloads != undefined && share.remain_downloads > 0,
 
     expires_val: expireOptions[2],

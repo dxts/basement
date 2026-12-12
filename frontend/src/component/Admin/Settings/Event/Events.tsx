@@ -48,6 +48,9 @@ export const eventCategories = {
       AuditLogType.oauth_grant_create,
       AuditLogType.oauth_token_exchange,
       AuditLogType.oauth_grant_revoke,
+      AuditLogType.storage_added,
+      AuditLogType.group_changed,
+      AuditLogType.membership_unsubscribe,
     ],
   },
   file: {
@@ -105,21 +108,6 @@ export const eventCategories = {
       AuditLogType.webdav_account_create,
       AuditLogType.webdav_account_update,
       AuditLogType.webdav_account_delete,
-    ],
-  },
-  payment: {
-    title: "settings.paymentEvents",
-    description: "settings.paymentEventsDes",
-    events: [
-      AuditLogType.payment_created,
-      AuditLogType.points_change,
-      AuditLogType.payment_paid,
-      AuditLogType.payment_fulfilled,
-      AuditLogType.payment_fulfill_failed,
-      AuditLogType.storage_added,
-      AuditLogType.group_changed,
-      AuditLogType.membership_unsubscribe,
-      AuditLogType.redeem_gift_code,
     ],
   },
   email: {

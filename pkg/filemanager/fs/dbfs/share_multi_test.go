@@ -64,7 +64,6 @@ func multiShareNavigator(t *testing.T, client *ent.Client, hasher hashid.Encoder
 		inventory.NewFileClient(client, conf.SQLiteDB, hasher),
 		inventory.NewShareClient(client, conf.SQLiteDB, hasher),
 		nil,
-		nil,
 		logging.NewConsoleLogger(logging.LevelError),
 		&setting.DBFS{},
 		hasher,

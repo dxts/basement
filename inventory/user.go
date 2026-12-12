@@ -43,7 +43,6 @@ var (
 	ErrInactiveUserExisted   = errors.New("email already registered but not activated")
 	ErrorUnknownPasswordType = errors.New("unknown password type")
 	ErrorIncorrectPassword   = errors.New("incorrect password")
-	ErrInsufficientPoints    = errors.New("insufficient points")
 	// ErrInsufficientCapacity is returned by ReserveStorage when the atomic
 	// UPDATE would push the user's storage past their quota. The FS layer
 	// translates this into fs.ErrInsufficientCapacity for API consumers.

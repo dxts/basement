@@ -39,8 +39,6 @@ type (
 		UploadOnly      bool     `json:"upload_only"`
 		// Optional owner-defined note shown on My Shares (#3570).
 		Note string `json:"note" binding:"omitempty,max=255"`
-		// Points price visitors must pay before downloading. 0 = free share.
-		PricePoints int `json:"price_points" binding:"omitempty,min=0"`
 		// ListedPublicly opts the share into the public share directory.
 		// Requires the group's public-listing permission and is rejected on
 		// password-protected shares.
@@ -131,10 +129,6 @@ func (service *ShareCreateService) Upsert(c *gin.Context, existed int) (string, 
 		return "", serializer.NewError(serializer.CodeGroupNotAllowed, "Group permission denied", nil)
 	}
 
-	if service.PricePoints > 0 && !inventory.EffectiveGroup(user).Permissions.Enabled(int(types.GroupPermissionShareSell)) {
-		return "", serializer.NewError(serializer.CodeGroupNotAllowed, "Group permission denied for paid share", nil)
-	}
-
 	if service.ListedPublicly {
 		if !inventory.EffectiveGroup(user).Permissions.Enabled(int(types.GroupPermissionSharePublicList)) {
 			return "", serializer.NewError(serializer.CodeGroupNotAllowed, "Group permission denied for public share listing", nil)
@@ -203,7 +197,6 @@ func (service *ShareCreateService) Upsert(c *gin.Context, existed int) (string, 
 		PreviewOnly:     service.PreviewOnly,
 		UploadOnly:      service.UploadOnly,
 		Note:            service.Note,
-		PricePoints:     service.PricePoints,
 		ListedPublicly:  service.ListedPublicly,
 		Slug:            slug,
 	})
@@ -251,14 +244,13 @@ func shareEditDiff(before, after *ent.Share) map[string]any {
 	}
 	var oldSlug string
 	var oldProps *types.ShareProps
-	var oldPrice int
 	var oldListed bool
 	var oldDownloads *int
 	var oldExpires *time.Time
 	oldPw := ""
 	if before != nil {
 		oldSlug = before.Slug
-		oldProps, oldPrice, oldListed = before.Props, before.PricePoints, before.ListedPublicly
+		oldProps, oldListed = before.Props, before.ListedPublicly
 		oldDownloads, oldExpires = before.RemainDownloads, before.Expires
 		oldPw = before.Password
 	}
@@ -274,7 +266,6 @@ func shareEditDiff(before, after *ent.Share) map[string]any {
 	put("expires", oldExpires, after.Expires)
 	put("remain_downloads", oldDownloads, after.RemainDownloads)
 	put("slug", oldSlug, after.Slug)
-	put("price_points", oldPrice, after.PricePoints)
 	put("listed_publicly", oldListed, after.ListedPublicly)
 	var op, np types.ShareProps
 	if oldProps != nil {

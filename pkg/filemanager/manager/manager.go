@@ -134,7 +134,6 @@ type (
 		PreviewOnly     bool
 		UploadOnly      bool
 		Note            string
-		PricePoints     int
 		// ListedPublicly includes the share in the public share directory.
 		// Normalized to false for password-protected shares at creation.
 		ListedPublicly bool
@@ -182,7 +181,6 @@ func NewFileManager(dep dependency.Dep, u *ent.User) FileManager {
 			FileClient:          dep.FileClient(),
 			ShareClient:         dep.ShareClient(),
 			AclClient:           dep.AclClient(),
-			VasClient:           dep.VasClient(),
 			ActivityClient:      dep.ActivityClient(),
 			UserClient:          dep.UserClient(),
 			StoragePolicyClient: dep.StoragePolicyClient(),
