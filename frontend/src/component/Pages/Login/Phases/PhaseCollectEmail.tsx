@@ -1,4 +1,4 @@
-import { Box, Button, Divider, FormControl, Link, Stack } from "@mui/material";
+import { Box, Divider, FormControl, Link, Stack } from "@mui/material";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { LoginResponse } from "../../../../api/user.ts";
@@ -6,7 +6,6 @@ import { useAppSelector } from "../../../../redux/hooks.ts";
 import { useQuery } from "../../../../util";
 import { OutlineIconTextField } from "../../../Common/Form/OutlineIconTextField.tsx";
 import MailOutlined from "../../../Icons/MailOutlined.tsx";
-import PhoneLaptopOutlined from "../../../Icons/PhoneLaptopOutlined.tsx";
 import PasskeyLoginButton from "../Signin/PasskeyLoginButton.tsx";
 import QQLoginButton from "../Signin/QQLoginButton.tsx";
 import SSOLoginButton from "../Signin/SSOLoginButton.tsx";
@@ -50,19 +49,16 @@ interface PhaseCollectEmailProps {
   setEmail: (email: string) => void;
   control?: Control;
   onOAuthPasskeyLogin?: (response: LoginResponse) => void;
-  onSmsLogin?: () => void;
 }
 
-const PhaseCollectEmail = ({ email, setEmail, control, onOAuthPasskeyLogin, onSmsLogin }: PhaseCollectEmailProps) => {
+const PhaseCollectEmail = ({ email, setEmail, control, onOAuthPasskeyLogin }: PhaseCollectEmailProps) => {
   const { t } = useTranslation();
   const query = useQuery();
-  const { authn, sso_enabled, qq_connect_enabled, sms_enabled } = useAppSelector(
-    (state) => state.siteConfig.login.config,
-  );
+  const { authn, sso_enabled, qq_connect_enabled } = useAppSelector((state) => state.siteConfig.login.config);
   const tos = useAppSelector((state) => state.siteConfig.login.config.tos_url);
   const privacyPolicy = useAppSelector((state) => state.siteConfig.login.config.privacy_policy_url);
 
-  const showFooter = tos || privacyPolicy || authn || sso_enabled || qq_connect_enabled || sms_enabled;
+  const showFooter = tos || privacyPolicy || authn || sso_enabled || qq_connect_enabled;
 
   useEffect(() => {
     if (!!query.get("email")) {
@@ -99,11 +95,6 @@ const PhaseCollectEmail = ({ email, setEmail, control, onOAuthPasskeyLogin, onSm
             <SSOLoginButton />
             <QQLoginButton />
             <WeChatLoginButton />
-            {sms_enabled && onSmsLogin && (
-              <Button variant="outlined" startIcon={<PhoneLaptopOutlined />} onClick={onSmsLogin}>
-                {t("login.smsSignIn")}
-              </Button>
-            )}
           </Stack>
           <LegalLinks />
         </>

@@ -256,8 +256,6 @@ const (
 	CodeVaultLocked = 40093
 	// CodeInsufficientTraffic 直链流量不足
 	CodeInsufficientTraffic = 40094
-	// CodeSmsCodeErr 短信验证码错误或已过期
-	CodeSmsCodeErr = 40095
 	// CodeFailedSendSms 短信发送失败
 	CodeFailedSendSms = 40096
 	// CodeContentAuditFailed 内容审核服务不可用或响应异常
