@@ -47,7 +47,6 @@ export interface PrepareLoginResponse {
   webauthn_enabled: boolean;
   sso_enabled: boolean;
   password_enabled: boolean;
-  qq_enabled: boolean;
 }
 
 export interface CaptchaRequest {
@@ -154,14 +153,8 @@ export interface UserSettings {
   trash_retention?: number;
   preferred_policy?: string;
   oauth_grants?: OAuthGrant[];
-  linked_accounts?: LinkedAccount[];
   vault_enabled: boolean;
   vault_unlocked: boolean;
-}
-
-export interface LinkedAccount {
-  provider: string;
-  created_at: string;
 }
 
 export interface OAuthGrant {

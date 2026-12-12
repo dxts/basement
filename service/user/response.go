@@ -44,21 +44,13 @@ type UserSettings struct {
 	TrashRetention          int               `json:"trash_retention,omitempty"`
 	PreferredPolicy         string            `json:"preferred_policy,omitempty"`
 	OAuthGrants             []OauthGrant      `json:"oauth_grants,omitempty"`
-	LinkedAccounts          []LinkedAccount   `json:"linked_accounts,omitempty"`
 	// VaultEnabled reports whether the private space is set up.
 	VaultEnabled bool `json:"vault_enabled"`
 	// VaultUnlocked reports whether an unlock session is currently active.
 	VaultUnlocked bool `json:"vault_unlocked"`
 }
 
-// LinkedAccount is an external identity bound to the local account
-// (e.g. a QQ Connect openid). Subject is masked in the response.
-type LinkedAccount struct {
-	Provider  string    `json:"provider"`
-	CreatedAt time.Time `json:"created_at"`
-}
-
-func BuildUserSettings(u *ent.User, passkeys []*ent.Passkey, parser *uaparser.Parser, grants []*ent.OAuthGrant, bindings []*ent.SsoBinding) *UserSettings {
+func BuildUserSettings(u *ent.User, passkeys []*ent.Passkey, parser *uaparser.Parser, grants []*ent.OAuthGrant) *UserSettings {
 	// Users written without a settings blob (manual inserts, legacy rows)
 	// must not panic the settings page.
 	if u.Settings == nil {
@@ -86,9 +78,6 @@ func BuildUserSettings(u *ent.User, passkeys []*ent.Passkey, parser *uaparser.Pa
 		TrashRetention:         u.Settings.TrashRetention,
 		OAuthGrants: lo.Map(grants, func(item *ent.OAuthGrant, index int) OauthGrant {
 			return BuildOauthGrant(item)
-		}),
-		LinkedAccounts: lo.Map(bindings, func(item *ent.SsoBinding, index int) LinkedAccount {
-			return LinkedAccount{Provider: item.Provider, CreatedAt: item.CreatedAt}
 		}),
 		VaultEnabled: u.VaultFolder > 0,
 	}

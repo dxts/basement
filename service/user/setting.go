@@ -213,12 +213,7 @@ func GetUserSettings(c *gin.Context) (*UserSettings, error) {
 		return nil, serializer.NewError(serializer.CodeDBError, "Failed to get user OAuth grants", err)
 	}
 
-	bindings, err := dep.SsoBindingClient().ListByUser(c, u.ID)
-	if err != nil {
-		return nil, serializer.NewError(serializer.CodeDBError, "Failed to get user linked accounts", err)
-	}
-
-	res := BuildUserSettings(u, passkeys, dep.UAParser(), grants, bindings)
+	res := BuildUserSettings(u, passkeys, dep.UAParser(), grants)
 	if u.Settings.PreferredPolicy > 0 {
 		res.PreferredPolicy = hashid.EncodePolicyID(dep.HashIDEncoder(), u.Settings.PreferredPolicy)
 	}

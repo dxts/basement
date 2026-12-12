@@ -91,12 +91,6 @@ export interface AdminListGroupResponse {
   pagination: PaginationResults;
 }
 
-export interface QQConnectConfig {
-  app_id?: string;
-  app_secret?: string;
-  direct_sign_in?: boolean;
-}
-
 export interface LogtoConfig {
   endpoint?: string;
   app_id?: string;

@@ -20,13 +20,12 @@ import { Trans, useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import {
   sendRevokeOAuthGrant,
-  sendUnbindSso,
   sendUpdateUserSetting,
   sendVaultDisable,
   sendVaultLock,
   sendVaultSetup,
 } from "../../../../api/api.ts";
-import { LinkedAccount, OAuthGrant, Passkey, UserSettings } from "../../../../api/user.ts";
+import { OAuthGrant, Passkey, UserSettings } from "../../../../api/user.ts";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks.ts";
 import { confirmOperation } from "../../../../redux/thunks/dialog.ts";
 import SessionManager from "../../../../session";
@@ -161,77 +160,6 @@ const OAuthGrantItem = ({ grant, onRevoked }: { grant: OAuthGrant; onRevoked: (c
       <ListItemSecondaryAction>
         <Button loading={loading} variant={"outlined"} onClick={onRevoke} startIcon={<Dismiss />} color={"error"}>
           <span>{t("setting.revokeOAuthGrant")}</span>
-        </Button>
-      </ListItemSecondaryAction>
-    </StyledOAuthGrantListItem>
-  );
-};
-
-const linkedAccountProviderName = (t: (key: string) => string, provider: string): string => {
-  switch (provider) {
-    case "qq":
-      return t("setting.providerQQ");
-    case "wechat":
-      return t("setting.providerWeChat");
-    default:
-      return provider;
-  }
-};
-
-const LinkedAccountItem = ({
-  account,
-  onUnlinked,
-}: {
-  account: LinkedAccount;
-  onUnlinked: (provider: string) => void;
-}) => {
-  const { t } = useTranslation();
-  const theme = useTheme();
-  const dispatch = useAppDispatch();
-  const [loading, setLoading] = useState(false);
-
-  const onUnbind = () => {
-    dispatch(confirmOperation(t("setting.unlinkAccountConfirm"))).then(() => {
-      setLoading(true);
-      dispatch(sendUnbindSso(account.provider))
-        .then(() => {
-          onUnlinked(account.provider);
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-    });
-  };
-
-  return (
-    <StyledOAuthGrantListItem sx={{ pr: "150px" }}>
-      <ListItemAvatar>
-        <Avatar sx={{ bgcolor: theme.palette.primary.main }}>
-          {account.provider === "qq" ? (
-            <Icon icon="ri:qq-fill" style={{ fontSize: 24 }} />
-          ) : account.provider === "wechat" ? (
-            <Icon icon="ri:wechat-fill" style={{ fontSize: 24 }} />
-          ) : (
-            <AppsListOutlined />
-          )}
-        </Avatar>
-      </ListItemAvatar>
-      <StyledListItemText
-        primary={linkedAccountProviderName(t, account.provider)}
-        secondaryTypographyProps={{
-          variant: "caption",
-        }}
-        secondary={
-          <Trans
-            i18nKey={"setting.linkedAt"}
-            ns={"application"}
-            components={[<TimeBadge key="0" datetime={account.created_at} variant={"inherit"} />]}
-          />
-        }
-      />
-      <ListItemSecondaryAction>
-        <Button loading={loading} variant={"outlined"} onClick={onUnbind} startIcon={<Dismiss />} color={"error"}>
-          <span>{t("setting.unlinkAccount")}</span>
         </Button>
       </ListItemSecondaryAction>
     </StyledOAuthGrantListItem>
@@ -403,8 +331,6 @@ const SecuritySetting = ({ setting, setSetting }: ProfileSettingProps) => {
   const navigate = useNavigate();
 
   const authEnabled = useAppSelector((s) => s.siteConfig.login.config.authn);
-  const qqConnectEnabled = useAppSelector((s) => s.siteConfig.login.config.qq_connect_enabled);
-  const wechatConnectEnabled = useAppSelector((s) => s.siteConfig.login.config.wechat_connect_enabled);
 
   const resetPwdFormRef = React.createRef<HTMLFormElement>();
   const [showResetPassword, setShowResetPassword] = useState(false);
@@ -481,13 +407,6 @@ const SecuritySetting = ({ setting, setSetting }: ProfileSettingProps) => {
     setSetting({
       ...setting,
       oauth_grants: setting.oauth_grants?.filter((x) => x.client_id != clientId),
-    });
-  };
-
-  const onAccountUnlinked = (provider: string) => {
-    setSetting({
-      ...setting,
-      linked_accounts: setting.linked_accounts?.filter((x) => x.provider != provider),
     });
   };
 
@@ -605,41 +524,6 @@ const SecuritySetting = ({ setting, setSetting }: ProfileSettingProps) => {
               <OAuthGrantItem key={grant.client_id} grant={grant} onRevoked={onOAuthGrantRevoked} />
             ))}
           </List>
-        </SettingForm>
-      )}
-      {(qqConnectEnabled ||
-        wechatConnectEnabled ||
-        (setting.linked_accounts && setting.linked_accounts.length > 0)) && (
-        <SettingForm title={t("setting.linkedAccounts")} lgWidth={5}>
-          <List disablePadding>
-            {setting.linked_accounts?.map((account) => (
-              <LinkedAccountItem key={account.provider} account={account} onUnlinked={onAccountUnlinked} />
-            ))}
-          </List>
-          {qqConnectEnabled && !setting.linked_accounts?.some((a) => a.provider === "qq") && (
-            <SecondaryButton
-              sx={{ mt: 1 }}
-              variant={"contained"}
-              startIcon={<Icon icon="ri:qq-fill" />}
-              onClick={() => {
-                window.location.href = "/api/v4/session/qq/login?link=1";
-              }}
-            >
-              {t("setting.linkQQAccount")}
-            </SecondaryButton>
-          )}
-          {wechatConnectEnabled && !setting.linked_accounts?.some((a) => a.provider === "wechat") && (
-            <SecondaryButton
-              sx={{ mt: 1 }}
-              variant={"contained"}
-              startIcon={<Icon icon="ri:wechat-fill" />}
-              onClick={() => {
-                window.location.href = "/api/v4/session/wechat/login?link=1";
-              }}
-            >
-              {t("setting.linkWeChatAccount")}
-            </SecondaryButton>
-          )}
         </SettingForm>
       )}
       <VaultSetting setting={setting} setSetting={setSetting} />

@@ -40,8 +40,6 @@ export const eventCategories = {
       AuditLogType.disable_2fa,
       AuditLogType.add_passkey,
       AuditLogType.remove_passkey,
-      AuditLogType.link_account,
-      AuditLogType.unlink_account,
       AuditLogType.oauth_grant_create,
       AuditLogType.oauth_token_exchange,
       AuditLogType.oauth_grant_revoke,

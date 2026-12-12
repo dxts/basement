@@ -108,8 +108,6 @@ type Dep interface {
 	AclClient() inventory.AclClient
 	// ActivityClient Get a singleton inventory.ActivityClient instance for the audit event store.
 	ActivityClient() inventory.ActivityClient
-	// SsoBindingClient Get a singleton inventory.SsoBindingClient instance for external identity bindings.
-	SsoBindingClient() inventory.SsoBindingClient
 	// TaskClient Get a singleton inventory.TaskClient instance for access DB task store.
 	TaskClient() inventory.TaskClient
 	// ForkWithLogger create a shallow copy of dependency with a new correlated logger, used as per-request dep.
@@ -168,7 +166,6 @@ type dependency struct {
 	shareClient           inventory.ShareClient
 	aclClient             inventory.AclClient
 	activityClient        inventory.ActivityClient
-	ssoBindingClient      inventory.SsoBindingClient
 	settingProvider       setting.Provider
 	userClient            inventory.UserClient
 	groupClient           inventory.GroupClient
@@ -848,15 +845,6 @@ func (d *dependency) ActivityClient() inventory.ActivityClient {
 
 	d.activityClient = inventory.NewActivityClient(d.DBClient(), d.ConfigProvider().Database().Type)
 	return d.activityClient
-}
-
-func (d *dependency) SsoBindingClient() inventory.SsoBindingClient {
-	if d.ssoBindingClient != nil {
-		return d.ssoBindingClient
-	}
-
-	d.ssoBindingClient = inventory.NewSsoBindingClient(d.DBClient(), d.ConfigProvider().Database().Type)
-	return d.ssoBindingClient
 }
 
 func (d *dependency) TaskClient() inventory.TaskClient {

@@ -12,7 +12,7 @@ import (
 // behind `any`, which fails with "type not registered for interface" unless the
 // concrete type is registered. Regression test for the Redis SSO login failure.
 func TestSSOStateGobRoundTrip(t *testing.T) {
-	state := ssoState{Nonce: "n", Redirect: "/home", LinkUserID: 42}
+	state := ssoState{Nonce: "n", Redirect: "/home"}
 
 	var buf bytes.Buffer
 	var v any = state
