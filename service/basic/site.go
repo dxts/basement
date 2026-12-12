@@ -67,9 +67,6 @@ type SiteConfig struct {
 	// the manual route picker can be skipped.
 	DownloadCDNShuffle bool `json:"download_cdn_shuffle,omitempty"`
 
-	// AbuseCaptcha controls whether the report-abuse dialog shows captcha.
-	AbuseCaptcha bool `json:"abuse_captcha,omitempty"`
-
 	// UploadDedup signals clients to send content hashes with upload
 	// sessions, enabling server-side duplicate detection / instant upload.
 	UploadDedup bool `json:"upload_dedup,omitempty"`
@@ -285,7 +282,6 @@ func (s *GetSettingService) GetSiteConfig(c *gin.Context) (*SiteConfig, error) {
 		DefaultShareLinksInProfile: string(shareDefaults.LinksInProfile),
 		DownloadCDNRoutes:          settings.DownloadCDNRoutes(c),
 		DownloadCDNShuffle:         settings.DownloadCDNShuffle(c),
-		AbuseCaptcha:               settings.AbuseCaptchaEnabled(c),
 		UploadDedup:                settings.DBFS(c).DedupScope != "off",
 		TaskNodes:                  taskNodes,
 		AllowSelectNode:            allowSelect,

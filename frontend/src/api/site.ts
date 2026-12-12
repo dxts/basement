@@ -37,7 +37,6 @@ export interface SiteConfig {
   sms_enabled?: boolean;
   download_cdn_routes?: { name: string; url: string }[];
   download_cdn_shuffle?: boolean;
-  abuse_captcha?: boolean;
   upload_dedup?: boolean;
   allow_select_node?: boolean;
   task_nodes?: { id: string; name: string }[];

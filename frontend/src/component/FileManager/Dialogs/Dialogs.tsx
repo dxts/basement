@@ -11,7 +11,6 @@ import VersionControl from "./VersionControl.tsx";
 import ManageShares from "./Share/ManageShares.tsx";
 import StoragePolicy from "./StoragePolicy.tsx";
 import AclDialog from "./Acl/AclDialog.tsx";
-import ReportAbuseDialog from "./ReportAbuse/ReportAbuseDialog.tsx";
 import AnnouncementDialog from "./AnnouncementDialog.tsx";
 import StaleVersionConfirm from "./StaleVersionConfirm.tsx";
 import SaveAs from "./SaveAs.tsx";
@@ -64,7 +63,6 @@ const Dialogs = () => {
       <VersionControl />
       <ManageShares />
       <AclDialog />
-      <ReportAbuseDialog />
       <StaleVersionConfirm />
       <SaveAs />
       <Photopea />

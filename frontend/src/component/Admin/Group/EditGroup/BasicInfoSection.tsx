@@ -180,7 +180,6 @@ const BasicInfoSection = () => {
                       [GroupPermission.admin_queue, "group.sectionQueue"],
                       [GroupPermission.admin_settings, "group.sectionSettings"],
                       [GroupPermission.admin_events, "group.sectionEvents"],
-                      [GroupPermission.admin_reports, "group.sectionReports"],
                     ] as [number, string][]
                   ).map(([bit, label]) => (
                     <FormControlLabel

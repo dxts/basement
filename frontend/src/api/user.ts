@@ -126,7 +126,6 @@ export const DelegatedAdminPermissions = [
   GroupPermission.admin_queue,
   GroupPermission.admin_settings,
   GroupPermission.admin_events,
-  GroupPermission.admin_reports,
 ];
 
 // isAnyAdmin reports whether the permission set grants full or delegated admin

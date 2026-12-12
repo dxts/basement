@@ -110,8 +110,6 @@ type Dep interface {
 	AclClient() inventory.AclClient
 	// ActivityClient Get a singleton inventory.ActivityClient instance for the audit event store.
 	ActivityClient() inventory.ActivityClient
-	// AbuseReportClient Get a singleton inventory.AbuseReportClient instance for the abuse review queue.
-	AbuseReportClient() inventory.AbuseReportClient
 	// SsoBindingClient Get a singleton inventory.SsoBindingClient instance for external identity bindings.
 	SsoBindingClient() inventory.SsoBindingClient
 	// TaskClient Get a singleton inventory.TaskClient instance for access DB task store.
@@ -172,7 +170,6 @@ type dependency struct {
 	shareClient           inventory.ShareClient
 	aclClient             inventory.AclClient
 	activityClient        inventory.ActivityClient
-	abuseReportClient     inventory.AbuseReportClient
 	ssoBindingClient      inventory.SsoBindingClient
 	settingProvider       setting.Provider
 	userClient            inventory.UserClient
@@ -854,15 +851,6 @@ func (d *dependency) ActivityClient() inventory.ActivityClient {
 
 	d.activityClient = inventory.NewActivityClient(d.DBClient(), d.ConfigProvider().Database().Type)
 	return d.activityClient
-}
-
-func (d *dependency) AbuseReportClient() inventory.AbuseReportClient {
-	if d.abuseReportClient != nil {
-		return d.abuseReportClient
-	}
-
-	d.abuseReportClient = inventory.NewAbuseReportClient(d.DBClient())
-	return d.abuseReportClient
 }
 
 func (d *dependency) SsoBindingClient() inventory.SsoBindingClient {

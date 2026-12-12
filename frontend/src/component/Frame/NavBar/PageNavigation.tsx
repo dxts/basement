@@ -41,8 +41,6 @@ import ShieldLock from "../../Icons/ShieldLock.tsx";
 import ShieldLockFilled from "../../Icons/ShieldLockFilled.tsx";
 import Storage from "../../Icons/Storage.tsx";
 import StorageOutlined from "../../Icons/StorageOutlined.tsx";
-import Warning from "../../Icons/Warning.tsx";
-import WarningOutlined from "../../Icons/WarningOutlined.tsx";
 import WrenchSettings from "../../Icons/WrenchSettings.tsx";
 import NavIconTransition from "./NavIconTransition.tsx";
 import SideNavItem from "./SideNavItem.tsx";
@@ -206,12 +204,6 @@ const AdminNavigationItems: NavigationItem[] = [
     icon: [SendLoggingFilled, SendLogging],
     path: "/admin/event",
     permission: GroupPermission.admin_events,
-  },
-  {
-    label: "dashboard:nav.abuseReport",
-    icon: [Warning, WarningOutlined],
-    path: "/admin/abuse",
-    permission: GroupPermission.admin_reports,
   },
   {
     label: "dashboard:nav.oauthClients",

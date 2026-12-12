@@ -168,10 +168,6 @@ export interface GlobalStateSlice {
   // Set when the feed is narrowed to one share's history (Shares page).
   activityDialogShareId?: string;
 
-  // Report abuse dialog
-  reportAbuseDialogOpen?: boolean;
-  reportAbuseTargetType?: string;
-  reportAbuseTarget?: string;
 
   // Stale version action dialog
   staleVersionDialogOpen?: boolean;
@@ -879,17 +875,6 @@ export const globalStateSlice = createSlice({
       state.activityDialogOpen = false;
       state.activityDialogShareId = undefined;
     },
-    setReportAbuseDialog: (
-      state,
-      action: PayloadAction<{ open: boolean; targetType: string; target: string }>,
-    ) => {
-      state.reportAbuseDialogOpen = action.payload.open;
-      state.reportAbuseTargetType = action.payload.targetType;
-      state.reportAbuseTarget = action.payload.target;
-    },
-    closeReportAbuseDialog: (state) => {
-      state.reportAbuseDialogOpen = false;
-    },
     setImageViewer: (state, action: PayloadAction<ImageViewerState>) => {
       state.imageViewer = action.payload;
     },
@@ -1034,8 +1019,6 @@ export const {
   closeAclDialog,
   setActivityDialog,
   closeActivityDialog,
-  setReportAbuseDialog,
-  closeReportAbuseDialog,
   setVersionControlDialog,
   closeVersionControlDialog,
   closeSidebar,

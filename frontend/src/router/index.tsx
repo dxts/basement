@@ -222,13 +222,6 @@ export const router = createBrowserRouter([
                 },
               },
               {
-                path: "abuse",
-                async lazy() {
-                  const { AbuseReportList } = await import("../component/Admin/AdminBundle.tsx");
-                  return { Component: AbuseReportList };
-                },
-              },
-              {
                 path: "filesystem",
                 async lazy() {
                   const { FileSystem } = await import("../component/Admin/AdminBundle.tsx");

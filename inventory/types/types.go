@@ -405,7 +405,7 @@ const (
 	GroupPermissionAdminSettings
 	GroupPermissionAdminPayment // unused, position kept
 	GroupPermissionAdminEvents
-	GroupPermissionAdminReports
+	GroupPermissionAdminReports // unused, position kept
 	// GroupPermissionShareSell is unused since paid shares were removed; the
 	// bit position stays.
 	GroupPermissionShareSell
@@ -447,7 +447,6 @@ func DelegatedAdminPermissions() []GroupPermission {
 		GroupPermissionAdminQueue,
 		GroupPermissionAdminSettings,
 		GroupPermissionAdminEvents,
-		GroupPermissionAdminReports,
 	}
 }
 
