@@ -145,8 +145,6 @@ const (
 	CodeEmailExisted = 40032
 	// CodeEmailSent 邮箱已重新发送
 	CodeEmailSent = 40033
-	// CodeUserCannotActivate 用户无法激活
-	CodeUserCannotActivate = 40034
 	// 存储策略不存在
 	CodePolicyNotExist = 40035
 	// 无法删除默认存储策略
@@ -253,10 +251,6 @@ const (
 	CodeInsufficientScope = 40089
 	// CodeRateLimited 请求频率超限
 	CodeRateLimited = 40090
-	// CodeInvitationCodeRequired 注册需要邀请码
-	CodeInvitationCodeRequired = 40091
-	// CodeInvitationCodeInvalid 邀请码无效、过期或已用完
-	CodeInvitationCodeInvalid = 40092
 
 	// CodeVaultLocked 私密空间未解锁
 	CodeVaultLocked = 40093

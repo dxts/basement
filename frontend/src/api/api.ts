@@ -71,7 +71,6 @@ import {
   MultipleUriService,
   PatchMetadataService,
   PatchTagService,
-  PaginationResults,
   PatchViewSyncService,
   PinFileService,
   PreferredPolicyService,
@@ -108,7 +107,6 @@ import {
   RefreshTokenRequest,
   ResetPasswordService,
   SendResetEmailService,
-  SignUpService,
   SmsBindRequest,
   SmsLoginRequest,
   SmsResetRequest,
@@ -1624,42 +1622,6 @@ export function sendPreparePasskeyLogin(): ThunkResponse<PreparePasskeyLoginResp
   };
 }
 
-export function sendSinUp(req: SignUpService): ThunkResponse<User> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        "/user",
-        {
-          data: req,
-          method: "POST",
-        },
-        {
-          ...defaultOpts,
-          noCredential: true,
-          bypassSnackbar: (e) => e instanceof AppError && e.code == Code.Continue,
-        },
-      ),
-    );
-  };
-}
-
-export function sendEmailActivate(id: string, sign: string): ThunkResponse<User> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        `/user/activate/${id}?sign=${encodeURIComponent(sign)}`,
-        {
-          method: "GET",
-        },
-        {
-          ...defaultOpts,
-          noCredential: true,
-        },
-      ),
-    );
-  };
-}
-
 export function sendRequestEmailChange(newEmail: string, password: string): ThunkResponse {
   return async (dispatch, _getState) => {
     return await dispatch(
@@ -2314,77 +2276,6 @@ export function batchUpdateUser(args: BatchUserUpdateService): ThunkResponse<voi
       send(
         `/admin/user/batch/update`,
         { method: "POST", data: args },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export interface InvitationCode {
-  id: number;
-  code: string;
-  group_id: number;
-  max_uses: number;
-  used_count: number;
-  expires_at?: string;
-  created_at: string;
-  hash_id: string;
-}
-
-export interface ListInvitationCodeResponse {
-  pagination: PaginationResults;
-  codes: InvitationCode[];
-}
-
-export interface ListInvitationCodeService {
-  keyword?: string;
-  page_size: number;
-  page_token?: string;
-}
-
-export interface CreateInvitationCodeService {
-  code?: string;
-  group_id?: number;
-  max_uses?: number;
-  expires_at?: string;
-}
-
-export function listInvitationCodes(args: ListInvitationCodeService): ThunkResponse<ListInvitationCodeResponse> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        `/admin/user/invitation/list`,
-        { method: "POST", data: args },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export function createInvitationCode(args: CreateInvitationCodeService): ThunkResponse<InvitationCode> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        `/admin/user/invitation`,
-        { method: "PUT", data: args },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export function deleteInvitationCode(id: number): ThunkResponse<void> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        `/admin/user/invitation/${id}`,
-        { method: "DELETE" },
         {
           ...defaultOpts,
         },

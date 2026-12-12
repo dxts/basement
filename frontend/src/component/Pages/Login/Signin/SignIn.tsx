@@ -3,7 +3,7 @@ import { Box, Button, Link, Typography } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, Link as RouterLink } from "react-router";
+import { Link as RouterLink } from "react-router";
 import { CSSTransition, SwitchTransition } from "react-transition-group";
 import {
   getOauthAppRegistration,
@@ -78,7 +78,6 @@ export interface SignInProps {
 const EmailLogin = ({ oauthConsent }: SignInProps) => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
   const query = useQuery();
 
   const isOAuthFlow = !!oauthConsent;
@@ -312,9 +311,6 @@ const EmailLogin = ({ oauthConsent }: SignInProps) => {
     switch (phase) {
       case EmailLoginPhase.CollectEmail:
         prepareLogin();
-        break;
-      case EmailLoginPhase.SignupNeeded:
-        navigate(`/session/signup?email=${email}`);
         break;
       case EmailLoginPhase.CollectPassword:
         passwordLogin(email, pwd, captchaState.current);

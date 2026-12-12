@@ -270,33 +270,6 @@ func AdminCreateUser(c *gin.Context) {
 	c.JSON(200, serializer.Response{Data: res})
 }
 
-func AdminListInvitationCodes(c *gin.Context) {
-	service := ParametersFromContext[*admin.InvitationCodeListService](c, admin.InvitationCodeListParamCtx{})
-	res, err := service.List(c)
-	if respondErr(c, err) {
-		return
-	}
-	c.JSON(200, serializer.Response{Data: res})
-}
-
-func AdminCreateInvitationCode(c *gin.Context) {
-	service := ParametersFromContext[*admin.UpsertInvitationCodeService](c, admin.UpsertInvitationCodeParamCtx{})
-	res, err := service.Create(c)
-	if respondErr(c, err) {
-		return
-	}
-	c.JSON(200, serializer.Response{Data: res})
-}
-
-func AdminDeleteInvitationCode(c *gin.Context) {
-	service := ParametersFromContext[*admin.SingleInvitationCodeService](c, admin.SingleInvitationCodeParamCtx{})
-	err := service.Delete(c)
-	if respondErr(c, err) {
-		return
-	}
-	c.JSON(200, serializer.Response{})
-}
-
 func AdminListEvents(c *gin.Context) {
 	service := ParametersFromContext[*admin.EventListService](c, admin.EventListParamCtx{})
 	res, err := service.Get(c)

@@ -177,12 +177,6 @@ func UserRefreshToken(c *gin.Context) {
 	})
 }
 
-// UserRegister 用户注册
-func UserRegister(c *gin.Context) {
-	service := ParametersFromContext[*user.UserRegisterService](c, user.RegisterParameterCtx{})
-	c.JSON(200, service.Register(c))
-}
-
 // UserSendReset 发送密码重设邮件
 func UserSendReset(c *gin.Context) {
 	service := ParametersFromContext[*user.UserResetEmailService](c, user.UserResetEmailParameterCtx{})
@@ -200,11 +194,6 @@ func UserReset(c *gin.Context) {
 		return
 	}
 	c.JSON(200, serializer.Response{Data: res})
-}
-
-// UserActivate 用户激活
-func UserActivate(c *gin.Context) {
-	c.JSON(200, user.ActivateUser(c))
 }
 
 // UserRequestEmailChange starts the self-service email change flow.

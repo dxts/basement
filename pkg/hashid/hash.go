@@ -137,11 +137,6 @@ func EncodeSourceLinkID(encoder Encoder, id int) string {
 	return encodeID(encoder, id, SourceLinkID)
 }
 
-// EncodeInvitationCodeID encode invitation code id to hash id
-func EncodeInvitationCodeID(encoder Encoder, id int) string {
-	return encodeID(encoder, id, InvitationCodeID)
-}
-
 func FromContext(c context.Context) int {
 	return c.Value(ObjectIDCtx{}).(int)
 }

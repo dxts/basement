@@ -457,18 +457,6 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 		// 用户相关路由
 		user := v4.Group("user")
 		{
-			// 用户注册 Done
-			user.POST("",
-				middleware.RateLimitByIP("register", 5, time.Minute),
-				middleware.IsFunctionEnabled(func(c *gin.Context) bool {
-					return dep.SettingProvider().RegisterEnabled(c)
-				}),
-				middleware.CaptchaRequired(func(c *gin.Context) bool {
-					return dep.SettingProvider().RegCaptchaEnabled(c)
-				}),
-				controllers.FromJSON[usersvc.UserRegisterService](usersvc.RegisterParameterCtx{}),
-				controllers.UserRegister,
-			)
 			// 通过邮件里的链接重设密码
 			user.PATCH("reset/:id",
 				middleware.RateLimitByIP("reset_apply", 10, time.Minute),
@@ -490,11 +478,6 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 				middleware.RateLimitByIP("reset_sms", 10, time.Minute),
 				controllers.FromJSON[usersvc.SmsResetService](usersvc.SmsResetParameterCtx{}),
 				controllers.UserSmsReset,
-			)
-			// 邮件激活 Done
-			user.GET("activate/:id",
-				middleware.HashID(hashid.UserID),
-				controllers.UserActivate,
 			)
 			// 邮箱更换确认 Done
 			user.GET("activate_email/:id",
@@ -1377,23 +1360,6 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 						middleware.RequiredScopes(types.ScopeAdminWrite),
 						controllers.FromUri[adminsvc.SingleUserService](adminsvc.SingleUserParamCtx{}),
 						controllers.AdminCalibrateStorage,
-					)
-					// 列出邀请码
-					user.POST("invitation/list",
-						controllers.FromJSON[adminsvc.InvitationCodeListService](adminsvc.InvitationCodeListParamCtx{}),
-						controllers.AdminListInvitationCodes,
-					)
-					// 创建邀请码
-					user.PUT("invitation",
-						middleware.RequiredScopes(types.ScopeAdminWrite),
-						controllers.FromJSON[adminsvc.UpsertInvitationCodeService](adminsvc.UpsertInvitationCodeParamCtx{}),
-						controllers.AdminCreateInvitationCode,
-					)
-					// 删除邀请码
-					user.DELETE("invitation/:id",
-						middleware.RequiredScopes(types.ScopeAdminWrite),
-						controllers.FromUri[adminsvc.SingleInvitationCodeService](adminsvc.SingleInvitationCodeParamCtx{}),
-						controllers.AdminDeleteInvitationCode,
 					)
 				}
 

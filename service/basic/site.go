@@ -36,7 +36,6 @@ type SiteConfig struct {
 
 	// Login Section
 	LoginCaptcha     bool                `json:"login_captcha,omitempty"`
-	RegCaptcha       bool                `json:"reg_captcha,omitempty"`
 	ForgetCaptcha    bool                `json:"forget_captcha,omitempty"`
 	Authn            bool                `json:"authn,omitempty"`
 	ReCaptchaKey     string              `json:"captcha_ReCaptchaKey,omitempty"`
@@ -46,8 +45,6 @@ type SiteConfig struct {
 	CapInstanceURL   string              `json:"captcha_cap_instance_url,omitempty"`
 	CapSiteKey       string              `json:"captcha_cap_site_key,omitempty"`
 	CapAssetServer   string              `json:"captcha_cap_asset_server,omitempty"`
-	RegisterEnabled  bool                `json:"register_enabled,omitempty"`
-	InvitationCode   bool                `json:"invitation_code,omitempty"`
 	TosUrl           string              `json:"tos_url,omitempty"`
 	PrivacyPolicyUrl string              `json:"privacy_policy_url,omitempty"`
 	SSOEnabled       bool                `json:"sso_enabled,omitempty"`
@@ -140,11 +137,8 @@ func (s *GetSettingService) GetSiteConfig(c *gin.Context) (*SiteConfig, error) {
 		wx := settings.WeChatConnect(c)
 		return &SiteConfig{
 			LoginCaptcha:     settings.LoginCaptchaEnabled(c),
-			RegCaptcha:       settings.RegCaptchaEnabled(c),
 			ForgetCaptcha:    settings.ForgotPasswordCaptchaEnabled(c),
 			Authn:            settings.AuthnEnabled(c),
-			RegisterEnabled:  settings.RegisterEnabled(c),
-			InvitationCode:   settings.InvitationCodeRequired(c),
 			PrivacyPolicyUrl: legalDocs.PrivacyPolicy,
 			TosUrl:           legalDocs.TermsOfService,
 			SSOEnabled:       sso.Enabled && sso.Issuer != "" && sso.ClientID != "",

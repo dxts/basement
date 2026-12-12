@@ -182,9 +182,6 @@ const Settings = () => {
               {tab === SettingsPageTab.UserSession && (
                 <SettingsWrapper
                   settings={[
-                    "register_enabled",
-                    "invitation_code_required",
-                    "email_active",
                     "default_group",
                     "authn_enabled",
                     "expose_user_email",
@@ -222,7 +219,6 @@ const Settings = () => {
                 <SettingsWrapper
                   settings={[
                     "login_captcha",
-                    "reg_captcha",
                     "forget_captcha",
                     "captcha_type",
                     "captcha_mode",

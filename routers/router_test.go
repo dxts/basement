@@ -62,8 +62,6 @@ func TestMasterRouteWiring(t *testing.T) {
 		"GET /api/v4/site/config/:section",
 		"POST /api/v4/session/token",
 		"GET /api/v4/session/prepare",
-		"POST /api/v4/user",
-		"GET /api/v4/user/activate/:id",
 		"GET /api/v4/user/info/:id",
 		"PUT /api/v4/file/upload",
 		"POST /api/v4/file/upload/:sessionId/:index",

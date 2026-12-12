@@ -550,8 +550,6 @@ var DefaultSettings = map[string]string{
 	"chunk_retries":                              `5`,
 	"use_temp_chunk_buffer":                      `1`,
 	"login_captcha":                              `0`,
-	"reg_captcha":                                `0`,
-	"email_active":                               `0`,
 	"forget_captcha":                             `0`,
 	"gravatar_server":                            `https://www.gravatar.com/`,
 	"defaultTheme":                               `#1976d2`,

@@ -1,7 +1,6 @@
 import { Box, Button, Divider, FormControl, Link, Stack } from "@mui/material";
 import { useEffect } from "react";
-import { Trans, useTranslation } from "react-i18next";
-import { Link as RouterLink } from "react-router";
+import { useTranslation } from "react-i18next";
 import { LoginResponse } from "../../../../api/user.ts";
 import { useAppSelector } from "../../../../redux/hooks.ts";
 import { useQuery } from "../../../../util";
@@ -57,7 +56,7 @@ interface PhaseCollectEmailProps {
 const PhaseCollectEmail = ({ email, setEmail, control, onOAuthPasskeyLogin, onSmsLogin }: PhaseCollectEmailProps) => {
   const { t } = useTranslation();
   const query = useQuery();
-  const { register_enabled, authn, sso_enabled, qq_connect_enabled, sms_enabled } = useAppSelector(
+  const { authn, sso_enabled, qq_connect_enabled, sms_enabled } = useAppSelector(
     (state) => state.siteConfig.login.config,
   );
   const tos = useAppSelector((state) => state.siteConfig.login.config.tos_url);
@@ -92,15 +91,6 @@ const PhaseCollectEmail = ({ email, setEmail, control, onOAuthPasskeyLogin, onSm
       </FormControl>
       {control?.submit}
       {control?.back}
-      {register_enabled && (
-        <Box sx={{ mt: 2, typography: "body2", textAlign: "center" }}>
-          <Trans
-            ns={"application"}
-            i18nKey={"login.noAccountSignupNow"}
-            components={[<Link key={0} underline="hover" component={RouterLink} to="/session/signup" />]}
-          />
-        </Box>
-      )}
       {showFooter && (
         <>
           <Divider sx={{ my: 2 }} />

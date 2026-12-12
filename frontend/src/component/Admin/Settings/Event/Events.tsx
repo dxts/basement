@@ -28,8 +28,6 @@ export const eventCategories = {
     title: "settings.userEvents",
     description: "settings.userEventsDes",
     events: [
-      AuditLogType.user_signup,
-      AuditLogType.user_activated,
       AuditLogType.user_login,
       AuditLogType.user_login_failed,
       AuditLogType.user_token_refresh,

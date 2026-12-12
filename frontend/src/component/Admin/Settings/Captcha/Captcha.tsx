@@ -49,24 +49,6 @@ const Captcha = () => {
                 <FormControlLabel
                   control={
                     <Switch
-                      checked={isTrueVal(values.reg_captcha)}
-                      onChange={(e) =>
-                        setSettings({
-                          reg_captcha: e.target.checked ? "1" : "0",
-                        })
-                      }
-                    />
-                  }
-                  label={t("settings.captchaForSignup")}
-                />
-                <NoMarginHelperText>{t("settings.captchaForSignupDes")}</NoMarginHelperText>
-              </FormControl>
-            </SettingForm>
-            <SettingForm lgWidth={5}>
-              <FormControl fullWidth>
-                <FormControlLabel
-                  control={
-                    <Switch
                       checked={isTrueVal(values.forget_captcha)}
                       onChange={(e) =>
                         setSettings({

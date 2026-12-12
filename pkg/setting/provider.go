@@ -36,12 +36,8 @@ type (
 		PWA(ctx context.Context) *PWASetting
 		// RegisterEnabled returns true if public sign-up is enabled.
 		RegisterEnabled(ctx context.Context) bool
-		// InvitationCodeRequired returns true if registration requires an invitation code.
-		InvitationCodeRequired(ctx context.Context) bool
 		// AuthnEnabled returns true if Webauthn is enabled.
 		AuthnEnabled(ctx context.Context) bool
-		// RegCaptchaEnabled returns true if registration captcha is enabled.
-		RegCaptchaEnabled(ctx context.Context) bool
 		// LoginCaptchaEnabled returns true if login captcha is enabled.
 		LoginCaptchaEnabled(ctx context.Context) bool
 		// ForgotPasswordCaptchaEnabled returns true if forgot password captcha is enabled.
@@ -56,8 +52,6 @@ type (
 		TurnstileCaptcha(ctx context.Context) *Turnstile
 		// CapCaptcha returns the Cap settings.
 		CapCaptcha(ctx context.Context) *Cap
-		// EmailActivationEnabled returns true if email activation is required.
-		EmailActivationEnabled(ctx context.Context) bool
 		// DefaultGroup returns the default group ID for new users.
 		DefaultGroup(ctx context.Context) int
 		// SMTP returns the SMTP settings.
@@ -941,10 +935,6 @@ func (s *settingProvider) DefaultGroup(ctx context.Context) int {
 	return s.getInt(ctx, "default_group", 2)
 }
 
-func (s *settingProvider) EmailActivationEnabled(ctx context.Context) bool {
-	return s.getBoolean(ctx, "email_active", false)
-}
-
 func (s *settingProvider) TcCaptcha(ctx context.Context) *TcCaptcha {
 	return &TcCaptcha{
 		AppID:        s.getString(ctx, "captcha_TCaptcha_CaptchaAppId", ""),
@@ -981,10 +971,6 @@ func (s *settingProvider) CaptchaType(ctx context.Context) CaptchaType {
 	return CaptchaType(s.getString(ctx, "captcha_type", string(CaptchaNormal)))
 }
 
-func (s *settingProvider) RegCaptchaEnabled(ctx context.Context) bool {
-	return s.getBoolean(ctx, "reg_captcha", false)
-}
-
 func (s *settingProvider) LoginCaptchaEnabled(ctx context.Context) bool {
 	return s.getBoolean(ctx, "login_captcha", false)
 }
@@ -999,10 +985,6 @@ func (s *settingProvider) AuthnEnabled(ctx context.Context) bool {
 
 func (s *settingProvider) RegisterEnabled(ctx context.Context) bool {
 	return s.getBoolean(ctx, "register_enabled", false)
-}
-
-func (s *settingProvider) InvitationCodeRequired(ctx context.Context) bool {
-	return s.getBoolean(ctx, "invitation_code_required", false)
 }
 
 func (s *settingProvider) SSO(ctx context.Context) *SSO {

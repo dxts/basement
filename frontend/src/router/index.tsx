@@ -3,7 +3,6 @@ import { App } from "../App.tsx";
 import ErrorBoundary from "../component/Common/ErrorBoundary.tsx";
 import HeadlessFrame from "../component/Frame/HeadlessFrame.tsx";
 import { HomeRedirect } from "../component/Pages/HomeRedirect.tsx";
-import Activate from "../component/Pages/Login/Activate.tsx";
 import ActivateEmailChange from "../component/Pages/Login/ActivateEmailChange.tsx";
 import Authorize from "../component/Pages/Login/Authorize.tsx";
 import Reset from "../component/Pages/Login/Reset.tsx";
@@ -12,7 +11,6 @@ import DesktopCallback from "../component/Pages/Login/Signin/DesktopCallback.tsx
 import MobileCallback from "../component/Pages/Login/Signin/MobileCallback.tsx";
 import SSOCallback from "../component/Pages/Login/Signin/SSOCallback.tsx";
 import SignIn from "../component/Pages/Login/Signin/SignIn.tsx";
-import SignUp from "../component/Pages/Login/Signup.tsx";
 import NoMatch from "../component/Pages/NoMatch.tsx";
 
 export const router = createBrowserRouter([
@@ -33,14 +31,6 @@ export const router = createBrowserRouter([
               {
                 path: "/session",
                 element: <SignIn />,
-              },
-              {
-                path: "signup",
-                element: <SignUp />,
-              },
-              {
-                path: "activate",
-                element: <Activate />,
               },
               {
                 path: "activate_email",
