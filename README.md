@@ -13,6 +13,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="GPL-3.0"></a>
 </p>
 
+**basement** is a self-hosted, personal data management platform. It is derived from Cloudreve: the code came through the community fork [Dvorinka/cloudreve](https://github.com/Dvorinka/cloudreve), which is itself a fork of [cloudreve/cloudreve](https://github.com/cloudreve/cloudreve). basement has deviated from upstream and no longer syncs from it. Its focus is personal and homelab use. The project lives at [dxts/basement](https://github.com/dxts/basement).
+
 > **This is an actively maintained fork of [cloudreve/cloudreve](https://github.com/cloudreve/cloudreve).**
 > All original work is by the Cloudreve authors (cloudreve.org). This fork exists because upstream
 > development had slowed: it continues the project as a **complete, fully open-source distribution** —
