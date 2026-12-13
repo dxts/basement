@@ -26,7 +26,7 @@ jobs:
         ro: [[self-hosted, linux, x64], [self-hosted, windows, x64], [self-hosted, macos, x64]]
     runs-on: ${{ matrix.ro }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
@@ -222,7 +222,7 @@ jobs:
     if: startsWith(github.ref_name, 'desktop-v')
     runs-on: [self-hosted, linux, x64]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build and publish latest.json
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
