@@ -839,7 +839,7 @@
   resolved "https://registry.yarnpkg.com/@rollup/rollup-win32-x64-msvc/-/rollup-win32-x64-msvc-4.69.2.tgz#7e36e4209e21a3413b0dd79b146ce91514081ec9"
   integrity sha512-fgFsmnRFyTzkNGdyAGloCpbMlBVeeajaz7njIovDfzaFZImR7ADo6TqoJ1xaP399bBT2JFH9cdONfP1De114aw==
 
-"@tauri-apps/api@^2.11.0", "@tauri-apps/api@^2.12.0", "@tauri-apps/api@^2.8.0", "@tauri-apps/api@~2.12.4":
+"@tauri-apps/api@^2.11.0", "@tauri-apps/api@^2.12.0", "@tauri-apps/api@^2.13.0", "@tauri-apps/api@^2.8.0", "@tauri-apps/api@~2.12.4":
   version "2.12.5"
   resolved "https://registry.yarnpkg.com/@tauri-apps/api/-/api-2.12.5.tgz#e7484e38aede505c74ec258b10b703262dcda787"
   integrity sha512-G9QIMt5fzED+aS4QhVK3w1HWLKpLIwH/MnpCr9z1ugGEHnS2ORmqrLkc0uALOjRK4qXJy+4Yiw8LDl/KicC1Hg==
@@ -858,12 +858,12 @@
   dependencies:
     "@tauri-apps/api" "^2.11.0"
 
-"@tauri-apps/plugin-http@~2.6.1":
-  version "2.6.1"
-  resolved "https://registry.yarnpkg.com/@tauri-apps/plugin-http/-/plugin-http-2.6.1.tgz#1d384f2ef194b528c807ec972f7fd4b8e4f1d79b"
-  integrity sha512-9gtfe6eOaVKofASoMZ4Ph8E6vDYnpUTbMXrLt4FkXPzC5+O+wnGqJ9fz2koSPYcQt10bb3cx5qHkU0AU1l8tcQ==
+"@tauri-apps/plugin-http@~2.10.0":
+  version "2.10.0"
+  resolved "https://registry.yarnpkg.com/@tauri-apps/plugin-http/-/plugin-http-2.10.0.tgz#eb03a3d8131d832430f269d1f30d709912b0be65"
+  integrity sha512-lC6LnFUwwfbxKX6Hd+T0AlCozvHdchuleB9Nze/hhtH9ByUplAK/1rgOvxGtbc7yeCaOD8hq9YsdPKItTZJo9g==
   dependencies:
-    "@tauri-apps/api" "^2.11.0"
+    "@tauri-apps/api" "^2.13.0"
 
 "@tauri-apps/plugin-opener@~2.5.4":
   version "2.5.5"
