@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Run HEXU CI scan
         uses: Dvorinka/hexu@0e0120713ecb3c393a719392335e468797658727
         with:
