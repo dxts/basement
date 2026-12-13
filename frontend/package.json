@@ -40,7 +40,7 @@
     "fuse.js": "^7.0.0",
     "hash-wasm": "4.13.0",
     "heic-to": "^1.1.14",
-    "hls.js": "^1.6.2",
+    "hls.js": "^1.7.5",
     "i18next": "^26.0.0",
     "i18next-browser-languagedetector": "^7.2.0",
     "i18next-chained-backend": "^4.6.2",
