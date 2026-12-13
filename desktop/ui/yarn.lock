@@ -839,7 +839,7 @@
   resolved "https://registry.yarnpkg.com/@rollup/rollup-win32-x64-msvc/-/rollup-win32-x64-msvc-4.69.2.tgz#7e36e4209e21a3413b0dd79b146ce91514081ec9"
   integrity sha512-fgFsmnRFyTzkNGdyAGloCpbMlBVeeajaz7njIovDfzaFZImR7ADo6TqoJ1xaP399bBT2JFH9cdONfP1De114aw==
 
-"@tauri-apps/api@^2.11.0", "@tauri-apps/api@^2.12.0", "@tauri-apps/api@^2.8.0", "@tauri-apps/api@~2.12.4":
+"@tauri-apps/api@^2.11.0", "@tauri-apps/api@^2.12.0", "@tauri-apps/api@^2.13.0", "@tauri-apps/api@^2.8.0", "@tauri-apps/api@~2.12.4":
   version "2.12.5"
   resolved "https://registry.yarnpkg.com/@tauri-apps/api/-/api-2.12.5.tgz#e7484e38aede505c74ec258b10b703262dcda787"
   integrity sha512-G9QIMt5fzED+aS4QhVK3w1HWLKpLIwH/MnpCr9z1ugGEHnS2ORmqrLkc0uALOjRK4qXJy+4Yiw8LDl/KicC1Hg==
@@ -851,12 +851,12 @@
   dependencies:
     "@tauri-apps/api" "^2.12.0"
 
-"@tauri-apps/plugin-dialog@~2.7.1":
-  version "2.7.3"
-  resolved "https://registry.yarnpkg.com/@tauri-apps/plugin-dialog/-/plugin-dialog-2.7.3.tgz#7e6d375fec8e39d2a90294604a9d77e66c39a072"
-  integrity sha512-CRgE+7TP4tvq9MjBU6f04NLTFIqVMLKHk3hAqlhil00ngK9ACTrXPH3oHpKMProxILodd3YjBoKbMwSI4IEcfA==
+"@tauri-apps/plugin-dialog@~2.9.0":
+  version "2.9.0"
+  resolved "https://registry.yarnpkg.com/@tauri-apps/plugin-dialog/-/plugin-dialog-2.9.0.tgz#455f77ec2dde74f02948635dae40b43105891b2d"
+  integrity sha512-2IMHbcnBGurmEEe88uPd3/okUZdL9RgAkQem7N1lNWDnegsnQufHyeu79sIm+A20GeN34jZlxj5KEckAQIWk6w==
   dependencies:
-    "@tauri-apps/api" "^2.11.0"
+    "@tauri-apps/api" "^2.13.0"
 
 "@tauri-apps/plugin-http@~2.6.1":
   version "2.6.1"
