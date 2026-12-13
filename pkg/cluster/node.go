@@ -72,7 +72,6 @@ type (
 	SlaveNodeIDCtx       struct{}
 	masterNode           struct {
 		nodeBase
-		client request.Client
 	}
 )
 
@@ -90,126 +89,7 @@ func newMasterNode(model *ent.Node, config conf.ConfigProvider, settings setting
 		},
 	}
 
-	if config.System().Mode == conf.SlaveMode {
-		n.client = request.NewClient(config,
-			request.WithCorrelationID(),
-			request.WithCredential(auth.HMACAuth{SecretKey: []byte(config.Slave().Secret)}, int64(config.Slave().SignatureTTL)),
-		)
-	}
-
 	return n
-}
-
-func (b *masterNode) PrepareUpload(ctx context.Context, args *fs.StatelessPrepareUploadService) (*fs.StatelessPrepareUploadResponse, error) {
-	reqBody, err := json.Marshal(args)
-	if err != nil {
-		return nil, fmt.Errorf("failed to marshal request body: %w", err)
-	}
-
-	requestDst := routes.MasterStatelessUrl(MasterSiteUrlFromContext(ctx), "prepare")
-	resp, err := b.client.Request(
-		"PUT",
-		requestDst.String(),
-		bytes.NewReader(reqBody),
-		request.WithContext(ctx),
-		request.WithSlaveMeta(NodeIdFromContext(ctx)),
-		request.WithLogger(logging.FromContext(ctx)),
-	).CheckHTTPResponse(200).DecodeResponse()
-	if err != nil {
-		return nil, err
-	}
-
-	// 处理列取结果
-	if resp.Code != 0 {
-		return nil, serializer.NewErrorFromResponse(resp)
-	}
-
-	uploadRequest := &fs.StatelessPrepareUploadResponse{}
-	resp.DecodeGob(uploadRequest)
-
-	return uploadRequest, nil
-}
-
-func (b *masterNode) CompleteUpload(ctx context.Context, args *fs.StatelessCompleteUploadService) error {
-	reqBody, err := json.Marshal(args)
-	if err != nil {
-		return fmt.Errorf("failed to marshal request body: %w", err)
-	}
-
-	requestDst := routes.MasterStatelessUrl(MasterSiteUrlFromContext(ctx), "complete")
-	resp, err := b.client.Request(
-		"POST",
-		requestDst.String(),
-		bytes.NewReader(reqBody),
-		request.WithContext(ctx),
-		request.WithSlaveMeta(NodeIdFromContext(ctx)),
-		request.WithLogger(logging.FromContext(ctx)),
-	).CheckHTTPResponse(200).DecodeResponse()
-	if err != nil {
-		return err
-	}
-
-	// 处理列取结果
-	if resp.Code != 0 {
-		return serializer.NewErrorFromResponse(resp)
-	}
-
-	return nil
-}
-
-func (b *masterNode) OnUploadFailed(ctx context.Context, args *fs.StatelessOnUploadFailedService) error {
-	reqBody, err := json.Marshal(args)
-	if err != nil {
-		return fmt.Errorf("failed to marshal request body: %w", err)
-	}
-
-	requestDst := routes.MasterStatelessUrl(MasterSiteUrlFromContext(ctx), "failed")
-	resp, err := b.client.Request(
-		"POST",
-		requestDst.String(),
-		bytes.NewReader(reqBody),
-		request.WithContext(ctx),
-		request.WithSlaveMeta(NodeIdFromContext(ctx)),
-		request.WithLogger(logging.FromContext(ctx)),
-	).CheckHTTPResponse(200).DecodeResponse()
-	if err != nil {
-		return err
-	}
-
-	// 处理列取结果
-	if resp.Code != 0 {
-		return serializer.NewErrorFromResponse(resp)
-	}
-
-	return nil
-}
-
-func (b *masterNode) CreateFile(ctx context.Context, args *fs.StatelessCreateFileService) error {
-	reqBody, err := json.Marshal(args)
-	if err != nil {
-		return fmt.Errorf("failed to marshal request body: %w", err)
-	}
-
-	requestDst := routes.MasterStatelessUrl(MasterSiteUrlFromContext(ctx), "create")
-	resp, err := b.client.Request(
-		"POST",
-		requestDst.String(),
-		bytes.NewReader(reqBody),
-		request.WithContext(ctx),
-		request.WithSlaveMeta(NodeIdFromContext(ctx)),
-		request.WithLogger(logging.FromContext(ctx)),
-	).CheckHTTPResponse(200).DecodeResponse()
-	if err != nil {
-		return err
-	}
-
-	// 处理列取结果
-	if resp.Code != 0 {
-		return serializer.NewErrorFromResponse(resp)
-	}
-
-	return nil
-
 }
 
 func (b *masterNode) CreateDownloader(ctx context.Context, c request.Client, settings setting.Provider) (downloader.Downloader, error) {

@@ -4,12 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net/url"
 	"strconv"
-	"strings"
-	"time"
 
-	"github.com/cloudreve/Cloudreve/v4/application/constants"
 	"github.com/cloudreve/Cloudreve/v4/application/dependency"
 	"github.com/cloudreve/Cloudreve/v4/ent"
 	"github.com/cloudreve/Cloudreve/v4/inventory"
@@ -23,10 +19,8 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/driver/oss"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/driver/s3"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/manager"
-	"github.com/cloudreve/Cloudreve/v4/pkg/logging"
 	"github.com/cloudreve/Cloudreve/v4/pkg/util"
 
-	"github.com/cloudreve/Cloudreve/v4/pkg/request"
 	"github.com/cloudreve/Cloudreve/v4/pkg/serializer"
 	"github.com/gin-gonic/gin"
 )
@@ -41,14 +35,6 @@ type SlaveTestService struct {
 	Secret string `json:"secret" binding:"required"`
 	Server string `json:"server" binding:"required"`
 }
-
-type (
-	SlavePingParameterCtx struct{}
-	// SlavePingService ping slave node
-	SlavePingService struct {
-		Callback string `json:"callback" binding:"required"`
-	}
-)
 
 // AddPolicyService 存储策略添加服务
 type AddPolicyService struct {
@@ -98,50 +84,6 @@ func (service *SingleStoragePolicyService) Delete(c *gin.Context) error {
 	}
 
 	return nil
-}
-
-// Test 从机响应ping. Returns a non-empty warning when the master's reported
-// version differs from the slave's own — version mismatch no longer fails
-// the test, since cross-fork deployments (e.g. upstream master + this fork's
-// slave) share the same wire protocol and work correctly despite different
-// release numbers.
-func (service *SlavePingService) Test(c *gin.Context) (string, error) {
-	master, err := url.Parse(service.Callback)
-	if err != nil {
-		return "", serializer.NewError(serializer.CodeParamErr, "Failed to parse callback url", err)
-	}
-
-	dep := dependency.FromContext(c)
-	r := dep.RequestClient()
-	res, err := r.Request(
-		"GET",
-		routes.MasterPingUrl(master).String(),
-		nil,
-		request.WithContext(c),
-		request.WithLogger(logging.FromContext(c)),
-		request.WithCorrelationID(),
-		request.WithTimeout(time.Duration(10)*time.Second),
-	).DecodeResponse()
-
-	if err != nil {
-		return "", serializer.NewError(serializer.CodeSlavePingMaster, err.Error(), nil)
-	}
-
-	version := constants.BackendVersion
-
-	masterVersion, ok := res.Data.(string)
-	if !ok {
-		return "", serializer.NewError(serializer.CodeSlavePingMaster,
-			fmt.Sprintf("unexpected version payload from master: %v", res.Data), nil)
-	}
-
-	if strings.TrimSuffix(masterVersion, "-pro") != version {
-		warning := fmt.Sprintf("Version mismatch (Master: %s, Slave: %s). The node can still be used if both sides speak the same slave protocol.", masterVersion, version)
-		logging.FromContext(c).Warning("Slave ping: %s", warning)
-		return warning, nil
-	}
-
-	return "", nil
 }
 
 // Test 测试从机通信

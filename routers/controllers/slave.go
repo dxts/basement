@@ -1,16 +1,11 @@
 package controllers
 
 import (
-	"errors"
 	"fmt"
 
-	"github.com/cloudreve/Cloudreve/v4/pkg/cluster"
-	"github.com/cloudreve/Cloudreve/v4/pkg/downloader"
-	"github.com/cloudreve/Cloudreve/v4/pkg/downloader/slave"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/fs"
 	"github.com/cloudreve/Cloudreve/v4/pkg/request"
 	"github.com/cloudreve/Cloudreve/v4/pkg/serializer"
-	"github.com/cloudreve/Cloudreve/v4/service/admin"
 	"github.com/cloudreve/Cloudreve/v4/service/explorer"
 	"github.com/cloudreve/Cloudreve/v4/service/node"
 	"github.com/gin-gonic/gin"
@@ -88,17 +83,6 @@ func SlaveDelete(c *gin.Context) {
 	}
 }
 
-// SlavePing 从机测试
-func SlavePing(c *gin.Context) {
-	service := ParametersFromContext[*admin.SlavePingService](c, admin.SlavePingParameterCtx{})
-	warning, err := service.Test(c)
-	if respondErr(c, err) {
-		return
-	}
-
-	c.JSON(200, serializer.Response{Msg: warning})
-}
-
 // SlaveList 从机列出文件
 func SlaveList(c *gin.Context) {
 	service := ParametersFromContext[*explorer.SlaveListService](c, explorer.SlaveListParamCtx{})
@@ -110,73 +94,6 @@ func SlaveList(c *gin.Context) {
 	c.JSON(200, serializer.NewResponseWithGobData(c, objects))
 }
 
-// SlaveDownloadTaskCreate creates a download task on slave
-func SlaveDownloadTaskCreate(c *gin.Context) {
-	service := ParametersFromContext[*slave.CreateSlaveDownload](c, node.CreateSlaveDownloadTaskParamCtx{})
-	d := c.MustGet(downloader.DownloaderCtxKey).(downloader.Downloader)
-	handle, err := d.CreateTask(c, service.Url, service.Options)
-	if respondErr(c, err) {
-		return
-	}
-
-	c.JSON(200, serializer.NewResponseWithGobData(c, handle))
-}
-
-// SlaveDownloadTaskStatus 查询从机 Aria2 任务状态
-func SlaveDownloadTaskStatus(c *gin.Context) {
-	service := ParametersFromContext[*slave.GetSlaveDownload](c, node.GetSlaveDownloadTaskParamCtx{})
-	d := c.MustGet(downloader.DownloaderCtxKey).(downloader.Downloader)
-	info, err := d.Info(c, service.Handle)
-	if err != nil {
-		if errors.Is(err, downloader.ErrTaskNotFount) {
-			c.JSON(200, serializer.NewError(serializer.CodeNotFound, "task not found", err))
-			c.Abort()
-			return
-		}
-
-		c.JSON(200, serializer.Err(c, err))
-		c.Abort()
-		return
-	}
-
-	c.JSON(200, serializer.NewResponseWithGobData(c, info))
-}
-
-// SlaveCancelDownloadTask 取消从机离线下载任务
-func SlaveCancelDownloadTask(c *gin.Context) {
-	service := ParametersFromContext[*slave.CancelSlaveDownload](c, node.CancelSlaveDownloadTaskParamCtx{})
-	d := c.MustGet(downloader.DownloaderCtxKey).(downloader.Downloader)
-	err := d.Cancel(c, service.Handle)
-	if respondErr(c, err) {
-		return
-	}
-
-	c.JSON(200, serializer.Response{})
-}
-
-// SlaveSelectFilesToDownload 从机选取离线下载文件
-func SlaveSelectFilesToDownload(c *gin.Context) {
-	service := ParametersFromContext[*slave.SetSlaveFilesToDownload](c, node.SelectSlaveDownloadFilesParamCtx{})
-	d := c.MustGet(downloader.DownloaderCtxKey).(downloader.Downloader)
-	err := d.SetFilesToDownload(c, service.Handle, service.Args...)
-	if respondErr(c, err) {
-		return
-	}
-
-	c.JSON(200, serializer.Response{})
-}
-
-// SlaveTestDownloader 从机测试下载器连接
-func SlaveTestDownloader(c *gin.Context) {
-	d := c.MustGet(downloader.DownloaderCtxKey).(downloader.Downloader)
-	res, err := d.Test(c)
-	if respondErr(c, err) {
-		return
-	}
-
-	c.JSON(200, serializer.Response{Data: res})
-}
-
 // SlaveGetOauthCredential 从机获取主机的OneDrive存储策略凭证
 func SlaveGetCredential(c *gin.Context) {
 	service := ParametersFromContext[*node.OauthCredentialService](c, node.OauthCredentialParamCtx{})
@@ -186,33 +103,6 @@ func SlaveGetCredential(c *gin.Context) {
 	}
 
 	c.JSON(200, serializer.NewResponseWithGobData(c, cred))
-}
-
-// SlaveCreateTask creates tasks and register it in registry
-func SlaveCreateTask(c *gin.Context) {
-	service := ParametersFromContext[*cluster.CreateSlaveTask](c, node.CreateSlaveTaskParamCtx{})
-	taskId, err := node.CreateTaskInSlave(service, c)
-	if respondErr(c, err) {
-		return
-	}
-
-	c.JSON(200, serializer.NewResponseWithGobData(c, taskId))
-}
-
-// SlaveGetTask returns the slave node's task info
-func SlaveGetTask(c *gin.Context) {
-	service := ParametersFromContext[*node.GetSlaveTaskService](c, node.GetSlaveTaskParamCtx{})
-	task, err := service.Get(c)
-	if respondErr(c, err) {
-		return
-	}
-
-	c.JSON(200, serializer.NewResponseWithGobData(c, task))
-}
-
-func SlaveCleanupFolder(c *gin.Context) {
-	service := ParametersFromContext[*cluster.FolderCleanup](c, node.FolderCleanupParamCtx{})
-	respond(c, node.Cleanup(service, c), serializer.Response{})
 }
 
 func StatelessPrepareUpload(c *gin.Context) {

@@ -73,10 +73,6 @@ type (
 		CheckIfCapacityExceeded(ctx context.Context) error
 		// LocalDriver gets local driver for operating local files.
 		LocalDriver(policy *ent.StoragePolicy) driver.Handler
-		// CastStoragePolicyOnSlave check if given storage policy need to be casted to another.
-		// It is used on slave node, when local policy need to cast to remote policy;
-		// Remote policy with same node ID can be casted to local policy.
-		CastStoragePolicyOnSlave(ctx context.Context, policy *ent.StoragePolicy) *ent.StoragePolicy
 		// GetStorageDriver gets storage driver for given policy
 		GetStorageDriver(ctx context.Context, policy *ent.StoragePolicy) (driver.Handler, error)
 		// PatchView patches the view setting of a file
@@ -170,7 +166,7 @@ type manager struct {
 
 func NewFileManager(dep dependency.Dep, u *ent.User) FileManager {
 	config := dep.ConfigProvider()
-	if config.System().Mode == conf.SlaveMode || u == nil {
+	if u == nil {
 		return newStatelessFileManager(dep)
 	}
 	return &manager{

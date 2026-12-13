@@ -81,6 +81,10 @@ func NewIniConfigProvider(configPath string, l logging.Logger) (ConfigProvider, 
 		}
 	}
 
+	if provider.system.Mode != MasterMode {
+		return nil, fmt.Errorf("unsupported setting [System] Mode = %q: slave mode was removed, remove the setting or set Mode = master", provider.system.Mode)
+	}
+
 	// 映射数据库配置覆盖
 	for _, key := range cfg.Section("OptionOverwrite").Keys() {
 		provider.optionOverwrite[key.Name()] = key.Value()

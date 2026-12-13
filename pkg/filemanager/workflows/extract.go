@@ -750,7 +750,7 @@ func (m *SlaveExtractArchiveTask) Do(ctx context.Context) (task.Status, error) {
 
 	// 1. Get entity source
 	entity := fs.NewEntity(m.state.Entity)
-	es, err := fm.GetEntitySource(ctx, 0, fs.WithEntity(entity), fs.WithPolicy(fm.CastStoragePolicyOnSlave(ctx, m.state.Policy)))
+	es, err := fm.GetEntitySource(ctx, 0, fs.WithEntity(entity), fs.WithPolicy(m.state.Policy))
 	if err != nil {
 		return task.StatusError, fmt.Errorf("failed to get entity source: %w", err)
 	}
@@ -846,7 +846,7 @@ func (m *SlaveExtractArchiveTask) Do(ctx context.Context) (task.Status, error) {
 			if !ok {
 				return nil, fmt.Errorf("volume %q not provided", name)
 			}
-			return fm.GetEntitySource(ctx, 0, fs.WithEntity(fs.NewEntity(model)), fs.WithPolicy(fm.CastStoragePolicyOnSlave(ctx, m.state.Policy)))
+			return fm.GetEntitySource(ctx, 0, fs.WithEntity(fs.NewEntity(model)), fs.WithPolicy(m.state.Policy))
 		}}
 		extractor = rarExtractor
 	} else if sevenZipExtractor, ok := extractor.(archives.SevenZip); ok && m.state.Password != "" {

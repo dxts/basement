@@ -25,3 +25,11 @@ func TestEnvOverrideDatabaseName(t *testing.T) {
 	require.Equal(t, "user", p.Database().User)
 	require.Equal(t, "database", p.Database().Name)
 }
+
+func TestSlaveModeRejected(t *testing.T) {
+	confPath := filepath.Join(t.TempDir(), "conf.ini")
+	require.NoError(t, os.WriteFile(confPath, []byte("[System]\nMode = slave\nListen = :5212\nSessionSecret = s\n"), 0644))
+
+	_, err := NewIniConfigProvider(confPath, logging.NewConsoleLogger(logging.LevelDebug))
+	require.ErrorContains(t, err, "[System] Mode")
+}

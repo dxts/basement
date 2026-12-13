@@ -628,7 +628,7 @@ func (t *SlaveCreateArchiveTask) Do(ctx context.Context) (task.Status, error) {
 		entity := fs.NewEntity(e.Entity)
 		es, err := fm.GetEntitySource(ctx, 0,
 			fs.WithEntity(entity),
-			fs.WithPolicy(fm.CastStoragePolicyOnSlave(ctx, policy)),
+			fs.WithPolicy(policy),
 		)
 		if err != nil {
 			state.Failed++

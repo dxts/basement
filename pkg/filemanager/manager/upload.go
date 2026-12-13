@@ -153,7 +153,7 @@ func (m *manager) CreateUploadSession(ctx context.Context, req *fs.UploadRequest
 		}, nil
 	}
 
-	d, err := m.GetStorageDriver(ctx, m.CastStoragePolicyOnSlave(ctx, uploadSession.Policy))
+	d, err := m.GetStorageDriver(ctx, uploadSession.Policy)
 	if err != nil {
 		m.OnUploadFailed(ctx, uploadSession)
 		return nil, err
@@ -279,7 +279,7 @@ func (m *manager) PrepareUpload(ctx context.Context, req *fs.UploadRequest, opts
 }
 
 func (m *manager) Upload(ctx context.Context, req *fs.UploadRequest, policy *ent.StoragePolicy, session *fs.UploadSession) error {
-	d, err := m.GetStorageDriver(ctx, m.CastStoragePolicyOnSlave(ctx, policy))
+	d, err := m.GetStorageDriver(ctx, policy)
 	if err != nil {
 		return err
 	}
@@ -463,7 +463,7 @@ func (m *manager) CancelUploadSession(ctx context.Context, path *fs.URI, session
 
 	if session != nil {
 		ctx = context.WithValue(ctx, cluster.SlaveNodeIDCtx{}, strconv.Itoa(session.Policy.NodeID))
-		d, err := m.GetStorageDriver(ctx, m.CastStoragePolicyOnSlave(ctx, session.Policy))
+		d, err := m.GetStorageDriver(ctx, session.Policy)
 		if err != nil {
 			return fmt.Errorf("failed to get storage driver: %w", err)
 		}
@@ -505,7 +505,7 @@ func (m *manager) CancelUploadSession(ctx context.Context, path *fs.URI, session
 }
 
 func (m *manager) CompleteUpload(ctx context.Context, session *fs.UploadSession) (fs.File, error) {
-	d, err := m.GetStorageDriver(ctx, m.CastStoragePolicyOnSlave(ctx, session.Policy))
+	d, err := m.GetStorageDriver(ctx, session.Policy)
 	if err != nil {
 		return nil, err
 	}
@@ -610,7 +610,7 @@ func (m *manager) OnUploadFailed(ctx context.Context, session *fs.UploadSession)
 		if session == nil || session.Props == nil {
 			return
 		}
-		d, err := m.GetStorageDriver(ctx, m.CastStoragePolicyOnSlave(ctx, session.Policy))
+		d, err := m.GetStorageDriver(ctx, session.Policy)
 		if err != nil {
 			m.l.Warning("OnUploadFailed hook failed: %s", err)
 			return

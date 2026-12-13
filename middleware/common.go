@@ -153,17 +153,6 @@ func InitializeHandling(dep dependency.Dep) gin.HandlerFunc {
 	}
 }
 
-// InitializeHandlingSlave retrieves coll correlation ID and other metadata from request header
-func InitializeHandlingSlave() gin.HandlerFunc {
-	return func(c *gin.Context) {
-		ctx := context.WithValue(c.Request.Context(), cluster.MasterSiteIDCtx{}, c.GetHeader(request.SiteIDHeader))
-		ctx = context.WithValue(ctx, cluster.MasterSiteUrlCtx{}, c.GetHeader(request.SiteURLHeader))
-		ctx = context.WithValue(ctx, cluster.MasterSiteVersionCtx{}, c.GetHeader(request.SiteVersionHeader))
-		c.Request = c.Request.WithContext(ctx)
-		c.Next()
-	}
-}
-
 // Logging logs incoming request info
 func Logging() gin.HandlerFunc {
 	return func(c *gin.Context) {

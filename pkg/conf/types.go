@@ -47,12 +47,11 @@ type SysMode string
 
 var (
 	MasterMode SysMode = "master"
-	SlaveMode  SysMode = "slave"
 )
 
 // System 系统通用配置
 type System struct {
-	Mode          SysMode `validate:"eq=master|eq=slave"`
+	Mode          SysMode 
 	Listen        string  `validate:"required"`
 	Debug         bool
 	SessionSecret string

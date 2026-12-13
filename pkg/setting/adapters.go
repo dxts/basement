@@ -7,9 +7,7 @@ import (
 
 	"github.com/cloudreve/Cloudreve/v4/inventory"
 	"github.com/cloudreve/Cloudreve/v4/pkg/cache"
-	"github.com/cloudreve/Cloudreve/v4/pkg/conf"
 	"github.com/cloudreve/Cloudreve/v4/pkg/logging"
-	"github.com/samber/lo"
 )
 
 const (
@@ -37,25 +35,6 @@ func NewDbSettingStore(c inventory.SettingClient, next SettingStoreAdapter) Sett
 func NewKvSettingStore(c cache.Driver, next SettingStoreAdapter) SettingStoreAdapter {
 	return &kvSettingStore{
 		kv:   c,
-		next: next,
-	}
-}
-
-// NewConfSettingStore creates an adapter using static config overwrite. Only string type value is supported.
-func NewConfSettingStore(c conf.ConfigProvider, next SettingStoreAdapter) SettingStoreAdapter {
-	return &staticSettingStore{
-		settings: c.OptionOverwrite(),
-		next:     next,
-	}
-}
-
-// NewDbDefaultStore creates an adapter that always returns default setting value defined in inventory.DefaultSettings.
-// Only string type value is supported.
-func NewDbDefaultStore(next SettingStoreAdapter) SettingStoreAdapter {
-	return &staticSettingStore{
-		settings: lo.MapValues(inventory.DefaultSettings, func(v string, _ string) any {
-			return v
-		}),
 		next: next,
 	}
 }

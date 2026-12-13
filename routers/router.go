@@ -8,9 +8,7 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/application/dependency"
 	"github.com/cloudreve/Cloudreve/v4/inventory/types"
 	"github.com/cloudreve/Cloudreve/v4/middleware"
-	"github.com/cloudreve/Cloudreve/v4/pkg/cluster"
 	"github.com/cloudreve/Cloudreve/v4/pkg/conf"
-	"github.com/cloudreve/Cloudreve/v4/pkg/downloader/slave"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/fs"
 	"github.com/cloudreve/Cloudreve/v4/pkg/hashid"
 	"github.com/cloudreve/Cloudreve/v4/pkg/logging"
@@ -33,14 +31,7 @@ import (
 
 // InitRouter 初始化路由
 func InitRouter(dep dependency.Dep) *gin.Engine {
-	l := dep.Logger()
-	if dep.ConfigProvider().System().Mode == conf.MasterMode {
-		l.Info("Current running mode: Master.")
-		return initMasterRouter(dep)
-	}
-
-	l.Info("Current running mode: Slave.")
-	return initSlaveRouter(dep)
+	return initMasterRouter(dep)
 }
 
 func newGinEngine(dep dependency.Dep) *gin.Engine {
@@ -50,9 +41,6 @@ func newGinEngine(dep dependency.Dep) *gin.Engine {
 	// Captures panics and 5xx handler errors, then repanics to Recovery.
 	r.Use(sentrygin.New(sentrygin.Options{Repanic: true}))
 	r.Use(middleware.InitializeHandling(dep))
-	if dep.ConfigProvider().System().Mode == conf.SlaveMode {
-		r.Use(middleware.InitializeHandlingSlave())
-	}
 	r.Use(middleware.Logging())
 	return r
 }
@@ -110,78 +98,6 @@ func initSlaveFileRouter(v4 *gin.RouterGroup) {
 	}
 }
 
-// initSlaveRouter 初始化从机模式路由
-func initSlaveRouter(dep dependency.Dep) *gin.Engine {
-	r := newGinEngine(dep)
-	// 跨域相关
-	initCORS(dep.Logger(), dep.ConfigProvider(), r)
-	v4 := r.Group(constants.APIPrefix + "/slave")
-	// 鉴权中间件
-	v4.Use(middleware.SignRequired(dep.GeneralAuth()))
-	// 禁止缓存
-	v4.Use(middleware.CacheControl())
-
-	/*
-		路由
-	*/
-	{
-		// Ping
-		v4.POST("ping",
-			controllers.FromJSON[adminsvc.SlavePingService](adminsvc.SlavePingParameterCtx{}),
-			controllers.SlavePing,
-		)
-		// // 测试 Aria2 RPC 连接
-		// v4.POST("ping/aria2", controllers.AdminTestAria2)
-		initSlaveFileRouter(v4)
-
-		// 离线下载
-		download := v4.Group("download")
-		{
-			// 创建离线下载任务
-			download.POST("task",
-				controllers.FromJSON[slave.CreateSlaveDownload](node.CreateSlaveDownloadTaskParamCtx{}),
-				middleware.PrepareSlaveDownloader(dep, node.CreateSlaveDownloadTaskParamCtx{}),
-				controllers.SlaveDownloadTaskCreate)
-			// 获取任务状态
-			download.POST("status",
-				controllers.FromJSON[slave.GetSlaveDownload](node.GetSlaveDownloadTaskParamCtx{}),
-				middleware.PrepareSlaveDownloader(dep, node.GetSlaveDownloadTaskParamCtx{}),
-				controllers.SlaveDownloadTaskStatus)
-			// 取消离线下载任务
-			download.POST("cancel",
-				controllers.FromJSON[slave.CancelSlaveDownload](node.CancelSlaveDownloadTaskParamCtx{}),
-				middleware.PrepareSlaveDownloader(dep, node.CancelSlaveDownloadTaskParamCtx{}),
-				controllers.SlaveCancelDownloadTask)
-			// 选取任务文件
-			download.POST("select",
-				controllers.FromJSON[slave.SetSlaveFilesToDownload](node.SelectSlaveDownloadFilesParamCtx{}),
-				middleware.PrepareSlaveDownloader(dep, node.SelectSlaveDownloadFilesParamCtx{}),
-				controllers.SlaveSelectFilesToDownload)
-			// 测试下载器连接
-			download.POST("test",
-				controllers.FromJSON[slave.TestSlaveDownload](node.TestSlaveDownloadParamCtx{}),
-				middleware.PrepareSlaveDownloader(dep, node.TestSlaveDownloadParamCtx{}),
-				controllers.SlaveTestDownloader,
-			)
-		}
-
-		// 异步任务
-		task := v4.Group("task")
-		{
-			task.PUT("",
-				controllers.FromJSON[cluster.CreateSlaveTask](node.CreateSlaveTaskParamCtx{}),
-				controllers.SlaveCreateTask)
-			task.GET(":id",
-				controllers.FromUri[node.GetSlaveTaskService](node.GetSlaveTaskParamCtx{}),
-				controllers.SlaveGetTask)
-			task.POST("cleanup",
-				controllers.FromJSON[cluster.FolderCleanup](node.FolderCleanupParamCtx{}),
-				controllers.SlaveCleanupFolder)
-		}
-	}
-	return r
-}
-
 // initCORS 初始化跨域配置
 func initCORS(l logging.Logger, config conf.ConfigProvider, router *gin.Engine) {
 	c := config.Cors()
@@ -194,11 +110,6 @@ func initCORS(l logging.Logger, config conf.ConfigProvider, router *gin.Engine) 
 			ExposeHeaders:    c.ExposeHeaders,
 		}))
 		return
-	}
-
-	// slave模式下未启动跨域的警告
-	if config.System().Mode == conf.SlaveMode {
-		l.Warning("You are running Cloudreve as slave node, if you are using slave storage policy, please enable CORS feature in config file, otherwise file cannot be uploaded from Master basic.")
 	}
 }
 

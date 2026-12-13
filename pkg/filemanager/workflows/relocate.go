@@ -355,7 +355,7 @@ func (m *RelocateTask) relocateEntity(ctx context.Context, dep dependency.Dep, f
 		Seeker: seeker,
 	}
 
-	dstDriver, err := fm.GetStorageDriver(ctx, fm.CastStoragePolicyOnSlave(ctx, dstPolicy))
+	dstDriver, err := fm.GetStorageDriver(ctx, dstPolicy)
 	if err != nil {
 		return fmt.Errorf("failed to get destination driver: %w", err)
 	}
@@ -386,7 +386,7 @@ func (m *RelocateTask) relocateEntity(ctx context.Context, dep dependency.Dep, f
 	// Remove the old blob; an orphan left behind is picked up by blob audit.
 	srcPolicy, err := dep.StoragePolicyClient().GetPolicyByID(ctx, oldPolicyID)
 	if err == nil && srcPolicy != nil {
-		if srcDriver, err := fm.GetStorageDriver(ctx, fm.CastStoragePolicyOnSlave(ctx, srcPolicy)); err == nil {
+		if srcDriver, err := fm.GetStorageDriver(ctx, srcPolicy); err == nil {
 			if failed, err := srcDriver.Delete(ctx, oldSource); err != nil || len(failed) > 0 {
 				m.l.Warning("Failed to delete old blob %q of entity %d: %s", oldSource, e.ID, err)
 			}

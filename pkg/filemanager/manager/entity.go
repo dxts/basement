@@ -453,7 +453,7 @@ func (l *manager) ImportPhysical(ctx context.Context, dst *fs.URI, policyId int,
 		return fmt.Errorf("faield to prepare uplaod: %w", err)
 	}
 	if completeHook {
-		d, err := l.GetStorageDriver(ctx, l.CastStoragePolicyOnSlave(ctx, uploadSession.Policy))
+		d, err := l.GetStorageDriver(ctx, uploadSession.Policy)
 		if err != nil {
 			return err
 		}

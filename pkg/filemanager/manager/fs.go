@@ -5,8 +5,6 @@ import (
 
 	"github.com/cloudreve/Cloudreve/v4/ent"
 	"github.com/cloudreve/Cloudreve/v4/inventory/types"
-	"github.com/cloudreve/Cloudreve/v4/pkg/cluster"
-	"github.com/cloudreve/Cloudreve/v4/pkg/conf"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/driver"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/driver/cos"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/driver/ks3"
@@ -27,47 +25,6 @@ func (m *manager) LocalDriver(policy *ent.StoragePolicy) driver.Handler {
 		policy = &ent.StoragePolicy{Type: types.PolicyTypeLocal, Settings: &types.PolicySetting{}}
 	}
 	return local.New(policy, m.l, m.config)
-}
-
-func (m *manager) CastStoragePolicyOnSlave(ctx context.Context, policy *ent.StoragePolicy) *ent.StoragePolicy {
-	// Stateless also covers master-side background tasks (userless managers);
-	// the local->remote rewrite only applies when this node is truly a slave,
-	// otherwise master-side tasks would route local storage through the slave
-	// API with an empty master URL.
-	if !m.stateless || m.config.System().Mode != conf.SlaveMode {
-		return policy
-	}
-
-	nodeId := cluster.NodeIdFromContext(ctx)
-	if policy.Type == types.PolicyTypeRemote {
-		if nodeId != policy.NodeID {
-			return policy
-		}
-
-		policyCopy := *policy
-		policyCopy.Type = types.PolicyTypeLocal
-		return &policyCopy
-	} else if policy.Type == types.PolicyTypeLocal {
-		policyCopy := *policy
-		policyCopy.NodeID = nodeId
-		policyCopy.Type = types.PolicyTypeRemote
-		policyCopy.SetNode(&ent.Node{
-			ID:       nodeId,
-			Server:   cluster.MasterSiteUrlFromContext(ctx),
-			SlaveKey: m.config.Slave().Secret,
-		})
-		return &policyCopy
-	} else if policy.Type == types.PolicyTypeOss {
-		policyCopy := *policy
-		if policyCopy.Settings != nil {
-			settingsCopy := *policyCopy.Settings
-			settingsCopy.ServerSideEndpoint = ""
-			policyCopy.Settings = &settingsCopy
-		}
-		return &policyCopy
-	}
-
-	return policy
 }
 
 func (m *manager) GetStorageDriver(ctx context.Context, policy *ent.StoragePolicy) (driver.Handler, error) {

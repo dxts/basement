@@ -114,18 +114,13 @@ func (handler *Driver) Source(ctx context.Context, e fs.Entity, args *driver.Get
 		return "", err
 	}
 
-	nodeId := 0
-	if handler.config.System().Mode == conf.SlaveMode {
-		nodeId = handler.Policy.NodeID
-	}
-
 	base := routes.SlaveFileContentUrl(
 		server,
 		e.Source(),
 		args.DisplayName,
 		args.IsDownload,
 		args.Speed,
-		nodeId,
+		0,
 	)
 	internalProxyed, err := auth.SignURI(ctx, handler.AuthInstance, base.String(), args.Expire)
 	if err != nil {

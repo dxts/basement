@@ -188,28 +188,3 @@ func (p *weightedNodePool) Upsert(ctx context.Context, n *ent.Node) {
 		}
 	}
 }
-
-type slaveDummyNodePool struct {
-	conf       conf.ConfigProvider
-	settings   setting.Provider
-	masterNode Node
-}
-
-func NewSlaveDummyNodePool(ctx context.Context, config conf.ConfigProvider, settings setting.Provider) NodePool {
-	return &slaveDummyNodePool{
-		conf:     config,
-		settings: settings,
-		masterNode: newNode(ctx, &ent.Node{
-			ID:   0,
-			Name: "Master",
-			Type: node.TypeMaster,
-		}, config, settings),
-	}
-}
-
-func (s *slaveDummyNodePool) Upsert(ctx context.Context, node *ent.Node) {
-}
-
-func (s *slaveDummyNodePool) Get(ctx context.Context, capability types.NodeCapability, preferred int, allowed []int) (Node, error) {
-	return s.masterNode, nil
-}

@@ -82,52 +82,48 @@ func (s *server) Start() error {
 	}
 
 	// TODO: make sure redis is connected in dep before user traffic.
-	if s.config.System().Mode == conf.MasterMode {
-		s.dbClient = s.dep.DBClient()
-		// TODO: make sure all dep is initialized before server start.
-		s.dep.LockSystem()
-		s.dep.UAParser()
+	s.dbClient = s.dep.DBClient()
+	// TODO: make sure all dep is initialized before server start.
+	s.dep.LockSystem()
+	s.dep.UAParser()
 
-		// Initialize OneDrive credentials
-		credentials, err := onedrive.RetrieveOneDriveCredentials(context.Background(), s.dep.StoragePolicyClient())
-		if err != nil {
-			return fmt.Errorf("faield to retrieve OneDrive credentials for CredManager: %w", err)
-		}
-		if err := s.dep.CredManager().Upsert(context.Background(), credentials...); err != nil {
-			return fmt.Errorf("failed to upsert OneDrive credentials to CredManager: %w", err)
-		}
-		crontab.Register(setting.CronTypeOauthCredRefresh, func(ctx context.Context) {
-			dep := dependency.FromContext(ctx)
-			cred := dep.CredManager()
-			cred.RefreshAll(ctx)
-		})
-
-		// Initialize email queue before user traffic starts.
-		_ = s.dep.EmailClient(context.Background())
-
-		// Start all queues
-		s.dep.MediaMetaQueue(context.Background()).Start()
-		s.dep.EntityRecycleQueue(context.Background()).Start()
-		s.dep.IoIntenseQueue(context.Background()).Start()
-		s.dep.RemoteDownloadQueue(context.Background()).Start()
-
-		// Start cron jobs
-		c, err := crontab.NewCron(context.Background(), s.dep)
-		if err != nil {
-			return err
-		}
-		c.Start()
-
-		// Start node pool
-		if _, err := s.dep.NodePool(context.Background()); err != nil {
-			return err
-		}
-
-		activity.Record(context.Background(), s.dep.SettingProvider(), s.dep.ActivityClient(),
-			types.EventServerStart, activity.Extra(map[string]any{"version": constants.BackendVersion}))
-	} else {
-		s.dep.SlaveQueue(context.Background()).Start()
+	// Initialize OneDrive credentials
+	credentials, err := onedrive.RetrieveOneDriveCredentials(context.Background(), s.dep.StoragePolicyClient())
+	if err != nil {
+		return fmt.Errorf("faield to retrieve OneDrive credentials for CredManager: %w", err)
 	}
+	if err := s.dep.CredManager().Upsert(context.Background(), credentials...); err != nil {
+		return fmt.Errorf("failed to upsert OneDrive credentials to CredManager: %w", err)
+	}
+	crontab.Register(setting.CronTypeOauthCredRefresh, func(ctx context.Context) {
+		dep := dependency.FromContext(ctx)
+		cred := dep.CredManager()
+		cred.RefreshAll(ctx)
+	})
+
+	// Initialize email queue before user traffic starts.
+	_ = s.dep.EmailClient(context.Background())
+
+	// Start all queues
+	s.dep.MediaMetaQueue(context.Background()).Start()
+	s.dep.EntityRecycleQueue(context.Background()).Start()
+	s.dep.IoIntenseQueue(context.Background()).Start()
+	s.dep.RemoteDownloadQueue(context.Background()).Start()
+
+	// Start cron jobs
+	c, err := crontab.NewCron(context.Background(), s.dep)
+	if err != nil {
+		return err
+	}
+	c.Start()
+
+	// Start node pool
+	if _, err := s.dep.NodePool(context.Background()); err != nil {
+		return err
+	}
+
+	activity.Record(context.Background(), s.dep.SettingProvider(), s.dep.ActivityClient(),
+		types.EventServerStart, activity.Extra(map[string]any{"version": constants.BackendVersion}))
 	s.dep.ThumbQueue(context.Background()).Start()
 
 	api := routers.InitRouter(s.dep)
