@@ -506,7 +506,7 @@ jobs:
             echo "GRADLE_RO_DEP_CACHE=/kern/cache/gradle/caches/modules-2" >> "$GITHUB_ENV"
           fi
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
 
       - name: Decode release keystore
         if: ${{ env.KEYSTORE_B64 != '' }}
