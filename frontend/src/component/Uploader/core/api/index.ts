@@ -8,7 +8,7 @@ import {
   sendUploadChunk,
 } from "../../../../api/api.ts";
 import { UploadCredential, UploadSessionRequest } from "../../../../api/explorer.ts";
-import { AppError, Response } from "../../../../api/request.ts";
+import { AppError } from "../../../../api/request.ts";
 import {
   CreateUploadSessionError,
   DeleteUploadSessionError,
@@ -23,7 +23,6 @@ import {
   S3LikeChunkError,
   S3LikeFinishUploadError,
   S3LikeUploadCallbackError,
-  SlaveChunkUploadError,
   UpyunUploadError,
 } from "../errors";
 import { OneDriveChunkResponse, OneDriveError, QiniuChunkResponse, QiniuError, QiniuFinishUploadRequest, QiniuPartsInfo, S3Part, UpyunError } from "../types";
@@ -83,39 +82,6 @@ export async function localUploadChunk(
 
     throw e;
   }
-}
-
-export async function slaveUploadChunk(
-  url: string,
-  credential: string,
-  chunk: ChunkInfo,
-  onProgress: (p: Progress) => void,
-  cancel: CancelToken,
-): Promise<unknown> {
-  const streaming = chunk.chunk instanceof EncryptedBlob;
-  const res = await request<Response<unknown>>(`${url}?chunk=${chunk.index}`, {
-    method: "post",
-    adapter: streaming ? "fetch" : "xhr",
-    headers: {
-      "content-type": "application/octet-stream",
-      Authorization: credential,
-      ...(streaming && { "X-Expected-Entity-Length": chunk.chunk.size?.toString() ?? "0" }),
-    },
-    data: streaming ? chunk.chunk.stream() : chunk.chunk,
-    onUploadProgress: (progressEvent) => {
-      onProgress({
-        loaded: progressEvent.loaded,
-        total: progressEvent.total,
-      });
-    },
-    cancelToken: cancel,
-  });
-
-  if (res.data.code != 0) {
-    throw new SlaveChunkUploadError(res.data, chunk.index);
-  }
-
-  return res.data.data;
 }
 
 export async function oneDriveUploadChunk(

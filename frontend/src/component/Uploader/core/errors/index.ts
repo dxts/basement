@@ -204,23 +204,6 @@ export class LocalChunkUploadError extends APIError {
   }
 }
 
-// 从机分块上传失败
-export class SlaveChunkUploadError extends APIError {
-  constructor(
-    response: Response<unknown>,
-    protected chunkIndex: number,
-  ) {
-    super(UploaderErrorName.SlaveChunkUploadFailed, "", response);
-  }
-
-  public Message(): string {
-    this.message = i18next.t(`uploader.chunkUploadError`, {
-      index: this.chunkIndex,
-    });
-    return super.Message();
-  }
-}
-
 // 上传任务冲突
 export class ProcessingTaskDuplicatedError extends UploaderError {
   constructor() {

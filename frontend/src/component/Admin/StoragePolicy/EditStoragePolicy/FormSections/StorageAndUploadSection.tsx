@@ -49,14 +49,13 @@ const StorageAndUploadSection = () => {
   }, [values.type]);
 
   const showPreallocate = useMemo(() => {
-    return values.type === PolicyType.local || values.type === PolicyType.remote;
+    return values.type === PolicyType.local;
   }, [values.type]);
 
   const showChunkConcurrency = useMemo(() => {
     return (
       values.type === PolicyType.s3 ||
       values.type === PolicyType.local ||
-      values.type === PolicyType.remote ||
       values.type === PolicyType.ks3 ||
       values.type === PolicyType.cos ||
       values.type === PolicyType.obs ||

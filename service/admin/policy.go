@@ -30,12 +30,6 @@ type PathTestService struct {
 	Path string `json:"path" binding:"required"`
 }
 
-// SlaveTestService 从机测试服务
-type SlaveTestService struct {
-	Secret string `json:"secret" binding:"required"`
-	Server string `json:"server" binding:"required"`
-}
-
 // AddPolicyService 存储策略添加服务
 type AddPolicyService struct {
 	//Policy model.Policy `json:"policy" binding:"required"`
@@ -84,39 +78,6 @@ func (service *SingleStoragePolicyService) Delete(c *gin.Context) error {
 	}
 
 	return nil
-}
-
-// Test 测试从机通信
-func (service *SlaveTestService) Test() serializer.Response {
-	//slave, err := url.Parse(service.Server)
-	//if err != nil {
-	//}
-	//
-	//controller, _ := url.Parse("/api/v3/slave/ping")
-	//
-	//// 请求正文
-	//body := map[string]string{
-	//	"callback": model.GetSiteURL().String(),
-	//}
-	//bodyByte, _ := json.Marshal(body)
-	//
-	//res, err := r.Request(
-	//	"POST",
-	//	slave.ResolveReference(controller).String(),
-	//	bytes.NewReader(bodyByte),
-	//	request.WithTimeout(time.Duration(10)*time.Second),
-	//	request.WithCredential(
-	//		auth.HMACAuth{SecretKey: []byte(service.Secret)},
-	//		int64(model.GetIntSetting("slave_api_timeout", 60)),
-	//	),
-	//).DecodeResponse()
-	//if err != nil {
-	//}
-	//
-	//if res.Code != 0 {
-	//}
-
-	return serializer.Response{}
 }
 
 // Test 测试本地路径
@@ -210,6 +171,10 @@ func (service *CreateStoragePolicyService) Create(c *gin.Context) (*GetStoragePo
 	dep := dependency.FromContext(c)
 	storagePolicyClient := dep.StoragePolicyClient()
 
+	if service.Policy.Type == types.PolicyTypeRemote {
+		return nil, serializer.NewError(serializer.CodeParamErr, "Storage policy type \"remote\" is no longer supported", nil)
+	}
+
 	if service.Policy.Type == types.PolicyTypeLocal {
 		service.Policy.DirNameRule = util.DataPath("uploads/{uid}/{path}")
 	}
@@ -241,6 +206,10 @@ func (service *UpdateStoragePolicyService) Update(c *gin.Context) (*GetStoragePo
 	idInt, err := strconv.Atoi(id)
 	if err != nil {
 		return nil, serializer.NewError(serializer.CodeParamErr, "Invalid ID", err)
+	}
+
+	if service.Policy.Type == types.PolicyTypeRemote {
+		return nil, serializer.NewError(serializer.CodeParamErr, "Storage policy type \"remote\" is no longer supported", nil)
 	}
 
 	service.Policy.ID = idInt

@@ -296,29 +296,6 @@ func uploadCallbackCheck(c *gin.Context, policyType types.PolicyType) error {
 	return nil
 }
 
-// RemoteCallbackAuth 远程回调签名验证
-func RemoteCallbackAuth() gin.HandlerFunc {
-	return func(c *gin.Context) {
-		// 验证签名
-		session := c.MustGet(manager.UploadSessionCtx).(*fs.UploadSession)
-		if session.Policy.Edges.Node == nil {
-			c.JSON(CallbackFailedStatusCode, serializer.ErrWithDetails(c, serializer.CodeCredentialInvalid, "Node not found", nil))
-			c.Abort()
-			return
-		}
-
-		authInstance := auth.HMACAuth{SecretKey: []byte(session.Policy.Edges.Node.SlaveKey)}
-		if err := auth.CheckRequest(c, authInstance, c.Request); err != nil {
-			c.JSON(CallbackFailedStatusCode, serializer.ErrWithDetails(c, serializer.CodeCredentialInvalid, err.Error(), err))
-			c.Abort()
-			return
-		}
-
-		c.Next()
-
-	}
-}
-
 // OSSCallbackAuth 阿里云OSS回调签名验证
 func OSSCallbackAuth() gin.HandlerFunc {
 	return func(c *gin.Context) {

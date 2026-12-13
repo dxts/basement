@@ -57,7 +57,6 @@ export interface RetryOption {
 
 const resumePolicy = [
   PolicyType.local,
-  PolicyType.remote,
   PolicyType.qiniu,
   PolicyType.oss,
   PolicyType.onedrive,

@@ -42,23 +42,22 @@ const SelectProvider = ({ open, onClose, onSelect }: SelectProviderProps) => {
     >
       <DialogContent dividers>
         <Grid2 container spacing={2} sx={{ mt: 2 }}>
-          {Object.values(PolicyType).map((type) => (
-            <Grid2 key={type.toString()} size={{ sm: 12, md: 6 }}>
-              <StyledCard sx={{ display: "flex" }}>
-                <CardActionArea
-                  sx={{ display: "flex", justifyContent: "flex-start" }}
-                  onClick={() => onSelect(type)}
-                >
-                  <CardMedia component="img" image={PolicyPropsMap[type].img} sx={{ width: 100, height: 60 }} />
-                  <CardContent>
-                    <Typography variant="subtitle1" color="textSecondary">
-                      {t(PolicyPropsMap[type].name)}
-                    </Typography>
-                  </CardContent>
-                </CardActionArea>
-              </StyledCard>
-            </Grid2>
-          ))}
+          {Object.values(PolicyType)
+            .filter((type) => PolicyPropsMap[type].wizard)
+            .map((type) => (
+              <Grid2 key={type.toString()} size={{ sm: 12, md: 6 }}>
+                <StyledCard sx={{ display: "flex" }}>
+                  <CardActionArea sx={{ display: "flex", justifyContent: "flex-start" }} onClick={() => onSelect(type)}>
+                    <CardMedia component="img" image={PolicyPropsMap[type].img} sx={{ width: 100, height: 60 }} />
+                    <CardContent>
+                      <Typography variant="subtitle1" color="textSecondary">
+                        {t(PolicyPropsMap[type].name)}
+                      </Typography>
+                    </CardContent>
+                  </CardActionArea>
+                </StyledCard>
+              </Grid2>
+            ))}
         </Grid2>
       </DialogContent>
       <DialogActions sx={{ justifyContent: "flex-start", p: 2, px: 3 }}>

@@ -22,7 +22,8 @@ import (
 )
 
 var (
-	ErrUnknownPolicyType = serializer.NewError(serializer.CodeInternalSetting, "Unknown policy type", nil)
+	ErrUnknownPolicyType   = serializer.NewError(serializer.CodeInternalSetting, "Unknown policy type", nil)
+	ErrRemotePolicyRemoved = serializer.NewError(serializer.CodeInternalSetting, "Storage policy type \"remote\" is no longer supported, move its files to another policy", nil)
 )
 
 const (

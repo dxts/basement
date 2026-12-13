@@ -12,7 +12,6 @@ import OneDrive from "./uploader/onedrive";
 import OSS from "./uploader/oss";
 import ResumeHint from "./uploader/placeholder";
 import Qiniu from "./uploader/qiniu";
-import Remote from "./uploader/remote";
 import S3 from "./uploader/s3";
 import Upyun from "./uploader/upyun";
 import {
@@ -110,8 +109,6 @@ export default class UploadManager {
     switch (task.policy.type) {
       case PolicyType.local:
         return new Local(task, this);
-      case PolicyType.remote:
-        return new Remote(task, this);
       case PolicyType.onedrive:
         return new OneDrive(task, this);
       case PolicyType.oss:

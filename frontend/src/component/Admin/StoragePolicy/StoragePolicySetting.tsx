@@ -27,7 +27,6 @@ import ObsWizard from "./Wizards/OBS/ObsWizard";
 import OneDriveWizard from "./Wizards/OneDrive/OneDriveWizard";
 import OssWizard from "./Wizards/OSS/OssWizard";
 import QiniuWizard from "./Wizards/Qiniu/QiniuWizard";
-import RemoteWizard from "./Wizards/Remote/RemoteWizard";
 import S3Wizard from "./Wizards/S3/S3Wizard";
 import KS3Wizard from "./Wizards/KS3/KS3Wizard";
 import UpyunWizard from "./Wizards/Upyun/UpyunWizard";
@@ -80,15 +79,10 @@ export const PolicyPropsMap: Record<PolicyType, PolicyProps> = {
     wizardSize: "sm",
     wizard: LBWizard,
   },
+  // Existing rows only: no wizard, so it is not offered when adding a policy.
   [PolicyType.remote]: {
     name: "policy.remote",
     img: "/static/img/remote.png",
-    wizardSize: "sm",
-    wizard: RemoteWizard,
-    nativeThumbDes: "policy.nativeThumbNailsGeneralRemote",
-    nativeExtractorName: "policy.mediaExtractorNative",
-    nativeExtractorDes: "policy.nativeMediaMetaExtsRemote",
-    chunkSizeDes: "policy.chunkSizeDes",
   },
   [PolicyType.s3]: {
     name: "policy.s3",

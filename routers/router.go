@@ -414,13 +414,6 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 		// 回调接口
 		callback := v4.Group("callback")
 		{
-			// 远程策略上传回调
-			callback.POST(
-				"remote/:sessionID/:key",
-				middleware.UseUploadSession(types.PolicyTypeRemote),
-				middleware.RemoteCallbackAuth(),
-				controllers.ProcessCallback(http.StatusOK, false),
-			)
 			// OSS callback
 			callback.POST(
 				"oss/:sessionID/:key",

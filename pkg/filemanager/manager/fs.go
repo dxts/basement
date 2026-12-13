@@ -13,7 +13,6 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/driver/onedrive"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/driver/oss"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/driver/qiniu"
-	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/driver/remote"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/driver/s3"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/driver/upyun"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/fs"
@@ -32,7 +31,7 @@ func (m *manager) GetStorageDriver(ctx context.Context, policy *ent.StoragePolic
 	case types.PolicyTypeLocal:
 		return local.New(policy, m.l, m.config), nil
 	case types.PolicyTypeRemote:
-		return remote.New(ctx, policy, m.settings, m.config, m.l)
+		return nil, ErrRemotePolicyRemoved
 	case types.PolicyTypeOss:
 		return oss.New(ctx, policy, m.settings, m.config, m.l, m.dep.MimeDetector(ctx))
 	case types.PolicyTypeCos:
