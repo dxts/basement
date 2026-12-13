@@ -21,7 +21,7 @@ reqwest = { version = "0.12", features = ["json", "stream", "multipart"] }
 md-5 = "0.10"
 sha1 = "0.10"
 sha2 = "0.10"
-image = "0.24"
+image = "0.25"
 url = "2.5"
 cloudreve-api = { path = "../cloudreve-api" }
 nt-time = "0.8.0"
