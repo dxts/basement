@@ -266,19 +266,11 @@ type (
 	}
 
 	TaskPublicState struct {
-		Error            string          `json:"error,omitempty"`
-		ErrorHistory     []string        `json:"error_history,omitempty"`
-		ExecutedDuration time.Duration   `json:"executed_duration,omitempty"`
-		RetryCount       int             `json:"retry_count,omitempty"`
-		ResumeTime       int64           `json:"resume_time,omitempty"`
-		SlaveTaskProps   *SlaveTaskProps `json:"slave_task_props,omitempty"`
-	}
-
-	SlaveTaskProps struct {
-		NodeID            int    `json:"node_id,omitempty"`
-		MasterSiteURl     string `json:"master_site_u_rl,omitempty"`
-		MasterSiteID      string `json:"master_site_id,omitempty"`
-		MasterSiteVersion string `json:"master_site_version,omitempty"`
+		Error            string        `json:"error,omitempty"`
+		ErrorHistory     []string      `json:"error_history,omitempty"`
+		ExecutedDuration time.Duration `json:"executed_duration,omitempty"`
+		RetryCount       int           `json:"retry_count,omitempty"`
+		ResumeTime       int64         `json:"resume_time,omitempty"`
 	}
 
 	EntityProps struct {

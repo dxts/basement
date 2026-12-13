@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"strconv"
 	"sync"
 	"time"
 
@@ -13,7 +12,6 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/ent/task"
 	"github.com/cloudreve/Cloudreve/v4/inventory"
 	"github.com/cloudreve/Cloudreve/v4/inventory/types"
-	"github.com/cloudreve/Cloudreve/v4/pkg/cluster"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/driver"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/fs"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/fs/dbfs"
@@ -462,7 +460,6 @@ func (m *manager) CancelUploadSession(ctx context.Context, path *fs.URI, session
 	}
 
 	if session != nil {
-		ctx = context.WithValue(ctx, cluster.SlaveNodeIDCtx{}, strconv.Itoa(session.Policy.NodeID))
 		d, err := m.GetStorageDriver(ctx, session.Policy)
 		if err != nil {
 			return fmt.Errorf("failed to get storage driver: %w", err)
@@ -561,10 +558,6 @@ func (m *manager) Update(ctx context.Context, req *fs.UploadRequest, opts ...fs.
 	// Sever side supported encryption algorithms
 	req.Props.EncryptionSupported = []types.Cipher{types.CipherAES256CTR}
 
-	if m.stateless {
-		return m.updateStateless(ctx, req, o)
-	}
-
 	// Prepare for upload
 	uploadSession, err := m.fs.PrepareUpload(ctx, req)
 	if err != nil {
@@ -620,51 +613,6 @@ func (m *manager) OnUploadFailed(ctx context.Context, session *fs.UploadSession)
 			m.l.Warning("OnUploadFailed hook failed to remove uploaded file: %s, failed file: %v", err, failed)
 		}
 	}
-}
-
-// similar to Update, but expected to be executed on slave node.
-func (m *manager) updateStateless(ctx context.Context, req *fs.UploadRequest, o *fs.FsOption) (fs.File, error) {
-	// Prepare for upload
-	res, err := o.Node.PrepareUpload(ctx, &fs.StatelessPrepareUploadService{
-		UploadRequest: req,
-		UserID:        o.StatelessUserID,
-	})
-	if err != nil {
-		return nil, fmt.Errorf("faield to prepare uplaod: %w", err)
-	}
-	// A successful upstream call may still return a response with nil Req or
-	// Session, observed when the master returned 502 mid-prepare (#3441) and
-	// crashed the slave on the next attribute access.
-	if res == nil || res.Req == nil || res.Session == nil {
-		return nil, fmt.Errorf("stateless prepare upload returned an incomplete response")
-	}
-
-	req.Props = res.Req.Props
-	if err := m.Upload(ctx, req, res.Session.Policy, res.Session); err != nil {
-		if err := o.Node.OnUploadFailed(ctx, &fs.StatelessOnUploadFailedService{
-			UploadSession: res.Session,
-			UserID:        o.StatelessUserID,
-		}); err != nil {
-			m.l.Warning("Failed to call stateless OnUploadFailed: %s", err)
-		}
-		return nil, fmt.Errorf("failed to upload new entity: %w", err)
-	}
-
-	err = o.Node.CompleteUpload(ctx, &fs.StatelessCompleteUploadService{
-		UploadSession: res.Session,
-		UserID:        o.StatelessUserID,
-	})
-	if err != nil {
-		if err := o.Node.OnUploadFailed(ctx, &fs.StatelessOnUploadFailedService{
-			UploadSession: res.Session,
-			UserID:        o.StatelessUserID,
-		}); err != nil {
-			m.l.Warning("Failed to call stateless OnUploadFailed: %s", err)
-		}
-		return nil, fmt.Errorf("failed to complete update: %w", err)
-	}
-
-	return nil, nil
 }
 
 func (m *manager) onNewEntityUploaded(ctx context.Context, session *fs.UploadSession, d driver.Handler, owner int) {

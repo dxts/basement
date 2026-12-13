@@ -1,26 +1,16 @@
 package admin
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
-	"net/http"
-	"net/url"
 	"strings"
-	"time"
 
 	"github.com/cloudreve/Cloudreve/v4/application/dependency"
 	"github.com/cloudreve/Cloudreve/v4/ent"
 	"github.com/cloudreve/Cloudreve/v4/ent/node"
 	"github.com/cloudreve/Cloudreve/v4/inventory"
-	"github.com/cloudreve/Cloudreve/v4/pkg/auth"
 	"github.com/cloudreve/Cloudreve/v4/pkg/cluster"
-	"github.com/cloudreve/Cloudreve/v4/pkg/cluster/routes"
-	"github.com/cloudreve/Cloudreve/v4/pkg/downloader"
-	"github.com/cloudreve/Cloudreve/v4/pkg/downloader/slave"
 	"github.com/cloudreve/Cloudreve/v4/pkg/request"
 	"github.com/cloudreve/Cloudreve/v4/pkg/serializer"
-	"github.com/cloudreve/Cloudreve/v4/pkg/setting"
 	"github.com/gin-gonic/gin"
 	"github.com/samber/lo"
 )
@@ -72,58 +62,6 @@ func (service *SingleNodeService) Get(c *gin.Context) (*GetNodeResponse, error) 
 }
 
 type (
-	TestNodeService struct {
-		Node *ent.Node `json:"node" binding:"required"`
-	}
-	TestNodeParamCtx struct{}
-)
-
-// Test sends a ping request to the slave node. Returns the slave's optional
-// warning message (e.g. version mismatch) — warnings do not fail the test.
-func (service *TestNodeService) Test(c *gin.Context) (string, error) {
-	dep := dependency.FromContext(c)
-	settings := dep.SettingProvider()
-
-	slave, err := url.Parse(service.Node.Server)
-	if err != nil {
-		return "", serializer.NewError(serializer.CodeParamErr, "Failed to parse node URL", err)
-	}
-
-	primaryURL := settings.SiteURL(setting.UseFirstSiteUrl(c)).String()
-	body := map[string]string{
-		"callback": primaryURL,
-	}
-	bodyByte, _ := json.Marshal(body)
-
-	r := dep.RequestClient()
-	res, err := r.Request(
-		"POST",
-		routes.SlavePingRoute(slave),
-		bytes.NewReader(bodyByte),
-		request.WithTimeout(time.Duration(10)*time.Second),
-		request.WithCredential(
-			auth.HMACAuth{SecretKey: []byte(service.Node.SlaveKey)},
-			int64(settings.SlaveRequestSignTTL(c)),
-		),
-		request.WithSlaveMeta(int(service.Node.ID)),
-		request.WithMasterMeta(settings.SiteBasic(c).ID, primaryURL),
-		request.WithCorrelationID(),
-	).CheckHTTPResponse(http.StatusOK).DecodeResponse()
-
-	if err != nil {
-		return "", serializer.NewError(serializer.CodeParamErr, "Failed to connect to node: "+err.Error(), nil)
-	}
-
-	if res.Code != 0 {
-		return "", serializer.NewError(serializer.CodeParamErr, "Successfully connected to slave node, but slave returns: "+res.Msg, nil)
-	}
-
-	// The slave may carry an advisory message (e.g. a version mismatch
-	// warning) in a successful response — relay it to the caller.
-	return res.Msg, nil
-}
-
-type (
 	TestNodeDownloaderService struct {
 		Node *ent.Node `json:"node" binding:"required"`
 	}
@@ -132,24 +70,7 @@ type (
 
 func (service *TestNodeDownloaderService) Test(c *gin.Context) (string, error) {
 	dep := dependency.FromContext(c)
-	settings := dep.SettingProvider()
-	var (
-		dl  downloader.Downloader
-		err error
-	)
-	if service.Node.Type == node.TypeMaster {
-		dl, err = cluster.NewDownloader(c, dep.RequestClient(request.WithContext(c)), dep.SettingProvider(), service.Node.Settings)
-	} else {
-		dl = slave.NewSlaveDownloader(dep.RequestClient(
-			request.WithContext(c),
-			request.WithCorrelationID(),
-			request.WithSlaveMeta(service.Node.ID),
-			request.WithMasterMeta(settings.SiteBasic(c).ID, settings.SiteURL(setting.UseFirstSiteUrl(c)).String()),
-			request.WithCredential(auth.HMACAuth{SecretKey: []byte(service.Node.SlaveKey)}, int64(settings.SlaveRequestSignTTL(c))),
-			request.WithEndpoint(service.Node.Server),
-		), service.Node.Settings)
-	}
-
+	dl, err := cluster.NewDownloader(c, dep.RequestClient(request.WithContext(c)), dep.SettingProvider(), service.Node.Settings)
 	if err != nil {
 		return "", serializer.NewError(serializer.CodeParamErr, "Failed to create downloader", err)
 	}

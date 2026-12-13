@@ -517,7 +517,7 @@ func (d *dependency) NodePool(ctx context.Context) (cluster.NodePool, error) {
 		return d.nodePool, nil
 	}
 
-	np, err := cluster.NewNodePool(ctx, d.Logger(), d.ConfigProvider(), d.SettingProvider(), d.NodeClient())
+	np, err := cluster.NewNodePool(ctx, d.Logger(), d.NodeClient())
 	if err != nil {
 		return nil, err
 	}

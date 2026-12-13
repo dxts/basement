@@ -9,17 +9,14 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/cloudreve/Cloudreve/v4/application/dependency"
 	"github.com/cloudreve/Cloudreve/v4/ent"
 	"github.com/cloudreve/Cloudreve/v4/ent/task"
-	"github.com/cloudreve/Cloudreve/v4/inventory"
 	"github.com/cloudreve/Cloudreve/v4/inventory/types"
 	"github.com/cloudreve/Cloudreve/v4/pkg/boolset"
 	"github.com/cloudreve/Cloudreve/v4/pkg/cluster"
 	"github.com/cloudreve/Cloudreve/v4/pkg/downloader"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/fs"
 	"github.com/cloudreve/Cloudreve/v4/pkg/queue"
-	"github.com/cloudreve/Cloudreve/v4/pkg/setting"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -72,7 +69,7 @@ func TestRemoteDownloadDestination(t *testing.T) {
 func TestRemoteDownloadRejectsUnsafeFiles(t *testing.T) {
 	ctx := context.Background()
 	for _, name := range []string{"", "../outside.txt", "torrent/../outside.txt", "/absolute.txt"} {
-		for _, mode := range []string{"prevalidate", "master", "slave"} {
+		for _, mode := range []string{"prevalidate", "master"} {
 			if mode == "prevalidate" && name == "" {
 				continue
 			}
@@ -96,72 +93,11 @@ func TestRemoteDownloadRejectsUnsafeFiles(t *testing.T) {
 					require.Error(t, m.validateFiles(ctx, nil, status))
 					return
 				}
-				var next task.Status
-				var err error
-				if mode == "master" {
-					next, err = m.masterTransfer(ctx, nil)
-				} else {
-					next, err = m.slaveTransfer(ctx, nil)
-				}
+				next, err := m.masterTransfer(ctx, nil)
 				require.Equal(t, task.StatusError, next)
 				require.ErrorIs(t, err, queue.CriticalErr)
 			})
 		}
-	}
-}
-
-type remoteDownloadTestSettings struct {
-	setting.Provider
-}
-
-func (remoteDownloadTestSettings) MaxParallelTransfer(context.Context) int { return 1 }
-
-type remoteDownloadTestDep struct {
-	dependency.Dep
-}
-
-func (remoteDownloadTestDep) SettingProvider() setting.Provider {
-	return remoteDownloadTestSettings{}
-}
-
-type remoteDownloadTestNode struct {
-	cluster.Node
-	state string
-}
-
-func (n *remoteDownloadTestNode) CreateTask(_ context.Context, taskType, state string) (int, error) {
-	n.state = state
-	return 1, nil
-}
-
-func TestRemoteDownloadSlaveTransferSourceRoot(t *testing.T) {
-	ctx := context.WithValue(context.Background(), inventory.UserCtx{}, &ent.User{ID: 1})
-	for _, root := range []string{"/downloads/task", "C:/downloads/task"} {
-		t.Run(root, func(t *testing.T) {
-			node := &remoteDownloadTestNode{}
-			m := &RemoteDownloadTask{
-				DBTask: &queue.DBTask{},
-				node:   node,
-				state: &RemoteDownloadTaskState{
-					Dst: "cloudreve://my/downloads",
-					Status: &downloader.TaskStatus{
-						SavePath: root,
-						Files: []downloader.TaskFile{
-							{Index: 1, Name: "torrent/sub/a:b.txt", Selected: true},
-						},
-					},
-				},
-			}
-			next, err := m.slaveTransfer(ctx, remoteDownloadTestDep{})
-			require.NoError(t, err)
-			require.Equal(t, task.StatusSuspending, next)
-			var payload SlaveUploadTaskState
-			require.NoError(t, json.Unmarshal([]byte(node.state), &payload))
-			require.Equal(t, root, payload.SourceRoot)
-			require.Len(t, payload.Files, 1)
-			require.Equal(t, root+"/torrent/sub/a:b.txt", payload.Files[0].Src)
-			require.Equal(t, "/downloads/torrent/sub/a_b.txt", payload.Files[0].Uri.Path())
-		})
 	}
 }
 

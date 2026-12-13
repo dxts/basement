@@ -135,8 +135,8 @@ func TestRetryTask(t *testing.T) {
 		require.Empty(t, ioQ.submitted)
 	})
 
-	t.Run("slave task type not retryable", func(t *testing.T) {
-		m := newTask(owner.ID, queue.SlaveUploadTaskType, enttask.StatusError)
+	t.Run("unknown task type not retryable", func(t *testing.T) {
+		m := newTask(owner.ID, "unknown", enttask.StatusError)
 		require.Error(t, RetryTask(newCtx(owner), m.ID))
 	})
 }
@@ -220,8 +220,8 @@ func TestCancelTask(t *testing.T) {
 		require.Error(t, CancelTask(newCtx(other), m.ID))
 	})
 
-	t.Run("slave task type not cancelable", func(t *testing.T) {
-		m := newTask(owner.ID, queue.SlaveUploadTaskType, enttask.StatusQueued)
+	t.Run("unknown task type not cancelable", func(t *testing.T) {
+		m := newTask(owner.ID, "unknown", enttask.StatusQueued)
 		require.Error(t, CancelTask(newCtx(owner), m.ID))
 	})
 }

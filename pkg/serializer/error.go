@@ -28,15 +28,6 @@ func NewError(code int, msg string, err error) AppError {
 	}
 }
 
-// NewErrorFromResponse 从 serializer.Response 构建错误
-func NewErrorFromResponse(resp *Response) AppError {
-	return AppError{
-		Code:     resp.Code,
-		Msg:      resp.Msg,
-		RawError: errors.New(resp.Error),
-	}
-}
-
 // WithError 将应用error携带标准库中的error
 func (err *AppError) WithError(raw error) AppError {
 	return AppError{
@@ -196,7 +187,6 @@ const (
 	// 不能转存自己的分享
 	CodeSaveOwnShare = 40059
 	// 从机无法向主机发送回调请求
-	CodeSlavePingMaster = 40060
 	// Cloudreve 版本不一致
 	CodeVersionMismatch = 40061
 	// 用户组冲突

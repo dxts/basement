@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"os"
 	"path"
+	"path/filepath"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -57,8 +58,6 @@ type (
 		Status             *downloader.TaskStatus `json:"status,omitempty"`
 		NodeState          `json:",inline"`
 		Phase              RemoteDownloadTaskPhase `json:"phase,omitempty"`
-		SlaveUploadTaskID  int                     `json:"slave__upload_task_id,omitempty"`
-		SlaveUploadState   *SlaveUploadTaskState   `json:"slave_upload_state,omitempty"`
 		GetTaskStatusTried int                     `json:"get_task_status_tried,omitempty"`
 		Transferred        map[int]interface{}     `json:"transferred,omitempty"`
 		Failed             int                     `json:"failed,omitempty"`
@@ -196,11 +195,7 @@ func (m *RemoteDownloadTask) Do(ctx context.Context) (task.Status, error) {
 	case RemoteDownloadTaskPhaseMonitor, RemoteDownloadTaskPhaseAwaitSeeding:
 		next, err = m.monitor(ctx, dep)
 	case RemoteDownloadTaskPhaseTransfer:
-		if m.node.IsMaster() {
-			next, err = m.masterTransfer(ctx, dep)
-		} else {
-			next, err = m.slaveTransfer(ctx, dep)
-		}
+		next, err = m.masterTransfer(ctx, dep)
 	}
 
 	newStateStr, marshalErr := json.Marshal(m.state)
@@ -468,138 +463,6 @@ func (m *RemoteDownloadTask) hasEarlyTransferCandidates(status *downloader.TaskS
 	return false
 }
 
-func (m *RemoteDownloadTask) slaveTransfer(ctx context.Context, dep dependency.Dep) (task.Status, error) {
-	u := inventory.UserFromContext(ctx)
-	if m.state.Transferred == nil {
-		m.state.Transferred = make(map[int]interface{})
-	}
-
-	if m.state.SlaveUploadTaskID == 0 {
-		dstUri, err := fs.NewUriFromString(m.state.Dst)
-		if err != nil {
-			return task.StatusError, fmt.Errorf("failed to parse dst uri %q: %s (%w)", m.state.Dst, err, queue.CriticalErr)
-		}
-		if m.state.Status.SavePath == "" {
-			return task.StatusError, fmt.Errorf("download save path is empty (%w)", queue.CriticalErr)
-		}
-
-		// Construct files to be transferred
-		files := []SlaveUploadEntity{}
-		for _, f := range m.state.Status.Files {
-			if !f.Selected {
-				continue
-			}
-
-			// Skip already transferred
-			if _, ok := m.state.Transferred[f.Index]; ok {
-				continue
-			}
-
-			// During early transfer batches only completed files are picked.
-			if m.state.ResumeMonitorAfterTransfer && f.Progress < 1 {
-				continue
-			}
-
-			dst, err := remoteDownloadDestination(dstUri, f.Name)
-			if err != nil {
-				return task.StatusError, fmt.Errorf("invalid download file %q: %s (%w)", f.Name, err, queue.CriticalErr)
-			}
-			src := path.Join(m.state.Status.SavePath, f.Name)
-			files = append(files, SlaveUploadEntity{
-				Src:   src,
-				Uri:   dst,
-				Size:  f.Size,
-				Index: f.Index,
-			})
-		}
-
-		payload := &SlaveUploadTaskState{
-			Files:       files,
-			SourceRoot:  m.state.Status.SavePath,
-			MaxParallel: dep.SettingProvider().MaxParallelTransfer(ctx),
-			UserID:      u.ID,
-		}
-
-		payloadStr, err := json.Marshal(payload)
-		if err != nil {
-			return task.StatusError, fmt.Errorf("failed to marshal payload: %w", err)
-		}
-
-		taskId, err := m.node.CreateTask(ctx, queue.SlaveUploadTaskType, string(payloadStr))
-		if err != nil {
-			return task.StatusError, fmt.Errorf("failed to create slave task: %w", err)
-		}
-
-		m.state.NodeState.progress = nil
-		m.state.SlaveUploadTaskID = taskId
-		m.ResumeAfter(0)
-		return task.StatusSuspending, nil
-	}
-
-	m.l.Info("Checking slave upload task %d...", m.state.SlaveUploadTaskID)
-	t, err := m.node.GetTask(ctx, m.state.SlaveUploadTaskID, true)
-	if err != nil {
-		return task.StatusError, fmt.Errorf("failed to get slave task: %w", err)
-	}
-
-	m.Lock()
-	m.state.NodeState.progress = t.Progress
-	m.Unlock()
-
-	m.state.SlaveUploadState = &SlaveUploadTaskState{}
-	if err := json.Unmarshal([]byte(t.PrivateState), m.state.SlaveUploadState); err != nil {
-		return task.StatusError, fmt.Errorf("failed to unmarshal slave compress state: %s (%w)", err, queue.CriticalErr)
-	}
-
-	if t.Status == task.StatusError || t.Status == task.StatusCompleted {
-		if len(m.state.SlaveUploadState.Transferred) < len(m.state.SlaveUploadState.Files) {
-			// Not all files transferred, retry
-			slaveTaskId := m.state.SlaveUploadTaskID
-			m.state.SlaveUploadTaskID = 0
-			for i, _ := range m.state.SlaveUploadState.Transferred {
-				m.state.Transferred[m.state.SlaveUploadState.Files[i].Index] = struct{}{}
-			}
-
-			m.l.Warning("Slave task %d failed to transfer %d files, retrying...", slaveTaskId, len(m.state.SlaveUploadState.Files)-len(m.state.SlaveUploadState.Transferred))
-			if m.state.ResumeMonitorAfterTransfer {
-				// Early transfer batch failed while the download continues -
-				// return to monitoring; the final transfer pass retries them.
-				m.state.ResumeMonitorAfterTransfer = false
-				m.state.Phase = RemoteDownloadTaskPhaseMonitor
-				m.ResumeAfter(0)
-				return task.StatusSuspending, nil
-			}
-			return task.StatusError, fmt.Errorf(
-				"slave task failed to transfer %d files, first 5 errors: %s",
-				len(m.state.SlaveUploadState.Files)-len(m.state.SlaveUploadState.Transferred),
-				m.state.SlaveUploadState.First5TransferErrors,
-			)
-		} else {
-			if m.state.ResumeMonitorAfterTransfer {
-				for i := range m.state.SlaveUploadState.Transferred {
-					m.state.Transferred[m.state.SlaveUploadState.Files[i].Index] = struct{}{}
-				}
-				m.state.SlaveUploadTaskID = 0
-				m.state.ResumeMonitorAfterTransfer = false
-				m.state.Phase = RemoteDownloadTaskPhaseMonitor
-				m.ResumeAfter(0)
-				return task.StatusSuspending, nil
-			}
-			m.state.Phase = RemoteDownloadTaskPhaseAwaitSeeding
-			m.ResumeAfter(0)
-			return task.StatusSuspending, nil
-		}
-	}
-
-	if t.Status == task.StatusCanceled {
-		return task.StatusError, fmt.Errorf("slave task canceled (%w)", queue.CriticalErr)
-	}
-
-	m.l.Info("Slave task %d is still uploading, resume after 30s.", m.state.SlaveUploadTaskID)
-	m.ResumeAfter(time.Second * 30)
-	return task.StatusSuspending, nil
-}
-
 func (m *RemoteDownloadTask) masterTransfer(ctx context.Context, dep dependency.Dep) (task.Status, error) {
 	if m.state.Transferred == nil {
 		m.state.Transferred = make(map[int]interface{})
@@ -814,7 +677,7 @@ func (m *RemoteDownloadTask) Cleanup(ctx context.Context) error {
 		}
 	}
 
-	if m.state.Status != nil && m.node.IsMaster() && m.state.Status.SavePath != "" {
+	if m.state.Status != nil && m.state.Status.SavePath != "" {
 		if err := os.RemoveAll(m.state.Status.SavePath); err != nil {
 			m.l.Warning("failed to remove download temp folder: %s", err)
 		}
@@ -857,11 +720,6 @@ func (m *RemoteDownloadTask) Summarize(hasher hashid.Encoder) *queue.Summary {
 		status.SavePath = ""
 	}
 
-	failed := m.state.Failed
-	if m.state.SlaveUploadState != nil && m.state.Phase != RemoteDownloadTaskPhaseTransfer {
-		failed = len(m.state.SlaveUploadState.Files) - len(m.state.SlaveUploadState.Transferred)
-	}
-
 	return &queue.Summary{
 		Phase:  string(m.state.Phase),
 		NodeID: m.state.NodeID,
@@ -869,7 +727,7 @@ func (m *RemoteDownloadTask) Summarize(hasher hashid.Encoder) *queue.Summary {
 			SummaryKeySrcStr:         m.state.SrcUri,
 			SummaryKeySrc:            m.state.SrcFileUri,
 			SummaryKeyDst:            m.state.Dst,
-			SummaryKeyFailed:         failed,
+			SummaryKeyFailed:         m.state.Failed,
 			SummaryKeyDownloadStatus: status,
 		},
 	}
@@ -882,12 +740,6 @@ func (m *RemoteDownloadTask) Progress(ctx context.Context) queue.Progresses {
 	merged := make(queue.Progresses)
 	for k, v := range m.progress {
 		merged[k] = v
-	}
-
-	if m.state.NodeState.progress != nil {
-		for k, v := range m.state.NodeState.progress {
-			merged[k] = v
-		}
 	}
 
 	return merged
@@ -939,4 +791,19 @@ func remoteDownloadDestination(base *fs.URI, name string) (*fs.URI, error) {
 		return nil, fmt.Errorf("download destination is outside the target directory")
 	}
 	return dst, nil
+}
+
+func openFileInRoot(root, src string) (*os.File, error) {
+	if root == "" {
+		return nil, fmt.Errorf("source root is empty")
+	}
+	root = filepath.FromSlash(root)
+	relative, err := filepath.Rel(root, filepath.FromSlash(src))
+	if err != nil {
+		return nil, fmt.Errorf("failed to resolve source path: %w", err)
+	}
+	if relative == "." || !filepath.IsLocal(relative) {
+		return nil, fmt.Errorf("source path is outside the source root")
+	}
+	return os.OpenInRoot(root, relative)
 }

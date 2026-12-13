@@ -15,7 +15,6 @@ var LastCommit = "000000"
 
 const (
 	APIPrefix      = "/api/v4"
-	APIPrefixSlave = "/api/v4/slave"
 	CrHeaderPrefix = "X-Cr-"
 )
 

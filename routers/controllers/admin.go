@@ -345,16 +345,6 @@ func AdminDeleteGroup(c *gin.Context) {
 	c.JSON(200, serializer.Response{})
 }
 
-// AdminTestSlave 测试从机可用性
-func AdminTestSlave(c *gin.Context) {
-	service := ParametersFromContext[*admin.TestNodeService](c, admin.TestNodeParamCtx{})
-	warning, err := service.Test(c)
-	if respondErr(c, err) {
-		return
-	}
-	c.JSON(200, serializer.Response{Msg: warning})
-}
-
 // AdminTestDownloader 测试下载器连接
 func AdminTestDownloader(c *gin.Context) {
 	service := ParametersFromContext[*admin.TestNodeDownloaderService](c, admin.TestNodeDownloaderParamCtx{})

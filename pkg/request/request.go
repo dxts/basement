@@ -8,7 +8,6 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -23,10 +22,6 @@ import (
 
 const (
 	CorrelationHeader = constants.CrHeaderPrefix + "Correlation-Id"
-	SiteURLHeader     = constants.CrHeaderPrefix + "Site-Url"
-	SiteVersionHeader = constants.CrHeaderPrefix + "Version"
-	SiteIDHeader      = constants.CrHeaderPrefix + "Site-Id"
-	SlaveNodeIDHeader = constants.CrHeaderPrefix + "Node-Id"
 	ClientIDHeader    = constants.CrHeaderPrefix + "Client-Id"
 	LocalIP           = "localhost"
 )
@@ -152,20 +147,6 @@ func (c *HTTPClient) Request(method, target string, body io.Reader, opts ...Opti
 	}
 
 	req.Header.Set("User-Agent", "Cloudreve/"+constants.BackendVersion)
-
-	if options.ctx != nil && options.withCorrelationID {
-		req.Header.Add(CorrelationHeader, logging.CorrelationID(options.ctx).String())
-	}
-
-	if c.config != nil && options.masterMeta && c.config.System().Mode == conf.MasterMode {
-		req.Header.Add(SiteURLHeader, options.siteURL)
-		req.Header.Add(SiteIDHeader, options.siteID)
-		req.Header.Add(SiteVersionHeader, constants.BackendVersion)
-	}
-
-	if options.slaveNodeID > 0 {
-		req.Header.Add(SlaveNodeIDHeader, strconv.Itoa(options.slaveNodeID))
-	}
 
 	if options.contentLength != -1 {
 		req.ContentLength = options.contentLength

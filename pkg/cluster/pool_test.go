@@ -3,7 +3,6 @@ package cluster
 import (
 	"context"
 	"errors"
-	"path/filepath"
 	"testing"
 
 	"github.com/cloudreve/Cloudreve/v4/ent"
@@ -12,16 +11,10 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/inventory"
 	"github.com/cloudreve/Cloudreve/v4/inventory/types"
 	"github.com/cloudreve/Cloudreve/v4/pkg/boolset"
-	"github.com/cloudreve/Cloudreve/v4/pkg/conf"
 	"github.com/cloudreve/Cloudreve/v4/pkg/logging"
-	"github.com/cloudreve/Cloudreve/v4/pkg/setting"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
-
-type stubSettings struct {
-	setting.Provider
-}
 
 func capsOf(bits ...types.NodeCapability) *boolset.BooleanSet {
 	b := &boolset.BooleanSet{}
@@ -38,10 +31,7 @@ func newPoolFixture(t *testing.T) (*ent.Client, NodePool, context.Context) {
 	t.Cleanup(func() { client.Close() })
 
 	logger := logging.NewConsoleLogger(logging.LevelError)
-	cfg, err := conf.NewIniConfigProvider(filepath.Join(t.TempDir(), "conf.ini"), logger)
-	require.NoError(t, err)
-
-	pool, err := NewNodePool(ctx, logger, cfg, &stubSettings{}, inventory.NewNodeClient(client))
+	pool, err := NewNodePool(ctx, logger, inventory.NewNodeClient(client))
 	require.NoError(t, err)
 	return client, pool, ctx
 }
@@ -61,7 +51,7 @@ func TestWeightedNodePoolGet(t *testing.T) {
 
 	pool.(*weightedNodePool).Upsert(ctx, n1)
 	// Upsert requires a full refresh — rebuild pool from the seeded DB instead.
-	pool, err := NewNodePool(ctx, logging.NewConsoleLogger(logging.LevelError), pool.(*weightedNodePool).conf, &stubSettings{}, inventory.NewNodeClient(client))
+	pool, err := NewNodePool(ctx, logging.NewConsoleLogger(logging.LevelError), inventory.NewNodeClient(client))
 	require.NoError(t, err)
 
 	// Capability with no matching nodes errors.
@@ -92,7 +82,7 @@ func TestWeightedNodePoolGetAllowed(t *testing.T) {
 		SetServer("http://n2").SetCapabilities(capsOf(types.NodeCapabilityRemoteDownload)).
 		SetWeight(1).SaveX(ctx)
 
-	pool, err := NewNodePool(ctx, logging.NewConsoleLogger(logging.LevelError), pool.(*weightedNodePool).conf, &stubSettings{}, inventory.NewNodeClient(client))
+	pool, err := NewNodePool(ctx, logging.NewConsoleLogger(logging.LevelError), inventory.NewNodeClient(client))
 	require.NoError(t, err)
 
 	// Allowed list narrows dispatch: heavier n1 excluded, n2 wins.
@@ -121,4 +111,22 @@ func TestWeightedNodePoolGetUnknownCapability(t *testing.T) {
 
 	_, err := pool.Get(ctx, types.NodeCapabilityRemoteDownload, 0, nil)
 	a.True(errors.Is(err, ErrNoAvailableNode))
+}
+
+func TestNodePoolIgnoresSlaveRows(t *testing.T) {
+	client, _, ctx := newPoolFixture(t)
+	client.Node.Create().
+		SetName("main").SetType(node.TypeMaster).SetStatus(node.StatusActive).
+		SetCapabilities(capsOf(types.NodeCapabilityRemoteDownload)).SaveX(ctx)
+	client.Node.Create().
+		SetName("old-slave").SetType(node.TypeSlave).SetStatus(node.StatusActive).
+		SetServer("http://slave").SetCapabilities(capsOf(types.NodeCapabilityRemoteDownload)).SaveX(ctx)
+
+	pool, err := NewNodePool(ctx, logging.NewConsoleLogger(logging.LevelError), inventory.NewNodeClient(client))
+	require.NoError(t, err)
+	for i := 0; i < 5; i++ {
+		n, err := pool.Get(ctx, types.NodeCapabilityRemoteDownload, 0, nil)
+		require.NoError(t, err)
+		assert.Equal(t, "main", n.Name())
+	}
 }

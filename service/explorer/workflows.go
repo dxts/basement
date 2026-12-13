@@ -577,7 +577,7 @@ func CancelDownloadTask(c *gin.Context, taskID int) error {
 }
 
 // queueForTaskType maps a persisted task type to the dependency queue that
-// owns it. Slave-side task types are not retryable from the master UI.
+// owns it. Other task types are not retryable from the UI.
 func queueForTaskType(c *gin.Context, dep dependency.Dep, taskType string) (queue.Queue, error) {
 	switch taskType {
 	case queue.CreateArchiveTaskType, queue.ExtractArchiveTaskType, queue.RelocateTaskType, queue.ImportTaskType:

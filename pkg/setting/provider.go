@@ -82,8 +82,6 @@ type (
 		UploadSessionTTL(ctx context.Context) time.Duration
 		// MaxOnlineEditSize returns the maximum size of online editing.
 		MaxOnlineEditSize(ctx context.Context) int64
-		// SlaveRequestSignTTL returns the TTL of slave request signature.
-		SlaveRequestSignTTL(ctx context.Context) int
 		// ChunkRetryLimit returns the maximum number of chunk retries.
 		ChunkRetryLimit(ctx context.Context) int
 		// UseChunkBuffer returns true if chunk buffer is enabled.
@@ -741,10 +739,6 @@ func (s *settingProvider) UseChunkBuffer(ctx context.Context) bool {
 
 func (s *settingProvider) ChunkRetryLimit(ctx context.Context) int {
 	return s.getInt(ctx, "chunk_retries", 3)
-}
-
-func (s *settingProvider) SlaveRequestSignTTL(ctx context.Context) int {
-	return s.getInt(ctx, "slave_api_timeout", 60)
 }
 
 func (s *settingProvider) MaxOnlineEditSize(ctx context.Context) int64 {

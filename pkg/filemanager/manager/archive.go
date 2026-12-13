@@ -202,13 +202,13 @@ func (m *manager) CreateArchive(ctx context.Context, uris []*fs.URI, writer io.W
 		}
 	}
 
-	if o.DryRun == nil && o.ArchiveCompression && o.ArchiveWorkers != 1 && len(jobs) > 1 {
+	if o.ArchiveCompression && o.ArchiveWorkers != 1 && len(jobs) > 1 {
 		return m.createArchiveParallel(ctx, jobs, zipWriter, o)
 	}
 
 	var compressed int64
 	for _, job := range jobs {
-		if err := m.compressFileToArchive(ctx, job.parent, job.file, zipWriter, o.ArchiveCompression, o.DryRun); err != nil {
+		if err := m.compressFileToArchive(ctx, job.parent, job.file, zipWriter, o.ArchiveCompression); err != nil {
 			failed++
 			m.l.Warning("Failed to compress file %s: %s, skipping it...", job.file.Uri(false), err)
 		}
@@ -227,18 +227,13 @@ func (m *manager) CreateArchive(ctx context.Context, uris []*fs.URI, writer io.W
 }
 
 func (m *manager) compressFileToArchive(ctx context.Context, parent string, file fs.File, zipWriter *zip.Writer,
-	compression bool, dryrun fs.CreateArchiveDryRunFunc) error {
+	compression bool) error {
 	es, err := m.GetEntitySource(ctx, file.PrimaryEntityID())
 	if err != nil {
 		return fmt.Errorf("failed to get entity source for file %s: %w", file.Uri(false), err)
 	}
 
 	zipName := filepath.FromSlash(path.Join(parent, file.DisplayName()))
-	if dryrun != nil {
-		dryrun(zipName, es.Entity())
-		return nil
-	}
-
 	m.l.Debug("Compressing %s to archive...", file.Uri(false))
 	header := &zip.FileHeader{
 		Name:               zipName,

@@ -6,12 +6,10 @@ import (
 	"sync"
 
 	"github.com/cloudreve/Cloudreve/v4/ent"
-	"github.com/cloudreve/Cloudreve/v4/ent/node"
+	nodeent "github.com/cloudreve/Cloudreve/v4/ent/node"
 	"github.com/cloudreve/Cloudreve/v4/inventory"
 	"github.com/cloudreve/Cloudreve/v4/inventory/types"
-	"github.com/cloudreve/Cloudreve/v4/pkg/conf"
 	"github.com/cloudreve/Cloudreve/v4/pkg/logging"
-	"github.com/cloudreve/Cloudreve/v4/pkg/setting"
 	"github.com/samber/lo"
 )
 
@@ -26,9 +24,6 @@ type NodePool interface {
 type (
 	weightedNodePool struct {
 		lock sync.RWMutex
-
-		conf     conf.ConfigProvider
-		settings setting.Provider
 
 		nodes map[types.NodeCapability][]*nodeItem
 	}
@@ -51,19 +46,22 @@ var (
 	}
 )
 
-func NewNodePool(ctx context.Context, l logging.Logger, config conf.ConfigProvider, settings setting.Provider,
-	client inventory.NodeClient) (NodePool, error) {
+// NewNodePool loads the active node rows. Rows of type slave are ignored: storage nodes are not supported.
+func NewNodePool(ctx context.Context, l logging.Logger, client inventory.NodeClient) (NodePool, error) {
 	nodes, err := client.ListActiveNodes(ctx, nil)
 	if err != nil {
 		return nil, fmt.Errorf("failed to list active nodes: %w", err)
 	}
 
 	pool := &weightedNodePool{
-		nodes:    make(map[types.NodeCapability][]*nodeItem),
-		conf:     config,
-		settings: settings,
+		nodes: make(map[types.NodeCapability][]*nodeItem),
 	}
 	for _, node := range nodes {
+		if node.Type != nodeent.TypeMaster {
+			l.Warning("Ignoring node %q: only the main node is supported.", node.Name)
+			continue
+		}
+
 		for _, capability := range supportedCapabilities {
 			// If current capability is enabled, add it to pool slot.
 			if capability == types.NodeCapabilityNone ||
@@ -74,7 +72,7 @@ func NewNodePool(ctx context.Context, l logging.Logger, config conf.ConfigProvid
 
 				l.Debug("Add node %q to capability slot %d with weight %d", node.Name, capability, node.Weight)
 				pool.nodes[capability] = append(pool.nodes[capability], &nodeItem{
-					node:    newNode(ctx, node, config, settings),
+					node:    newMasterNode(node),
 					weight:  node.Weight,
 					current: 0,
 				})
@@ -158,6 +156,10 @@ func (p *weightedNodePool) Get(ctx context.Context, capability types.NodeCapabil
 }
 
 func (p *weightedNodePool) Upsert(ctx context.Context, n *ent.Node) {
+	if n.Type != nodeent.TypeMaster {
+		return
+	}
+
 	p.lock.Lock()
 	defer p.lock.Unlock()
 
@@ -167,17 +169,17 @@ func (p *weightedNodePool) Upsert(ctx context.Context, n *ent.Node) {
 		})
 		if capability == types.NodeCapabilityNone ||
 			(n.Capabilities != nil && n.Capabilities.Enabled(int(capability))) {
-			if n.Status != node.StatusActive && found {
+			if n.Status != nodeent.StatusActive && found {
 				// Remove inactive node
 				p.nodes[capability] = append(p.nodes[capability][:index], p.nodes[capability][index+1:]...)
 				continue
 			}
 
 			if found {
-				p.nodes[capability][index].node = newNode(ctx, n, p.conf, p.settings)
+				p.nodes[capability][index].node = newMasterNode(n)
 			} else {
 				p.nodes[capability] = append(p.nodes[capability], &nodeItem{
-					node:    newNode(ctx, n, p.conf, p.settings),
+					node:    newMasterNode(n),
 					weight:  n.Weight,
 					current: 0,
 				})

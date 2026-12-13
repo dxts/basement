@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/cloudreve/Cloudreve/v4/ent"
-	"github.com/cloudreve/Cloudreve/v4/pkg/auth"
 	"github.com/cloudreve/Cloudreve/v4/pkg/boolset"
 	"github.com/cloudreve/Cloudreve/v4/pkg/conf"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/driver"
@@ -289,44 +288,6 @@ func (handler *Driver) CompleteUpload(ctx context.Context, session *fs.UploadSes
 				nil,
 			)
 		}
-	}
-
-	if session.Callback == "" {
-		return nil
-	}
-
-	if session.Policy.Edges.Node == nil {
-		return serializer.NewError(serializer.CodeCallbackError, "Node not found", nil)
-	}
-
-	// If callback is set, indicating this handler is used in slave node as a shadowed handler for remote policy,
-	// we need to send callback request to master node.
-	resp := handler.httpClient.Request(
-		"POST",
-		session.Callback,
-		nil,
-		request.WithTimeout(time.Duration(handler.config.Slave().CallbackTimeout)*time.Second),
-		request.WithCredential(
-			auth.HMACAuth{SecretKey: []byte(session.Policy.Edges.Node.SlaveKey)},
-			int64(handler.config.Slave().SignatureTTL),
-		),
-		request.WithContext(ctx),
-		request.WithCorrelationID(),
-	)
-
-	if resp.Err != nil {
-		return serializer.NewError(serializer.CodeCallbackError, "Slave cannot send callback request", resp.Err)
-	}
-
-	// 解析回调服务端响应
-	res, err := resp.DecodeResponse()
-	if err != nil {
-		msg := fmt.Sprintf("Slave cannot parse callback response from master (StatusCode=%d).", resp.Response.StatusCode)
-		return serializer.NewError(serializer.CodeCallbackError, msg, err)
-	}
-
-	if res.Code != 0 {
-		return serializer.NewError(res.Code, res.Msg, errors.New(res.Error))
 	}
 
 	return nil

@@ -51,8 +51,8 @@ var (
 
 // System 系统通用配置
 type System struct {
-	Mode          SysMode 
-	Listen        string  `validate:"required"`
+	Mode          SysMode
+	Listen        string `validate:"required"`
 	Debug         bool
 	SessionSecret string
 	HashIDSalt    string // deprecated
@@ -71,13 +71,6 @@ type SSL struct {
 type Unix struct {
 	Listen string
 	Perm   uint32
-}
-
-// Slave 作为slave存储端配置
-type Slave struct {
-	Secret          string `validate:"omitempty,gte=64"`
-	CallbackTimeout int    `validate:"omitempty,gte=1"`
-	SignatureTTL    int    `validate:"omitempty,gte=1"`
 }
 
 // Redis 配置
@@ -139,12 +132,6 @@ var CORSConfig = &Cors{
 	ExposeHeaders:    nil,
 	SameSite:         "Default",
 	Secure:           false,
-}
-
-// SlaveConfig 从机配置
-var SlaveConfig = &Slave{
-	CallbackTimeout: 20,
-	SignatureTTL:    600,
 }
 
 var SSLConfig = &SSL{

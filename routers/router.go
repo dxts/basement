@@ -9,7 +9,6 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/inventory/types"
 	"github.com/cloudreve/Cloudreve/v4/middleware"
 	"github.com/cloudreve/Cloudreve/v4/pkg/conf"
-	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/fs"
 	"github.com/cloudreve/Cloudreve/v4/pkg/hashid"
 	"github.com/cloudreve/Cloudreve/v4/pkg/logging"
 	"github.com/cloudreve/Cloudreve/v4/pkg/mcp"
@@ -18,7 +17,6 @@ import (
 	adminsvc "github.com/cloudreve/Cloudreve/v4/service/admin"
 	"github.com/cloudreve/Cloudreve/v4/service/basic"
 	"github.com/cloudreve/Cloudreve/v4/service/explorer"
-	"github.com/cloudreve/Cloudreve/v4/service/node"
 	"github.com/cloudreve/Cloudreve/v4/service/oauth"
 	"github.com/cloudreve/Cloudreve/v4/service/setting"
 	sharesvc "github.com/cloudreve/Cloudreve/v4/service/share"
@@ -43,59 +41,6 @@ func newGinEngine(dep dependency.Dep) *gin.Engine {
 	r.Use(middleware.InitializeHandling(dep))
 	r.Use(middleware.Logging())
 	return r
-}
-
-func initSlaveFileRouter(v4 *gin.RouterGroup) {
-	// Upload related, no signature required under this router group
-	upload := v4.Group("upload")
-	{
-		// 上传分片
-		upload.POST(":sessionId",
-			controllers.FromUri[explorer.UploadService](explorer.UploadParameterCtx{}),
-			controllers.SlaveUpload,
-		)
-		// 创建上传会话上传
-		upload.PUT("",
-			controllers.FromJSON[explorer.SlaveCreateUploadSessionService](explorer.SlaveCreateUploadSessionParamCtx{}),
-			controllers.SlaveGetUploadSession,
-		)
-		// 删除上传会话
-		upload.DELETE(":sessionId",
-			controllers.FromUri[explorer.SlaveDeleteUploadSessionService](explorer.SlaveDeleteUploadSessionParamCtx{}),
-			controllers.SlaveDeleteUploadSession)
-	}
-	file := v4.Group("file")
-	{
-		// Get entity content for preview/download
-		file.GET("content/:nodeId/:src/:speed/:name",
-			middleware.Sandbox(),
-			controllers.FromUri[explorer.EntityDownloadService](explorer.EntityDownloadParameterCtx{}),
-			controllers.SlaveServeEntity,
-		)
-		file.HEAD("content/:nodeId/:src/:speed/:name",
-			controllers.FromUri[explorer.EntityDownloadService](explorer.EntityDownloadParameterCtx{}),
-			controllers.SlaveServeEntity,
-		)
-		// Get media metadata
-		file.GET("meta/:src/:ext",
-			controllers.FromUri[explorer.SlaveMetaService](explorer.SlaveMetaParamCtx{}),
-			controllers.SlaveMeta,
-		)
-		// Get thumbnail
-		file.GET("thumb/:src/:ext",
-			controllers.FromUri[explorer.SlaveThumbService](explorer.SlaveThumbParamCtx{}),
-			controllers.SlaveThumb,
-		)
-		// 删除文件
-		file.DELETE("",
-			controllers.FromJSON[explorer.SlaveDeleteFileService](explorer.SlaveDeleteFileParamCtx{}),
-			controllers.SlaveDelete)
-		// 列出文件
-		file.GET("list",
-			controllers.FromQuery[explorer.SlaveListService](explorer.SlaveListParamCtx{}),
-			controllers.SlaveList,
-		)
-	}
 }
 
 // initCORS 初始化跨域配置
@@ -377,38 +322,6 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 				middleware.MobileRequestOnly(),
 				controllers.UserPerformCopySession,
 			)
-		}
-
-		// Receive calls from slave node
-		slave := v4.Group("slave")
-		slave.Use(
-			middleware.SlaveRPCSignRequired(),
-		)
-		{
-			initSlaveFileRouter(slave)
-			// Get credential
-			slave.GET("credential/:id",
-				controllers.FromUri[node.OauthCredentialService](node.OauthCredentialParamCtx{}),
-				controllers.SlaveGetCredential)
-			statelessUpload := slave.Group("statelessUpload")
-			{
-				// Prepare upload
-				statelessUpload.PUT("prepare",
-					controllers.FromJSON[fs.StatelessPrepareUploadService](node.StatelessPrepareUploadParamCtx{}),
-					controllers.StatelessPrepareUpload)
-				// Complete upload
-				statelessUpload.POST("complete",
-					controllers.FromJSON[fs.StatelessCompleteUploadService](node.StatelessCompleteUploadParamCtx{}),
-					controllers.StatelessCompleteUpload)
-				// On upload failed
-				statelessUpload.POST("failed",
-					controllers.FromJSON[fs.StatelessOnUploadFailedService](node.StatelessOnUploadFailedParamCtx{}),
-					controllers.StatelessOnUploadFailed)
-				// Create file
-				statelessUpload.POST("create",
-					controllers.FromJSON[fs.StatelessCreateFileService](node.StatelessCreateFileParamCtx{}),
-					controllers.StatelessCreateFile)
-			}
 		}
 
 		// 回调接口
@@ -1102,11 +1015,6 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 					node.GET(":id",
 						controllers.FromUri[adminsvc.SingleNodeService](adminsvc.SingleNodeParamCtx{}),
 						controllers.AdminGetNode,
-					)
-					node.POST("test",
-						middleware.RequiredScopes(types.ScopeAdminWrite),
-						controllers.FromJSON[adminsvc.TestNodeService](adminsvc.TestNodeParamCtx{}),
-						controllers.AdminTestSlave,
 					)
 					node.POST("test/downloader",
 						controllers.FromJSON[adminsvc.TestNodeDownloaderService](adminsvc.TestNodeDownloaderParamCtx{}),

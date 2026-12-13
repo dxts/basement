@@ -56,7 +56,7 @@ func TestWithContext(t *testing.T) {
 
 func TestHTTPClient_Request(t *testing.T) {
 	asserts := assert.New(t)
-	client := NewClient(nil, WithSlaveMeta(1))
+	client := NewClient(nil)
 
 	// 正常
 	{
