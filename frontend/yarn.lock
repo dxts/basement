@@ -4184,10 +4184,15 @@
     "@typescript-eslint/types" "8.74.0"
     eslint-visitor-keys "^5.0.0"
 
-"@uiw/color-convert@2.10.4", "@uiw/color-convert@^2.1.1":
+"@uiw/color-convert@2.10.4":
   version "2.10.4"
   resolved "https://registry.npmjs.org/@uiw/color-convert/-/color-convert-2.10.4.tgz"
   integrity sha512-di+OdhBkltN7Wk9aVUKUk562NA9HnbMcFkAfzQBx6tAhrtj2plMMSP3oTtPdcKN2xXRiDIdPZLDB5dB6kUvInw==
+
+"@uiw/color-convert@^2.10.6":
+  version "2.10.6"
+  resolved "https://registry.yarnpkg.com/@uiw/color-convert/-/color-convert-2.10.6.tgz#8b12fd54fa9906d18801087449219e97b1bd6d7d"
+  integrity sha512-yCZAe83tzZBzqLUhHLzsrMlfcGvSVMd2KgqeJCtbXInC21YBmOOvwCakjj7ikwFwECEkK0WfmdmhbO77DLMmEw==
 
 "@uiw/react-color-alpha@2.10.4":
   version "2.10.4"
