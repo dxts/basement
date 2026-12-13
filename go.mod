@@ -1,6 +1,6 @@
 module github.com/cloudreve/Cloudreve/v4
 
-go 1.26.0
+go 1.26.10
 
 toolchain go1.26.11
 
@@ -58,7 +58,7 @@ require (
 	github.com/tencentyun/cos-go-sdk-v5 v0.7.54
 	github.com/ua-parser/uap-go v0.0.0-20250213224047-9c035f085b90
 	github.com/upyun/go-sdk v2.1.0+incompatible
-	github.com/wneessen/go-mail v0.7.2
+	github.com/wneessen/go-mail v0.8.2
 	golang.org/x/exp v0.0.0-20240904232852-e7e105dedf7e
 	golang.org/x/image v0.45.0
 	golang.org/x/text v0.44.0
