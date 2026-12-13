@@ -355,15 +355,6 @@ func AdminTestDownloader(c *gin.Context) {
 	c.JSON(200, serializer.Response{Data: res})
 }
 
-func AdminCreateNode(c *gin.Context) {
-	service := ParametersFromContext[*admin.UpsertNodeService](c, admin.UpsertNodeParamCtx{})
-	res, err := service.Create(c)
-	if respondErr(c, err) {
-		return
-	}
-	c.JSON(200, serializer.Response{Data: res})
-}
-
 func AdminUpdateNode(c *gin.Context) {
 	service := ParametersFromContext[*admin.UpsertNodeService](c, admin.UpsertNodeParamCtx{})
 	res, err := service.Update(c)
@@ -371,15 +362,6 @@ func AdminUpdateNode(c *gin.Context) {
 		return
 	}
 	c.JSON(200, serializer.Response{Data: res})
-}
-
-func AdminDeleteNode(c *gin.Context) {
-	service := ParametersFromContext[*admin.SingleNodeService](c, admin.SingleNodeParamCtx{})
-	err := service.Delete(c)
-	if respondErr(c, err) {
-		return
-	}
-	c.JSON(200, serializer.Response{})
 }
 
 // AdminDeleteUser 批量删除用户

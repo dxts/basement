@@ -1,5 +1,4 @@
-import { Add } from "@mui/icons-material";
-import { Box, Container, Grid2 as Grid, IconButton, Stack, Typography } from "@mui/material";
+import { Box, Container, Grid2 as Grid, Stack } from "@mui/material";
 import { useQueryState } from "nuqs";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,13 +7,10 @@ import { Node } from "../../../api/dashboard";
 import { useAppDispatch } from "../../../redux/hooks";
 import { SecondaryButton } from "../../Common/StyledComponents";
 import ArrowSync from "../../Icons/ArrowSync";
-import QuestionCircle from "../../Icons/QuestionCircle";
 import PageContainer from "../../Pages/PageContainer";
 import PageHeader from "../../Pages/PageHeader";
-import { BorderedCardClickable } from "../Common/AdminCard";
 import TablePagination from "../Common/TablePagination";
 import { OrderByQuery, OrderDirectionQuery, PageQuery, PageSizeQuery } from "../StoragePolicy/StoragePolicySetting";
-import { NewNodeDialog } from "./NewNode/NewNodeDialog";
 import NodeCard from "./NodeCard";
 
 const NodeSetting = () => {
@@ -32,7 +28,6 @@ const NodeSetting = () => {
   const [orderDirection, _setOrderDirection] = useQueryState(OrderDirectionQuery, { defaultValue: "desc" });
   const [count, setCount] = useState(0);
   const [_selectProviderOpen, _setSelectProviderOpen] = useState(false);
-  const [createNewOpen, setCreateNewOpen] = useState(false);
 
   const pageInt = parseInt(page) ?? 1;
   const pageSizeInt = parseInt(pageSize) ?? 11;
@@ -66,46 +61,15 @@ const NodeSetting = () => {
 
   return (
     <PageContainer>
-      <NewNodeDialog open={createNewOpen} onClose={() => setCreateNewOpen(false)} />
       <Container maxWidth="xl">
-        <PageHeader
-          title={t("dashboard:nav.nodes")}
-          secondaryAction={
-            <IconButton onClick={() => window.open("https://docs.cloudreve.org/usage/slave-node", "_blank")}>
-              <QuestionCircle />
-            </IconButton>
-          }
-        />
+        <PageHeader title={t("dashboard:nav.nodes")} />
         <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
           <SecondaryButton onClick={fetchNodes} disabled={loading} variant={"contained"} startIcon={<ArrowSync />}>
             {t("node.refresh")}
           </SecondaryButton>
         </Stack>
         <Grid container spacing={2}>
-          <Grid
-            size={{
-              xs: 12,
-              md: 6,
-              lg: 4,
-            }}
-          >
-            <BorderedCardClickable
-              onClick={() => setCreateNewOpen(true)}
-              sx={{
-                height: "100%",
-                borderStyle: "dashed",
-                display: "flex",
-                alignItems: "center",
-                gap: 1,
-                justifyContent: "center",
-                color: (t) => t.palette.text.secondary,
-              }}
-            >
-              <Add />
-              <Typography variant="h6">{t("node.addNewNode")}</Typography>
-            </BorderedCardClickable>
-          </Grid>
-          {!loading && nodes.map((n) => <NodeCard key={n.id} node={n} onRefresh={fetchNodes} />)}
+          {!loading && nodes.map((n) => <NodeCard key={n.id} node={n} />)}
           {loading && nodes.length > 0 && nodes.map((n) => <NodeCard key={`loading-${n.id}`} loading={true} />)}
           {loading &&
             nodes.length === 0 &&

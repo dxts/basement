@@ -34,7 +34,6 @@ import {
   Share as ShareEnt,
   Task,
   TestNodeDownloaderService,
-  TestNodeService,
   TestSMTPService,
   ThumbGeneratorTestService,
   UpsertFileService,
@@ -2068,34 +2067,6 @@ export function deleteGroup(id: number): ThunkResponse<void> {
       send(
         `/admin/group/${id}`,
         { method: "DELETE" },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export function deleteNode(id: number): ThunkResponse<void> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        `/admin/node/${id}`,
-        { method: "DELETE" },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export function testNode(args: TestNodeService): ThunkResponse<void> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        `/admin/node/test`,
-        { method: "POST", data: args },
         {
           ...defaultOpts,
         },

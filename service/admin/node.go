@@ -2,17 +2,15 @@ package admin
 
 import (
 	"context"
-	"strings"
 
 	"github.com/cloudreve/Cloudreve/v4/application/dependency"
 	"github.com/cloudreve/Cloudreve/v4/ent"
-	"github.com/cloudreve/Cloudreve/v4/ent/node"
+	nodeent "github.com/cloudreve/Cloudreve/v4/ent/node"
 	"github.com/cloudreve/Cloudreve/v4/inventory"
 	"github.com/cloudreve/Cloudreve/v4/pkg/cluster"
 	"github.com/cloudreve/Cloudreve/v4/pkg/request"
 	"github.com/cloudreve/Cloudreve/v4/pkg/serializer"
 	"github.com/gin-gonic/gin"
-	"github.com/samber/lo"
 )
 
 const (
@@ -31,7 +29,7 @@ func (service *AdminListService) Nodes(c *gin.Context) (*ListNodeResponse, error
 			OrderBy:  service.OrderBy,
 			Order:    inventory.OrderDirection(service.OrderDirection),
 		},
-		Status: node.Status(service.Conditions[nodeStatusCondition]),
+		Status: nodeent.Status(service.Conditions[nodeStatusCondition]),
 	})
 
 	if err != nil {
@@ -98,6 +96,16 @@ func (s *UpsertNodeService) Update(c *gin.Context) (*GetNodeResponse, error) {
 		return nil, serializer.NewError(serializer.CodeParamErr, "ID is required", nil)
 	}
 
+	// Only the main node can be edited; this never creates rows or changes the type.
+	existing, err := nodeClient.GetNodeById(c, s.Node.ID)
+	if err != nil {
+		return nil, serializer.NewError(serializer.CodeDBError, "Failed to get node", err)
+	}
+
+	if existing.Type != nodeent.TypeMaster || s.Node.Type != nodeent.TypeMaster {
+		return nil, serializer.NewError(serializer.CodeParamErr, "Only the main node can be updated", nil)
+	}
+
 	node, err := nodeClient.Upsert(c, s.Node)
 	if err != nil {
 		return nil, serializer.NewError(serializer.CodeDBError, "Failed to update node", err)
@@ -116,66 +124,4 @@ func (s *UpsertNodeService) Update(c *gin.Context) (*GetNodeResponse, error) {
 
 	service := &SingleNodeService{ID: node.ID}
 	return service.Get(c)
-}
-
-func (s *UpsertNodeService) Create(c *gin.Context) (*GetNodeResponse, error) {
-	dep := dependency.FromContext(c)
-	nodeClient := dep.NodeClient()
-
-	if s.Node.ID > 0 {
-		return nil, serializer.NewError(serializer.CodeParamErr, "ID must be 0", nil)
-	}
-
-	node, err := nodeClient.Upsert(c, s.Node)
-	if err != nil {
-		return nil, serializer.NewError(serializer.CodeDBError, "Failed to create node", err)
-	}
-
-	// reload node pool
-	np, err := dep.NodePool(c)
-	if err != nil {
-		return nil, serializer.NewError(serializer.CodeInternalSetting, "Failed to get node pool", err)
-	}
-	np.Upsert(c, node)
-
-	service := &SingleNodeService{ID: node.ID}
-	return service.Get(c)
-}
-
-func (s *SingleNodeService) Delete(c *gin.Context) error {
-	dep := dependency.FromContext(c)
-	nodeClient := dep.NodeClient()
-
-	ctx := context.WithValue(c, inventory.LoadNodeStoragePolicy{}, true)
-	existing, err := nodeClient.GetNodeById(ctx, s.ID)
-	if err != nil {
-		return serializer.NewError(serializer.CodeDBError, "Failed to get node", err)
-	}
-
-	if existing.Type == node.TypeMaster {
-		return serializer.NewError(serializer.CodeInvalidActionOnSystemNode, "", nil)
-	}
-
-	if len(existing.Edges.StoragePolicy) > 0 {
-		return serializer.NewError(
-			serializer.CodeNodeUsedByStoragePolicy,
-			strings.Join(lo.Map(existing.Edges.StoragePolicy, func(i *ent.StoragePolicy, _ int) string {
-				return i.Name
-			}), ", "),
-			nil,
-		)
-	}
-
-	// insert dummpy disabled node in nodepool to evict it
-	disabledNode := &ent.Node{
-		ID:     s.ID,
-		Type:   node.TypeSlave,
-		Status: node.StatusSuspended,
-	}
-	np, err := dep.NodePool(c)
-	if err != nil {
-		return serializer.NewError(serializer.CodeInternalSetting, "Failed to get node pool", err)
-	}
-	np.Upsert(c, disabledNode)
-	return nodeClient.Delete(c, s.ID)
 }

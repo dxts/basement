@@ -1021,20 +1021,10 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 						middleware.RequiredScopes(types.ScopeAdminWrite),
 						controllers.AdminTestDownloader,
 					)
-					node.PUT("",
-						middleware.RequiredScopes(types.ScopeAdminWrite),
-						controllers.FromJSON[adminsvc.UpsertNodeService](adminsvc.UpsertNodeParamCtx{}),
-						controllers.AdminCreateNode,
-					)
 					node.PUT(":id",
 						middleware.RequiredScopes(types.ScopeAdminWrite),
 						controllers.FromJSON[adminsvc.UpsertNodeService](adminsvc.UpsertNodeParamCtx{}),
 						controllers.AdminUpdateNode,
-					)
-					node.DELETE(":id",
-						middleware.RequiredScopes(types.ScopeAdminWrite),
-						controllers.FromUri[adminsvc.SingleNodeService](adminsvc.SingleNodeParamCtx{}),
-						controllers.AdminDeleteNode,
 					)
 				}
 

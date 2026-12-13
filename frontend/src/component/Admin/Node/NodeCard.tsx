@@ -1,17 +1,13 @@
-import { Box, Divider, IconButton, Skeleton, Typography } from "@mui/material";
+import { Box, Divider, Skeleton, Typography } from "@mui/material";
 import Grid from "@mui/material/Grid2";
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { deleteNode } from "../../../api/api";
 import { Node, NodeStatus, NodeType } from "../../../api/dashboard";
 import { NodeCapability } from "../../../api/workflow";
-import { useAppDispatch } from "../../../redux/hooks";
-import { confirmOperation } from "../../../redux/thunks/dialog";
 import Boolset from "../../../util/boolset";
 import { NoWrapBox, SquareChip } from "../../Common/StyledComponents";
 import CheckCircleFilled from "../../Icons/CheckCircleFilled";
-import Delete from "../../Icons/Delete";
 import DismissCircleFilled from "../../Icons/DismissCircleFilled";
 import Info from "../../Icons/Info";
 import StarFilled from "../../Icons/StarFilled";
@@ -19,32 +15,12 @@ import { BorderedCardClickable } from "../Common/AdminCard";
 
 export interface NodeCardProps {
   node?: Node;
-  onRefresh?: () => void;
   loading?: boolean;
 }
 
-const NodeCard = ({ node, onRefresh, loading }: NodeCardProps) => {
+const NodeCard = ({ node, loading }: NodeCardProps) => {
   const { t } = useTranslation("dashboard");
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const [deleteLoading, setDeleteLoading] = useState(false);
-
-  const handleDelete = useCallback(
-    (e: React.MouseEvent<HTMLButtonElement>) => {
-      e.stopPropagation();
-      dispatch(confirmOperation(t("node.deleteNodeConfirmation", { name: node?.name ?? "" }))).then(() => {
-        setDeleteLoading(true);
-        dispatch(deleteNode(node?.id ?? 0))
-          .then(() => {
-            onRefresh?.();
-          })
-          .finally(() => {
-            setDeleteLoading(false);
-          });
-      });
-    },
-    [node, dispatch, onRefresh],
-  );
 
   const handleEdit = useCallback(
     (e: React.MouseEvent<HTMLElement>) => {
@@ -184,12 +160,6 @@ const NodeCard = ({ node, onRefresh, loading }: NodeCardProps) => {
                 </Typography>
               </>
             )}
-          </Box>
-
-          <Box>
-            <IconButton size="small" onClick={handleDelete} disabled={deleteLoading}>
-              <Delete fontSize="small" />
-            </IconButton>
           </Box>
         </Box>
       </BorderedCardClickable>
