@@ -20,11 +20,17 @@
 
 basement has no prebuilt releases or container images yet. Build it from source: see [Build from source](#build-from-source).
 
-## What this fork does differently
+## Direction
 
-- **No Pro tier.** The upsell UI (`ProChip`/`ProDialog`) is removed. Pro-class capabilities are being
-  reimplemented as open features: share collaboration (upload/edit/preview-only/drop-box shares),
-  OIDC SSO, delegated admin roles — already shipped.
+basement is free software. It has no paid or "Pro" tier, and none is planned.
+
+Its focus is changing from a file drive to a personal data management platform: one self-hosted place for your data, or your family's, extended over time to more kinds of data than files. Two things are planned. Neither exists yet.
+
+- **Planned next:** sync and backup of your email.
+- **Also planned:** more automatic organisation and management of your data, by plugging in an AI model to help with categorising, labelling and clean-up.
+
+## Inherited from the community fork
+
 - **Security hardening on top of upstream's fixes.** OAuth public clients no longer ship hardcoded
   secrets (PKCE only, per RFC 8252); SSRF validation on remote-download URLs; delegated-admin access
   is audit-logged; auth endpoints are rate-limited; the downloader layer was reviewed for process
