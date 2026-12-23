@@ -158,9 +158,7 @@ func (m *Migrator) migratePolicy() (map[int]bool, error) {
 				SetSlaveKey(policy.SecretKey).
 				SetType(node.TypeSlave).
 				SetCapabilities(bs).
-				SetSettings(&types.NodeSetting{
-					Provider: types.DownloaderProviderAria2,
-				}).
+				SetSettings(&types.NodeSetting{}).
 				Save(context.Background())
 			if err != nil {
 				return nil, fmt.Errorf("failed to create node for storage policy %q: %w", policy.Name, err)

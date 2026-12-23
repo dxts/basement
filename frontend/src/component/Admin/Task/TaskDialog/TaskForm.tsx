@@ -17,7 +17,6 @@ import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
 import { lazy, Suspense, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link as RouterLink } from "react-router";
 import { Task } from "../../../../api/dashboard";
 import { FileType } from "../../../../api/explorer";
 import { TaskStatus, TaskSummary, TaskType } from "../../../../api/workflow";
@@ -28,7 +27,6 @@ import TimeBadge from "../../../Common/TimeBadge";
 import UserAvatar from "../../../Common/User/UserAvatar";
 import FileBadge from "../../../FileManager/FileBadge";
 import SettingForm from "../../../Pages/Setting/SettingForm";
-import DownloadFileList from "../../../Pages/Tasks/DownloadFileList";
 import TaskProgress from "../../../Pages/Tasks/TaskProgress";
 import { getTaskStatusText } from "../../../Pages/Tasks/TaskProps";
 import UserDialog from "../../User/UserDialog/UserDialog";
@@ -98,13 +96,7 @@ const TaskForm = ({ values }: { values: Task }) => {
 
           <SettingForm title={t("task.node")} noContainer lgWidth={2}>
             <NoWrapTypography variant={"body2"} color={"textSecondary"}>
-              {values?.node?.name ? (
-                <Link component={RouterLink} to={`/admin/node/${values?.node?.id}`} underline="hover">
-                  {values?.node?.name}
-                </Link>
-              ) : (
-                "-"
-              )}
+              {values?.node?.name ?? "-"}
             </NoWrapTypography>
           </SettingForm>
 
@@ -229,12 +221,6 @@ const TaskForm = ({ values }: { values: Task }) => {
               <Typography variant={"body2"} color={"textSecondary"}>
                 {values?.public_state?.error}
               </Typography>
-            </SettingForm>
-          )}
-
-          {processedSummary?.props?.download && (
-            <SettingForm title={t("application:setting.fileList")} noContainer lgWidth={12}>
-              <DownloadFileList taskId={""} summary={processedSummary} readonly={true} />
             </SettingForm>
           )}
 

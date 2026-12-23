@@ -78,7 +78,6 @@ export interface DisplayOption {
   showDownload?: boolean;
   showGoToSharedLink?: boolean;
   showExtractArchive?: boolean;
-  showTorrentRemoteDownload?: boolean;
   showGoToParent?: boolean;
 
   showDelete?: boolean;
@@ -116,7 +115,6 @@ export interface DisplayOption {
   showRefresh?: boolean;
   showNewFileFromTemplate?: boolean;
   showUpload?: boolean;
-  showRemoteDownload?: boolean;
 }
 
 const capabilityMap: { [key: string]: Boolset } = {};
@@ -138,10 +136,7 @@ export const getActionOpt = (
   };
   if (type == ContextMenuTypes.empty || type == ContextMenuTypes.new) {
     display.showRefresh = type == ContextMenuTypes.empty;
-    display.showRemoteDownload = groupBs.enabled(GroupPermission.remote_download) && !!currentUser;
-
     if (!parent || parent.type != FileType.folder) {
-      display.showRemoteDownload = display.showRemoteDownload && type == ContextMenuTypes.new;
       return display;
     }
 
@@ -303,13 +298,6 @@ export const getActionOpt = (
     !!currentUser &&
     groupBs.enabled(GroupPermission.archive_task) &&
     ((targets.length == 1 && supportedArchiveTypes.includes(firstFileSuffix ?? "")) || isSingleVolumeSet(targets));
-  display.showTorrentRemoteDownload =
-    targets.length == 1 &&
-    display.hasFile &&
-    display.showDownload &&
-    !!currentUser &&
-    groupBs.enabled(GroupPermission.remote_download) &&
-    firstFileSuffix == "torrent";
 
   const onPublicShare = targets.some((file) => {
     if (!file.path) {

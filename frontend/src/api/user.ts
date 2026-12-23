@@ -94,7 +94,6 @@ export const GroupPermission = {
   webdav_proxy: 6,
   share_download: 7,
   share_free: 8,
-  remote_download: 9,
   redirected_source: 11,
   advance_delete: 12,
   set_explicit_user: 15,

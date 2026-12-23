@@ -102,9 +102,10 @@ const (
 	CreateArchiveTaskType         = "create_archive"
 	ExtractArchiveTaskType        = "extract_archive"
 	RelocateTaskType              = "relocate"
-	RemoteDownloadTaskType        = "remote_download"
-	ImportTaskType                = "import"
-	BlobAuditTaskType             = "blob_audit"
+	// RemoteDownloadTaskType is a removed task type; old rows load as retiredTask.
+	RemoteDownloadTaskType = "remote_download"
+	ImportTaskType         = "import"
+	BlobAuditTaskType      = "blob_audit"
 
 	FullTextIndexTaskType       = "full_text_index"
 	FullTextCopyTaskType        = "full_text_copy"
@@ -115,6 +116,21 @@ const (
 
 func init() {
 	gob.Register(Progresses{})
+	RegisterResumableTaskFactory(RemoteDownloadTaskType, newRetiredTask)
+}
+
+// retiredTask stands in for stored tasks of a removed type so task listings
+// still load them. No queue resumes these types, and Do never runs the work.
+type retiredTask struct {
+	*DBTask
+}
+
+func newRetiredTask(model *ent.Task) Task {
+	return &retiredTask{DBTask: &DBTask{Task: model}}
+}
+
+func (t *retiredTask) Do(ctx context.Context) (task.Status, error) {
+	return task.StatusError, fmt.Errorf("task type %q is no longer supported", t.Type())
 }
 
 // RegisterResumableTaskFactory registers a resumable Task factory

@@ -10,7 +10,6 @@ export const userTaskTypes: string[] = [
   TaskType.relocate,
   TaskType.create_archive,
   TaskType.extract_archive,
-  TaskType.remote_download,
   TaskType.import,
   TaskType.full_text_rebuild,
 ];
@@ -50,7 +49,7 @@ export const TaskContent = memo(({ task, openEntity, openFile }: TaskContentProp
     const processedSummary = processTaskContent({ ...task.summary } as TaskSummary, task?.user_hash_id ?? "");
     return (
       <Typography variant="body2">
-        <TaskSummaryTitle type={task.type?.toString() ?? ""} summary={processedSummary} isInDashboard />
+        <TaskSummaryTitle type={task.type?.toString() ?? ""} summary={processedSummary} />
       </Typography>
     );
   }

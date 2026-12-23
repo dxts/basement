@@ -38,27 +38,6 @@ func GetTaskPhaseProgress(c *gin.Context) {
 	}
 }
 
-func SetDownloadTaskTarget(c *gin.Context) {
-	taskId := hashid.FromContext(c)
-	service := ParametersFromContext[*explorer.SetDownloadFilesService](c, explorer.SetDownloadFilesParamCtx{})
-	err := service.SetDownloadFiles(c, taskId)
-	if respondErr(c, err) {
-		return
-	}
-
-	c.JSON(200, serializer.Response{})
-}
-
-func CancelDownloadTask(c *gin.Context) {
-	taskId := hashid.FromContext(c)
-	err := explorer.CancelDownloadTask(c, taskId)
-	if respondErr(c, err) {
-		return
-	}
-
-	c.JSON(200, serializer.Response{})
-}
-
 // CancelTask terminates a queued or suspending task.
 func CancelTask(c *gin.Context) {
 	taskId := hashid.FromContext(c)

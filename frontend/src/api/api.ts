@@ -22,23 +22,19 @@ import {
   UpdateInfo,
   ListEntityResponse,
   ListFileResponse,
-  ListNodeResponse,
   ListOAuthClientResponse,
   ListStoragePolicyResponse,
   ListTaskResponse,
   ListUserResponse,
-  Node,
   OauthCredentialStatus,
   QueueMetric,
   SetSettingService,
   Share as ShareEnt,
   Task,
-  TestNodeDownloaderService,
   TestSMTPService,
   ThumbGeneratorTestService,
   UpsertFileService,
   UpsertGroupService,
-  UpsertNodeService,
   UpsertOAuthClientService,
   UpsertStoragePolicyService,
   UpsertUserService,
@@ -113,13 +109,11 @@ import {
 } from "./user.ts";
 import {
   ArchiveWorkflowService,
-  DownloadWorkflowService,
   ImportWorkflowService,
   ListTaskService,
   BlobAuditWorkflowService,
   RebuildFTSIndexWorkflowService,
   RelocateEntityService,
-  SetDownloadFilesService,
   TaskListResponse,
   TaskProgresses,
   TaskResponse,
@@ -1182,57 +1176,6 @@ export function getTasksPhaseProgress(id: string): ThunkResponse<TaskProgresses>
   };
 }
 
-export function sendCreateRemoteDownload(req: DownloadWorkflowService): ThunkResponse<TaskResponse[]> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        "/workflow/download",
-        {
-          data: req,
-          method: "POST",
-        },
-        {
-          ...defaultOpts,
-          skipBatchError: (req.src?.length ?? 0) <= 1,
-        },
-      ),
-    );
-  };
-}
-
-export function sendSetDownloadTarget(id: string, req: SetDownloadFilesService): ThunkResponse {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        "/workflow/download/" + id,
-        {
-          data: req,
-          method: "PATCH",
-        },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export function sendCancelDownloadTask(id: string): ThunkResponse {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        "/workflow/download/" + id,
-        {
-          method: "DELETE",
-        },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
 export function getShares(req: ListShareService): ThunkResponse<ListShareResponse> {
   return async (dispatch, _getState) => {
     return await dispatch(
@@ -1874,53 +1817,6 @@ export function upsertStoragePolicy(args: UpsertStoragePolicyService): ThunkResp
   };
 }
 
-export function getNodeList(args: AdminListService): ThunkResponse<ListNodeResponse> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        `/admin/node`,
-        { method: "POST", data: args },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export function getNodeDetail(id: number): ThunkResponse<Node> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        `/admin/node/${id}`,
-        {
-          method: "GET",
-        },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export function upsertNode(args: UpsertNodeService): ThunkResponse<Node> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        `/admin/node${args.node.id ? `/${args.node.id}` : ""}`,
-        {
-          method: "PUT",
-          data: args,
-        },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
 export function sendClearBlobUrlCache(): ThunkResponse<void> {
   return async (dispatch, _getState) => {
     return await dispatch(
@@ -2067,20 +1963,6 @@ export function deleteGroup(id: number): ThunkResponse<void> {
       send(
         `/admin/group/${id}`,
         { method: "DELETE" },
-        {
-          ...defaultOpts,
-        },
-      ),
-    );
-  };
-}
-
-export function testNodeDownloader(args: TestNodeDownloaderService): ThunkResponse<string> {
-  return async (dispatch, _getState) => {
-    return await dispatch(
-      send(
-        `/admin/node/test/downloader`,
-        { method: "POST", data: args },
         {
           ...defaultOpts,
         },

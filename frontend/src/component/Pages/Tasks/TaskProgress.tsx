@@ -2,7 +2,6 @@ import { Box, Stepper, useMediaQuery, useTheme } from "@mui/material";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NodeTypes, TaskStatus, TaskSummary, TaskType } from "../../../api/workflow.ts";
-import PieceProgress from "./PieceProgress.tsx";
 import TaskProgressStep from "./TaskProgressStep.tsx";
 
 export interface TaskProgressProps {
@@ -35,50 +34,6 @@ const completedStep: StepModel = {
 const stepOptions: {
   [key: string]: StepModel[][];
 } = {
-  [TaskType.remote_download]: [
-    // Master
-    [
-      queueingStep,
-      {
-        title: "fileManager.download",
-        state: "monitor",
-        description: "setting.downloadDes",
-      },
-      {
-        title: "setting.transferring",
-        state: "transfer",
-        description: "setting.downloadTransferDes",
-        supportProgress: true,
-      },
-      {
-        title: "setting.awaitSeeding",
-        state: "seeding",
-        description: "setting.awaitSeedingDes",
-      },
-      completedStep,
-    ],
-    // Slave
-    [
-      queueingStep,
-      {
-        title: "fileManager.download",
-        state: "monitor",
-        description: "setting.downloadDes",
-      },
-      {
-        title: "setting.transferring",
-        state: "transfer",
-        description: "setting.downloadTransferDes",
-        supportProgress: true,
-      },
-      {
-        title: "setting.awaitSeeding",
-        state: "seeding",
-        description: "setting.awaitSeedingDes",
-      },
-      completedStep,
-    ],
-  ],
   [TaskType.import]: [
     // Master
     [
@@ -258,9 +213,6 @@ const TaskProgress = ({ taskId, taskStatus, taskType, summary, node }: TaskProgr
           />
         ))}
       </Stepper>
-      {taskType == TaskType.remote_download && summary?.props.download?.pieces && summary?.phase == "monitor" && (
-        <PieceProgress total={summary?.props.download.num_pieces ?? 1} pieces={summary?.props.download?.pieces} />
-      )}
     </Box>
   );
 };

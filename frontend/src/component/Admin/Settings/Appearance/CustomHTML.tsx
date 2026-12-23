@@ -19,8 +19,6 @@ import DrawerHeader from "../../../Frame/NavBar/DrawerHeader";
 import { SideNavItemComponent } from "../../../Frame/NavBar/PageNavigation";
 import StorageSummary from "../../../Frame/NavBar/StorageSummary";
 import PoweredBy from "../../../Frame/PoweredBy";
-import CloudDownload from "../../../Icons/CloudDownload";
-import CloudDownloadOutlined from "../../../Icons/CloudDownloadOutlined";
 import CubeSync from "../../../Icons/CubeSync";
 import CubeSyncFilled from "../../../Icons/CubeSyncFilled";
 import MailOutlined from "../../../Icons/MailOutlined";
@@ -122,13 +120,6 @@ const SidebarBottomPreview = ({ bottom }: { bottom?: string }) => {
         }}
       >
         <Box sx={{ width: "100%" }}>
-          <SideNavItemComponent
-            item={{
-              label: "navbar.remoteDownload",
-              icon: [CloudDownload, CloudDownloadOutlined],
-              path: "#1",
-            }}
-          />
           <SideNavItemComponent
             item={{
               label: "navbar.connect",

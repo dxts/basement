@@ -68,11 +68,7 @@ export interface GroupEnt extends CommonMixin {
 export interface GroupSetting {
   compress_size?: number;
   decompress_size?: number;
-  remote_download_options?: Record<string, unknown>;
   source_batch?: number;
-  aria2_batch?: number;
-  aria2_task_limit?: number;
-  aria2_max_file_size?: number;
   max_walked_files?: number;
   trash_retention?: number;
   redirected_source?: boolean;
@@ -121,7 +117,6 @@ export enum QueueType {
   MEDIA_META = "media_meta",
   RECYCLE = "recycle",
   THUMB = "thumb",
-  REMOTE_DOWNLOAD = "remote_download",
 }
 
 export interface QueueMetric {
@@ -175,11 +170,6 @@ export enum NodeType {
   slave = "slave",
 }
 
-export interface ListNodeResponse {
-  nodes: Node[];
-  pagination: PaginationResults;
-}
-
 export interface Node extends CommonMixin {
   name?: string;
   status?: NodeStatus;
@@ -188,53 +178,9 @@ export interface Node extends CommonMixin {
   slave_key?: string;
   capabilities?: string;
   weight?: number;
-  settings?: NodeSetting;
   edges: {
     storage_policy?: StoragePolicy[];
   };
-}
-
-export enum DownloaderProvider {
-  qbittorrent = "qbittorrent",
-  aria2 = "aria2",
-  ytdlp = "ytdlp",
-}
-
-export interface QBittorrentSetting {
-  server?: string;
-  user?: string;
-  password?: string;
-  options?: Record<string, string>;
-  temp_path?: string;
-}
-
-export interface Aria2Setting {
-  server?: string;
-  token?: string;
-  options?: Record<string, string>;
-  temp_path?: string;
-}
-
-export interface YtdlpSetting {
-  binary?: string;
-  options?: Record<string, string>;
-  temp_path?: string;
-}
-
-export interface URLValidationSetting {
-  disabled?: boolean;
-  allowed_hosts?: string[];
-  allowed_cidrs?: string[];
-}
-
-export interface NodeSetting {
-  provider?: DownloaderProvider;
-  qbittorrent?: QBittorrentSetting;
-  aria2?: Aria2Setting;
-  ytdlp?: YtdlpSetting;
-  interval?: number;
-  wait_for_seeding?: boolean;
-  url_validation?: URLValidationSetting;
 }
 
 export enum NodeStatus {
@@ -401,14 +347,6 @@ export interface FinishOauthCallbackService {
 export interface UpsertGroupService {
   group: GroupEnt;
 }
-
-export interface TestNodeService {
-  node: Node;
-}
-
-export type TestNodeDownloaderService = TestNodeService;
-
-export type UpsertNodeService = TestNodeService;
 
 export interface ListUserResponse {
   users: User[];

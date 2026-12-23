@@ -69,7 +69,6 @@ import {
   CreateNewDialogType,
   setDirectLinkDialog,
   setExtractArchiveDialog,
-  setRemoteDownloadDialog,
   setShareLinkDialog,
   setSidebar,
   updateLockConflicts,
@@ -1259,13 +1258,6 @@ export function extractArchive(index: number, files: FileResponse[]): AppThunk {
   return async (dispatch, _getState) => {
     dispatch(closeContextMenu({ index, value: undefined }));
     dispatch(setExtractArchiveDialog({ open: true, file: files[0], files }));
-  };
-}
-
-export function newRemoteDownload(index: number, file?: FileResponse): AppThunk {
-  return async (dispatch, _getState) => {
-    dispatch(closeContextMenu({ index, value: undefined }));
-    dispatch(setRemoteDownloadDialog({ open: true, file }));
   };
 }
 

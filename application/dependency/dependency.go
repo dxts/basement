@@ -128,8 +128,6 @@ type Dep interface {
 	CredManager() credmanager.CredManager
 	// IoIntenseQueue Get a singleton queue.Queue instance for IO intense tasks.
 	IoIntenseQueue(ctx context.Context) queue.Queue
-	// RemoteDownloadQueue Get a singleton queue.Queue instance for remote download tasks.
-	RemoteDownloadQueue(ctx context.Context) queue.Queue
 	// NodePool Get a singleton cluster.NodePool instance for node pool management.
 	NodePool(ctx context.Context) (cluster.NodePool, error)
 	// TaskRegistry Get a singleton queue.TaskRegistry instance for task registration.
@@ -184,7 +182,6 @@ type dependency struct {
 	thumbQueue            queue.Queue
 	mediaMetaQueue        queue.Queue
 	entityRecycleQueue    queue.Queue
-	remoteDownloadQueue   queue.Queue
 	ioIntenseQueueTask    queue.Task
 	mediaMeta             mediameta.Extractor
 	thumbPipeline         thumb.Generator
@@ -672,36 +669,6 @@ func (d *dependency) IoIntenseQueue(ctx context.Context) queue.Queue {
 	return d.ioIntenseQueue
 }
 
-func (d *dependency) RemoteDownloadQueue(ctx context.Context) queue.Queue {
-	d.mu.Lock()
-	defer d.mu.Unlock()
-
-	_, reload := ctx.Value(ReloadCtx{}).(bool)
-	if d.remoteDownloadQueue != nil && !reload {
-		return d.remoteDownloadQueue
-	}
-
-	if d.remoteDownloadQueue != nil {
-		d.remoteDownloadQueue.Shutdown()
-	}
-
-	settings := d.SettingProvider()
-	queueSetting := settings.Queue(context.Background(), setting.QueueTypeRemoteDownload)
-
-	d.remoteDownloadQueue = queue.New(d.Logger(), d.TaskClient(), d.TaskRegistry(), d,
-		queue.WithBackoffFactor(queueSetting.BackoffFactor),
-		queue.WithMaxRetry(queueSetting.MaxRetry),
-		queue.WithBackoffMaxDuration(queueSetting.BackoffMaxDuration),
-		queue.WithRetryDelay(queueSetting.RetryDelay),
-		queue.WithWorkerCount(queueSetting.WorkerNum),
-		queue.WithName("RemoteDownloadQueue"),
-		queue.WithMaxTaskExecution(queueSetting.MaxExecution),
-		queue.WithResumeTaskType(queue.RemoteDownloadTaskType),
-		queue.WithTaskPullInterval(10*time.Second),
-	)
-	return d.remoteDownloadQueue
-}
-
 func (d *dependency) EntityRecycleQueue(ctx context.Context) queue.Queue {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -913,14 +880,6 @@ func (d *dependency) Shutdown(ctx context.Context) error {
 		wg.Add(1)
 		go func() {
 			d.entityRecycleQueue.Shutdown()
-			defer wg.Done()
-		}()
-	}
-
-	if d.remoteDownloadQueue != nil {
-		wg.Add(1)
-		go func() {
-			d.remoteDownloadQueue.Shutdown()
 			defer wg.Done()
 		}()
 	}

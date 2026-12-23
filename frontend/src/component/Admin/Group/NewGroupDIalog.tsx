@@ -33,7 +33,6 @@ const defaultGroup: GroupEnt = {
     max_walked_files: 100000,
     trash_retention: 7 * 24 * 3600,
     source_batch: 10,
-    aria2_batch: 1,
     redirected_source: true,
   },
   edges: {

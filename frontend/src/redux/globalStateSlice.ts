@@ -219,8 +219,6 @@ export interface GlobalStateSlice {
   extractArchiveDialogEncoding?: string;
 
   // Remote download dialog
-  remoteDownloadDialogOpen?: boolean;
-  remoteDownloadDialogFile?: FileResponse;
 
   // List view column settings dialog
   listViewColumnSettingDialogOpen?: boolean;
@@ -433,13 +431,6 @@ export const globalStateSlice = createSlice({
     },
     setSearchPopupKeyword: (state, action: PayloadAction<string | undefined>) => {
       state.searchPopupKeyword = action.payload;
-    },
-    setRemoteDownloadDialog: (state, action: PayloadAction<{ open: boolean; file?: FileResponse }>) => {
-      state.remoteDownloadDialogOpen = action.payload.open;
-      state.remoteDownloadDialogFile = action.payload.file;
-    },
-    closeRemoteDownloadDialog: (state) => {
-      state.remoteDownloadDialogOpen = false;
     },
     setPolicyOptionCache: (state, action: PayloadAction<StoragePolicyBrief[] | undefined>) => {
       state.policyOptionCache = action.payload;
@@ -964,8 +955,6 @@ export const {
   setListViewColumnSettingDialog,
   closeAdvanceSearch,
   setAdvanceSearch,
-  setRemoteDownloadDialog,
-  closeRemoteDownloadDialog,
   setExtractArchiveDialog,
   closeExtractArchiveDialog,
   setCreateArchiveDialog,

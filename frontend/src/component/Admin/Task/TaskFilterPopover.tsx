@@ -142,7 +142,6 @@ const TaskFilterPopover = ({
             {[
               TaskType.create_archive,
               TaskType.extract_archive,
-              TaskType.remote_download,
               TaskType.media_metadata,
               TaskType.entity_recycle_routine,
               TaskType.explicit_entity_recycle,

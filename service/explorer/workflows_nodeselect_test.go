@@ -48,9 +48,9 @@ func TestResolveNodeSelection(t *testing.T) {
 		return client.Node.Create().SetName(name).SetStatus(status).SetType(entnode.TypeSlave).
 			SetCapabilities(caps).SaveX(ctx)
 	}
-	downloadCapable := mk("dl", entnode.StatusActive, enableCaps(int(types.NodeCapabilityRemoteDownload)))
+	extractCapable := mk("x", entnode.StatusActive, enableCaps(int(types.NodeCapabilityExtractArchive)))
 	archiveOnly := mk("zip", entnode.StatusActive, enableCaps(int(types.NodeCapabilityCreateArchive)))
-	suspended := mk("off", entnode.StatusSuspended, enableCaps(int(types.NodeCapabilityRemoteDownload)))
+	suspended := mk("off", entnode.StatusSuspended, enableCaps(int(types.NodeCapabilityExtractArchive)))
 
 	seq := 0
 	newUser := func(settings *types.GroupSetting) *ent.User {
@@ -76,52 +76,52 @@ func TestResolveNodeSelection(t *testing.T) {
 	}
 
 	t.Run("empty target returns allowed pool for auto dispatch", func(t *testing.T) {
-		u := newUser(&types.GroupSetting{AllowedNodes: []int{downloadCapable.ID}})
-		sel, err := resolveNodeSelection(newCtx(u), dep, "", types.NodeCapabilityRemoteDownload)
+		u := newUser(&types.GroupSetting{AllowedNodes: []int{extractCapable.ID}})
+		sel, err := resolveNodeSelection(newCtx(u), dep, "", types.NodeCapabilityExtractArchive)
 		require.NoError(t, err)
 		require.Equal(t, 0, sel.TargetNodeID)
-		require.Equal(t, []int{downloadCapable.ID}, sel.AllowedNodes)
+		require.Equal(t, []int{extractCapable.ID}, sel.AllowedNodes)
 	})
 
 	t.Run("explicit pick within allowed pool wins", func(t *testing.T) {
-		u := newUser(&types.GroupSetting{AllowedNodes: []int{downloadCapable.ID}, AllowSelectNode: true})
-		sel, err := resolveNodeSelection(newCtx(u), dep, hashid.EncodeNodeID(hasher, downloadCapable.ID),
-			types.NodeCapabilityRemoteDownload)
+		u := newUser(&types.GroupSetting{AllowedNodes: []int{extractCapable.ID}, AllowSelectNode: true})
+		sel, err := resolveNodeSelection(newCtx(u), dep, hashid.EncodeNodeID(hasher, extractCapable.ID),
+			types.NodeCapabilityExtractArchive)
 		require.NoError(t, err)
-		require.Equal(t, downloadCapable.ID, sel.TargetNodeID)
+		require.Equal(t, extractCapable.ID, sel.TargetNodeID)
 	})
 
 	t.Run("pick rejected when group disallows selection", func(t *testing.T) {
 		u := newUser(&types.GroupSetting{AllowSelectNode: false})
-		_, err := resolveNodeSelection(newCtx(u), dep, hashid.EncodeNodeID(hasher, downloadCapable.ID),
-			types.NodeCapabilityRemoteDownload)
+		_, err := resolveNodeSelection(newCtx(u), dep, hashid.EncodeNodeID(hasher, extractCapable.ID),
+			types.NodeCapabilityExtractArchive)
 		require.Error(t, err)
 	})
 
 	t.Run("pick outside allowed pool is rejected", func(t *testing.T) {
 		u := newUser(&types.GroupSetting{AllowedNodes: []int{archiveOnly.ID}, AllowSelectNode: true})
-		_, err := resolveNodeSelection(newCtx(u), dep, hashid.EncodeNodeID(hasher, downloadCapable.ID),
-			types.NodeCapabilityRemoteDownload)
+		_, err := resolveNodeSelection(newCtx(u), dep, hashid.EncodeNodeID(hasher, extractCapable.ID),
+			types.NodeCapabilityExtractArchive)
 		require.Error(t, err)
 	})
 
 	t.Run("node without the task capability is rejected", func(t *testing.T) {
 		u := newUser(&types.GroupSetting{AllowSelectNode: true})
 		_, err := resolveNodeSelection(newCtx(u), dep, hashid.EncodeNodeID(hasher, archiveOnly.ID),
-			types.NodeCapabilityRemoteDownload)
+			types.NodeCapabilityExtractArchive)
 		require.Error(t, err)
 	})
 
 	t.Run("suspended node is rejected", func(t *testing.T) {
 		u := newUser(&types.GroupSetting{AllowSelectNode: true})
 		_, err := resolveNodeSelection(newCtx(u), dep, hashid.EncodeNodeID(hasher, suspended.ID),
-			types.NodeCapabilityRemoteDownload)
+			types.NodeCapabilityExtractArchive)
 		require.Error(t, err)
 	})
 
 	t.Run("invalid node hashid is rejected", func(t *testing.T) {
 		u := newUser(&types.GroupSetting{AllowSelectNode: true})
-		_, err := resolveNodeSelection(newCtx(u), dep, "!!!", types.NodeCapabilityRemoteDownload)
+		_, err := resolveNodeSelection(newCtx(u), dep, "!!!", types.NodeCapabilityExtractArchive)
 		require.Error(t, err)
 	})
 }

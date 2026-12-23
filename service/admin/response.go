@@ -70,10 +70,6 @@ type GetUserResponse struct {
 	Capacity     *fs.Capacity `json:"capacity,omitempty"`
 }
 
-type GetNodeResponse struct {
-	*ent.Node
-}
-
 type GetGroupResponse struct {
 	*ent.Group
 	TotalUsers int `json:"total_users"`
@@ -88,11 +84,6 @@ type GetStoragePolicyResponse struct {
 	*ent.StoragePolicy
 	EntitiesCount int `json:"entities_count,omitempty"`
 	EntitiesSize  int `json:"entities_size,omitempty"`
-}
-
-type ListNodeResponse struct {
-	Pagination *inventory.PaginationResults `json:"pagination"`
-	Nodes      []*ent.Node                  `json:"nodes"`
 }
 
 type ListPolicyResponse struct {

@@ -40,14 +40,12 @@ func (m *Migrator) migrateGroup() error {
 		})
 
 		newOpts := &types.GroupSetting{
-			CompressSize:          int64(opts.CompressSize),
-			DecompressSize:        int64(opts.DecompressSize),
-			RemoteDownloadOptions: opts.Aria2Options,
-			SourceBatchSize:       opts.SourceBatchSize,
-			RedirectedSource:      opts.RedirectedSource,
-			Aria2BatchSize:        opts.Aria2BatchSize,
-			MaxWalkedFiles:        100000,
-			TrashRetention:        7 * 24 * 3600,
+			CompressSize:     int64(opts.CompressSize),
+			DecompressSize:   int64(opts.DecompressSize),
+			SourceBatchSize:  opts.SourceBatchSize,
+			RedirectedSource: opts.RedirectedSource,
+			MaxWalkedFiles:   100000,
+			TrashRetention:   7 * 24 * 3600,
 		}
 
 		boolset.Sets(map[types.GroupPermission]bool{
@@ -58,7 +56,6 @@ func (m *Migrator) migrateGroup() error {
 			types.GroupPermissionArchiveDownload:  opts.ArchiveDownload,
 			types.GroupPermissionArchiveTask:      opts.ArchiveTask,
 			types.GroupPermissionWebDAVProxy:      opts.WebDAVProxy,
-			types.GroupPermissionRemoteDownload:   opts.Aria2,
 			types.GroupPermissionAdvanceDelete:    opts.AdvanceDelete,
 			types.GroupPermissionShare:            group.ShareEnabled,
 			types.GroupPermissionRedirectedSource: opts.RedirectedSource,

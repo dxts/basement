@@ -14,7 +14,6 @@ import {
   extractArchive,
   goToParent,
   goToSharedLink,
-  newRemoteDownload,
   openShareDialog,
   openSidebar,
   renameFile,
@@ -27,7 +26,6 @@ import ArchiveArrow from "../../Icons/ArchiveArrow.tsx";
 import ArrowSync from "../../Icons/ArrowSync.tsx";
 import BinFullOutlined from "../../Icons/BinFullOutlined.tsx";
 import Clipboard from "../../Icons/Clipboard.tsx";
-import CloudDownloadOutlined from "../../Icons/CloudDownloadOutlined.tsx";
 import CopyOutlined from "../../Icons/CopyOutlined.tsx";
 import DeleteOutlined from "../../Icons/DeleteOutlined.tsx";
 import Download from "../../Icons/Download.tsx";
@@ -134,8 +132,6 @@ const ContextMenu = ({ fmIndex = 0 }: ContextMenuProps) => {
     showOpenWith ||
     displayOpt.showEnter ||
     displayOpt.showDownload ||
-    displayOpt.showRemoteDownload ||
-    displayOpt.showTorrentRemoteDownload ||
     displayOpt.showExtractArchive ||
     displayOpt.showUpload;
   const part2 =
@@ -188,14 +184,6 @@ const ContextMenu = ({ fmIndex = 0 }: ContextMenuProps) => {
           <ListItemText>{t("application:uploader.uploadFromClipboard")}</ListItemText>
         </SquareMenuItem>
       )}
-      {displayOpt.showRemoteDownload && (
-        <SquareMenuItem onClick={() => dispatch(newRemoteDownload(0))}>
-          <ListItemIcon>
-            <CloudDownloadOutlined fontSize="small" />
-          </ListItemIcon>
-          <ListItemText>{t("application:fileManager.newRemoteDownloads")}</ListItemText>
-        </SquareMenuItem>
-      )}
       {displayOpt.showOpen && (
         <SquareMenuItem onClick={() => dispatch(openViewers(fmIndex, targets[0]))}>
           <ListItemIcon>
@@ -235,14 +223,6 @@ const ContextMenu = ({ fmIndex = 0 }: ContextMenuProps) => {
             <ArchiveArrow fontSize="small" />
           </ListItemIcon>
           <ListItemText>{t("application:fileManager.extractArchive")}</ListItemText>
-        </SquareMenuItem>
-      )}
-      {displayOpt.showTorrentRemoteDownload && (
-        <SquareMenuItem onClick={() => dispatch(newRemoteDownload(fmIndex, targets[0]))}>
-          <ListItemIcon>
-            <CloudDownloadOutlined fontSize="small" />
-          </ListItemIcon>
-          <ListItemText>{t("application:fileManager.createRemoteDownloadForTorrent")}</ListItemText>
         </SquareMenuItem>
       )}
     </>

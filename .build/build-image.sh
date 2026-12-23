@@ -19,8 +19,6 @@ cache="buildcache${suffix}-$(echo "$platform" | cut -d/ -f2)"
 ctx="$(mktemp -d)"
 trap 'rm -rf "$ctx"' EXIT
 cp "$dockerfile" "$ctx/Dockerfile"
-mkdir -p "$ctx/.build"
-cp .build/aria2.supervisor.conf .build/entrypoint.sh "$ctx/.build/"
 bin="$(find dist -type f -name "cloudreve-${arch}" | head -1)"
 [ -n "$bin" ] || { echo "binary cloudreve-${arch} not found under dist/" >&2; exit 1; }
 cp "$bin" "$ctx/cloudreve"

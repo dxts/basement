@@ -40,38 +40,7 @@ export interface TaskSummary {
     dst_policy_name?: string;
     failed?: number;
     total?: number;
-    download?: DownloadTaskStatus;
   };
-}
-
-export enum DownloadTaskState {
-  seeding = "seeding",
-  downloading = "downloading",
-  error = "error",
-  completed = "completed",
-  unknown = "unknown",
-}
-
-export interface DownloadTaskStatus {
-  name: string;
-  state: DownloadTaskState;
-  total: number;
-  downloaded: number;
-  download_speed: number;
-  upload_speed: number;
-  uploaded: number;
-  files?: DownloadTaskFile[];
-  hash?: string;
-  pieces?: string;
-  num_pieces?: number;
-}
-
-export interface DownloadTaskFile {
-  index: number;
-  name: string;
-  size: number;
-  progress: number;
-  selected: boolean;
 }
 
 export interface NodeSummary {
@@ -90,25 +59,12 @@ export const NodeCapability = {
   none: 0,
   create_archive: 1,
   extract_archive: 2,
-  remote_download: 3,
   //relocate: 4,
 };
 
 export interface RelocateWorkflowService {
   src: string[];
   dst_policy_id: string;
-}
-
-export interface DownloadWorkflowService {
-  src?: string[];
-  src_file?: string;
-  dst: string;
-  file_name?: string;
-  username?: string;
-  password?: string;
-  headers?: string[];
-  provider?: string;
-  target_node?: string;
 }
 
 export interface ImportWorkflowService {
@@ -128,14 +84,11 @@ export interface ListTaskService {
 
 export enum ListTaskCategory {
   general = "general",
-  downloading = "downloading",
-  downloaded = "downloaded",
 }
 
 export enum TaskType {
   create_archive = "create_archive",
   extract_archive = "extract_archive",
-  remote_download = "remote_download",
   media_metadata = "media_meta",
   entity_recycle_routine = "entity_recycle_routine",
   explicit_entity_recycle = "explicit_entity_recycle",
@@ -167,15 +120,6 @@ export interface TaskProgress {
 
 export interface TaskProgresses {
   [key: string]: TaskProgress;
-}
-
-export interface SetFileToDownloadArgs {
-  index: number;
-  download: boolean;
-}
-
-export interface SetDownloadFilesService {
-  files: SetFileToDownloadArgs[];
 }
 
 export interface RebuildFTSIndexWorkflowService {

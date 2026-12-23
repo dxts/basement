@@ -45,21 +45,6 @@ func ImportFiles(c *gin.Context) {
 	}
 }
 
-// CreateRemoteDownload creates remote download task
-func CreateRemoteDownload(c *gin.Context) {
-	service := ParametersFromContext[*explorer.DownloadWorkflowService](c, explorer.CreateDownloadParamCtx{})
-	resp, err := service.CreateDownloadTask(c)
-	if respondErr(c, err) {
-		return
-	}
-
-	if resp != nil {
-		c.JSON(200, serializer.Response{
-			Data: resp,
-		})
-	}
-}
-
 // RebuildFTSIndex rebuilds full text search index for files
 func RebuildFTSIndex(c *gin.Context) {
 	service := ParametersFromContext[*explorer.RebuildFTSIndexWorkflowService](c, explorer.CreateRebuildFTSIndexParamCtx{})

@@ -124,24 +124,6 @@ func AdminUpdatePolicy(c *gin.Context) {
 	c.JSON(200, serializer.Response{Data: res})
 }
 
-func AdminListNodes(c *gin.Context) {
-	service := ParametersFromContext[*admin.AdminListService](c, admin.AdminListServiceParamsCtx{})
-	res, err := service.Nodes(c)
-	if respondErr(c, err) {
-		return
-	}
-	c.JSON(200, serializer.Response{Data: res})
-}
-
-func AdminGetNode(c *gin.Context) {
-	service := ParametersFromContext[*admin.SingleNodeService](c, admin.SingleNodeParamCtx{})
-	res, err := service.Get(c)
-	if respondErr(c, err) {
-		return
-	}
-	c.JSON(200, serializer.Response{Data: res})
-}
-
 func AdminClearEntityUrlCache(c *gin.Context) {
 	admin.ClearEntityUrlCache(c)
 	c.JSON(200, serializer.Response{})
@@ -343,25 +325,6 @@ func AdminDeleteGroup(c *gin.Context) {
 		return
 	}
 	c.JSON(200, serializer.Response{})
-}
-
-// AdminTestDownloader 测试下载器连接
-func AdminTestDownloader(c *gin.Context) {
-	service := ParametersFromContext[*admin.TestNodeDownloaderService](c, admin.TestNodeDownloaderParamCtx{})
-	res, err := service.Test(c)
-	if respondErr(c, err) {
-		return
-	}
-	c.JSON(200, serializer.Response{Data: res})
-}
-
-func AdminUpdateNode(c *gin.Context) {
-	service := ParametersFromContext[*admin.UpsertNodeService](c, admin.UpsertNodeParamCtx{})
-	res, err := service.Update(c)
-	if respondErr(c, err) {
-		return
-	}
-	c.JSON(200, serializer.Response{Data: res})
 }
 
 // AdminDeleteUser 批量删除用户

@@ -1,5 +1,4 @@
-import { Box, Chip, styled, Typography } from "@mui/material";
-import { useMemo } from "react";
+import { styled, Typography } from "@mui/material";
 import { Trans, useTranslation } from "react-i18next";
 import { FileType } from "../../../api/explorer.ts";
 import { TaskSummary, TaskType } from "../../../api/workflow.ts";
@@ -10,7 +9,6 @@ import FileBadge from "../../FileManager/FileBadge.tsx";
 export interface TaskSummaryTitleProps {
   type: string;
   summary?: TaskSummary;
-  isInDashboard?: boolean;
 }
 
 const StyledFileBadge = styled(FileBadge)(() => ({
@@ -21,44 +19,12 @@ const StyledFileBadge = styled(FileBadge)(() => ({
   maxWidth: "200px",
 }));
 
-const StyledChip = styled(Chip)(() => ({
-  marginLeft: 8,
-  height: "20px",
-}));
-
-const TaskSummaryTitle = ({ type, summary, isInDashboard = false }: TaskSummaryTitleProps) => {
+const TaskSummaryTitle = ({ type, summary }: TaskSummaryTitleProps) => {
   const { t } = useTranslation();
   const _dispatch = useAppDispatch();
   const policyOption = useAppSelector((state) => state.globalState.policyOptionCache);
 
-  const selectedCount = useMemo(() => {
-    let selected = 0;
-    for (const file of summary?.props.download?.files ?? []) {
-      if (file.selected) {
-        selected++;
-      }
-    }
-
-    return selected;
-  }, [summary?.props.download?.files]);
-
   switch (type) {
-    case TaskType.remote_download:
-      return (
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            height: "100%",
-          }}
-        >
-          <Typography variant={"inherit"} component={"div"} sx={{}}>
-            {isInDashboard && t("dashboard:task.remoteDownload")}
-            {summary?.props.download?.name ?? t("download.unknownTaskName")}
-            {selectedCount > 1 && <StyledChip color={"primary"} size="small" label={selectedCount} />}
-          </Typography>
-        </Box>
-      );
     case TaskType.create_archive:
       return (
         <Trans

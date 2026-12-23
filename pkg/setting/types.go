@@ -153,11 +153,10 @@ type ThumbEncode struct {
 }
 
 var (
-	QueueTypeMediaMeta      = QueueType("media_meta")
-	QueueTypeIOIntense      = QueueType("io_intense")
-	QueueTypeThumb          = QueueType("thumb")
-	QueueTypeEntityRecycle  = QueueType("recycle")
-	QueueTypeRemoteDownload = QueueType("remote_download")
+	QueueTypeMediaMeta     = QueueType("media_meta")
+	QueueTypeIOIntense     = QueueType("io_intense")
+	QueueTypeThumb         = QueueType("thumb")
+	QueueTypeEntityRecycle = QueueType("recycle")
 )
 
 type CronType string

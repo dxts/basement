@@ -25,7 +25,6 @@ func GetQueueMetrics(c *gin.Context) ([]QueueMetric, error) {
 	mediaMeta := dep.MediaMetaQueue(c)
 	entityRecycle := dep.EntityRecycleQueue(c)
 	ioIntense := dep.IoIntenseQueue(c)
-	remoteDownload := dep.RemoteDownloadQueue(c)
 	thumb := dep.ThumbQueue(c)
 
 	res = append(res, QueueMetric{
@@ -51,14 +50,6 @@ func GetQueueMetrics(c *gin.Context) ([]QueueMetric, error) {
 		FailureTasks:    ioIntense.FailureTasks(),
 		SubmittedTasks:  ioIntense.SubmittedTasks(),
 		SuspendingTasks: ioIntense.SuspendingTasks(),
-	})
-	res = append(res, QueueMetric{
-		Name:            setting.QueueTypeRemoteDownload,
-		BusyWorkers:     remoteDownload.BusyWorkers(),
-		SuccessTasks:    remoteDownload.SuccessTasks(),
-		FailureTasks:    remoteDownload.FailureTasks(),
-		SubmittedTasks:  remoteDownload.SubmittedTasks(),
-		SuspendingTasks: remoteDownload.SuspendingTasks(),
 	})
 	res = append(res, QueueMetric{
 		Name:            setting.QueueTypeThumb,

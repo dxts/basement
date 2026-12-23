@@ -156,20 +156,6 @@ export const router = createBrowserRouter([
                 },
               },
               {
-                path: "node",
-                async lazy() {
-                  const { NodeSetting } = await import("../component/Admin/AdminBundle.tsx");
-                  return { Component: NodeSetting };
-                },
-              },
-              {
-                path: "node/:id",
-                async lazy() {
-                  const { EditNode } = await import("../component/Admin/AdminBundle.tsx");
-                  return { Component: EditNode };
-                },
-              },
-              {
                 path: "user",
                 async lazy() {
                   const { UserSetting } = await import("../component/Admin/AdminBundle.tsx");
@@ -232,13 +218,6 @@ export const router = createBrowserRouter([
             async lazy() {
               const { TaskList } = await import("../component/Pages/Pages");
               return { Component: TaskList };
-            },
-          },
-          {
-            path: "/downloads",
-            async lazy() {
-              const { DownloadList } = await import("../component/Pages/Pages");
-              return { Component: DownloadList };
             },
           },
           {

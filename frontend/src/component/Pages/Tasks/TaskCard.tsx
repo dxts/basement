@@ -1,27 +1,12 @@
-import {
-  Box,
-  darken,
-  lighten,
-  Skeleton,
-  styled,
-  SvgIconProps,
-  Theme,
-  Typography,
-  useMediaQuery,
-  useTheme,
-} from "@mui/material";
+import { Box, darken, lighten, Skeleton, styled, SvgIconProps, Theme, Typography } from "@mui/material";
 import MuiAccordion, { AccordionProps } from "@mui/material/Accordion";
 import MuiAccordionDetails from "@mui/material/AccordionDetails";
 import MuiAccordionSummary, { AccordionSummaryProps } from "@mui/material/AccordionSummary";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useInView } from "react-intersection-observer";
-import { FileType } from "../../../api/explorer.ts";
-import { getTasksPhaseProgress } from "../../../api/api.ts";
-import { TaskResponse, TaskStatus, TaskType } from "../../../api/workflow.ts";
-import { useAppDispatch } from "../../../redux/hooks.ts";
+import { TaskResponse, TaskType } from "../../../api/workflow.ts";
 import { DefaultButton } from "../../Common/StyledComponents.tsx";
-import FileIcon from "../../FileManager/Explorer/FileIcon.tsx";
 import Archive from "../../Icons/Archive.tsx";
 import ArchiveArrow from "../../Icons/ArchiveArrow.tsx";
 import ArrowImport from "../../Icons/ArrowImport.tsx";
@@ -96,7 +81,6 @@ export const SummaryButton = styled(DefaultButton, {
 
 export interface TaskCardProps {
   loading?: boolean;
-  showProgress?: boolean;
   task?: TaskResponse;
   onLoad?: () => void;
   onRetried?: () => void;
@@ -111,11 +95,8 @@ const taskIconsMap: {
   [TaskType.import]: ArrowImport,
 };
 
-const TaskCard = ({ loading, showProgress, onLoad, onRetried, task }: TaskCardProps) => {
+const TaskCard = ({ loading, onLoad, onRetried, task }: TaskCardProps) => {
   const { t: _t } = useTranslation();
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
-  const dispatch = useAppDispatch();
   const { ref, inView } = useInView({
     rootMargin: "200px 0px",
     triggerOnce: true,
@@ -123,43 +104,6 @@ const TaskCard = ({ loading, showProgress, onLoad, onRetried, task }: TaskCardPr
   });
 
   const [expanded, setExpanded] = useState(false);
-  const [transferPercent, setTransferPercent] = useState<number | undefined>(undefined);
-
-  // During the transfer phase the summary's download counters are frozen at
-  // 100%; poll the live phase progress so the card bar keeps moving while
-  // files are imported to storage.
-  const transferring =
-    task?.type === TaskType.remote_download &&
-    task?.status === TaskStatus.processing &&
-    task?.summary?.phase === "transfer";
-
-  useEffect(() => {
-    if (!transferring || !task) {
-      setTransferPercent(undefined);
-      return;
-    }
-    let cancelled = false;
-    const fetchProgress = () => {
-      dispatch(getTasksPhaseProgress(task.id))
-        .then((res) => {
-          if (cancelled) {
-            return;
-          }
-          const upload = res?.["upload"];
-          if (upload && upload.total > 0) {
-            setTransferPercent((100 * upload.current) / upload.total);
-          }
-        })
-        .catch(() => {});
-    };
-    fetchProgress();
-    const iv = setInterval(fetchProgress, 2500);
-    return () => {
-      cancelled = true;
-      clearInterval(iv);
-    };
-  }, [transferring, task?.id]);
-
   useEffect(() => {
     if (!inView) {
       return;
@@ -190,28 +134,9 @@ const TaskCard = ({ loading, showProgress, onLoad, onRetried, task }: TaskCardPr
           size={"large"}
           expanded={expanded}
           fullWidth
-          percentage={
-            showProgress
-              ? transferring && transferPercent != undefined
-                ? transferPercent
-                : ((task?.summary?.props?.download?.downloaded ?? 0) * 100) /
-                  Math.max(task?.summary?.props?.download?.total ?? 0, 1)
-              : undefined
-          }
           startIcon={
             loading ? (
               <Skeleton ref={loading ? ref : undefined} variant={"rounded"} width={22} height={22} />
-            ) : task?.type === TaskType.remote_download ? (
-              <FileIcon
-                sx={{
-                  p: 0,
-                  height: 30,
-                }}
-                file={{
-                  type: (task?.summary?.props.download?.files?.length ?? 0) > 1 ? FileType.folder : FileType.file,
-                  name: task?.summary?.props.download?.name ?? "",
-                }}
-              />
             ) : (
               <TaskIcon />
             )
@@ -251,22 +176,13 @@ const TaskCard = ({ loading, showProgress, onLoad, onRetried, task }: TaskCardPr
               {loading || !task ? (
                 <Skeleton variant={"text"} width={50} />
               ) : (
-                <TaskSummaryStatus
-                  simplified={isMobile}
-                  type={task.type}
-                  status={task.status}
-                  error={task.error}
-                  summary={task.summary}
-                  transferPercent={transferPercent}
-                />
+                <TaskSummaryStatus status={task.status} error={task.error} />
               )}
             </Typography>
           </Box>
         </SummaryButton>
       </AccordionSummary>
-      <AccordionDetails>
-        {task && <TaskDetail task={task} downloading={showProgress} onRetried={onRetried} />}
-      </AccordionDetails>
+      <AccordionDetails>{task && <TaskDetail task={task} onRetried={onRetried} />}</AccordionDetails>
     </Accordion>
   );
 };

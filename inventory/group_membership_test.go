@@ -86,7 +86,7 @@ func TestEffectiveGroupUnion(t *testing.T) {
 		ID: 2, Name: "member",
 		MaxStorage:  0, // unlimited wins over 1024
 		SpeedLimit:  512,
-		Permissions: permSet(types.GroupPermissionWebDAV, types.GroupPermissionRemoteDownload),
+		Permissions: permSet(types.GroupPermissionWebDAV, types.GroupPermissionArchiveTask),
 		Settings: &types.GroupSetting{
 			SourceBatchSize:  0, // disabled in g2 — g1's 5 wins
 			TrashRetention:   7200,
@@ -108,7 +108,7 @@ func TestEffectiveGroupUnion(t *testing.T) {
 	// Permissions OR'ed.
 	require.True(t, got.Permissions.Enabled(int(types.GroupPermissionShare)))
 	require.True(t, got.Permissions.Enabled(int(types.GroupPermissionWebDAV)))
-	require.True(t, got.Permissions.Enabled(int(types.GroupPermissionRemoteDownload)))
+	require.True(t, got.Permissions.Enabled(int(types.GroupPermissionArchiveTask)))
 	require.False(t, got.Permissions.Enabled(int(types.GroupPermissionIsAdmin)))
 
 	// Quotas: most permissive (0 = unlimited wins).

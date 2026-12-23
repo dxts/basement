@@ -108,7 +108,6 @@ func (s *server) Start() error {
 	s.dep.MediaMetaQueue(context.Background()).Start()
 	s.dep.EntityRecycleQueue(context.Background()).Start()
 	s.dep.IoIntenseQueue(context.Background()).Start()
-	s.dep.RemoteDownloadQueue(context.Background()).Start()
 
 	// Start cron jobs
 	c, err := crontab.NewCron(context.Background(), s.dep)

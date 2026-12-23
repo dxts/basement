@@ -16,17 +16,15 @@ import { sendCancelTask, sendDeleteTask, sendRetryTask } from "../../../api/api.
 import { TaskResponse, TaskStatus } from "../../../api/workflow.ts";
 import { useAppDispatch } from "../../../redux/hooks.ts";
 import { SecondaryLoadingButton, StyledTableContainerPaper } from "../../Common/StyledComponents.tsx";
-import DownloadFileList from "./DownloadFileList.tsx";
 import TaskProgress from "./TaskProgress.tsx";
 import TaskProps from "./TaskProps.tsx";
 
 export interface TaskDetailProps {
   task: TaskResponse;
-  downloading?: boolean;
   onRetried?: () => void;
 }
 
-const TaskDetail = ({ task, downloading, onRetried }: TaskDetailProps) => {
+const TaskDetail = ({ task, onRetried }: TaskDetailProps) => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const [retrying, setRetrying] = useState(false);
@@ -64,15 +62,6 @@ const TaskDetail = ({ task, downloading, onRetried }: TaskDetailProps) => {
   return (
     <Stack spacing={2}>
       <Stack spacing={1}>
-        {task.summary?.props?.download && (
-          <>
-            <Typography variant={"subtitle1"} fontWeight={600}>
-              {t("setting.fileList")}
-            </Typography>
-            <DownloadFileList downloading={downloading} taskId={task.id} summary={task.summary} />
-            <Divider />
-          </>
-        )}
         <Typography variant={"subtitle1"} fontWeight={600}>
           {t("setting.taskProgress")}
         </Typography>

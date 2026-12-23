@@ -15,6 +15,16 @@ import (
 
 const TaskTempPath = "fm_workflows"
 
+// Summary keys shared by several task types.
+const (
+	SummaryKeySrcStr         = "src_str"
+	SummaryKeySrcMultiple    = "src_multiple"
+	SummaryKeySrcDstPolicyID = "dst_policy_id"
+	SummaryKeyDstPolicyName  = "dst_policy_name"
+	SummaryKeyFailed         = "failed"
+	SummaryKeyTotal          = "total"
+)
+
 type NodeState struct {
 	NodeID int `json:"node_id"`
 	// AllowedNodes restricts auto-dispatch to the group's node pool, captured

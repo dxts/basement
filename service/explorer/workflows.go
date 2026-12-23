@@ -5,7 +5,6 @@ import (
 	"encoding/gob"
 	"fmt"
 	"github.com/cloudreve/Cloudreve/v4/pkg/hashid"
-	"strings"
 	"time"
 
 	"github.com/cloudreve/Cloudreve/v4/application/dependency"
@@ -15,7 +14,6 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/inventory"
 	"github.com/cloudreve/Cloudreve/v4/inventory/types"
 	"github.com/cloudreve/Cloudreve/v4/pkg/activity"
-	"github.com/cloudreve/Cloudreve/v4/pkg/downloader"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/fs"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/fs/dbfs"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/manager"
@@ -25,7 +23,6 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/gofrs/uuid"
 	"github.com/samber/lo"
-	"math"
 	"slices"
 )
 
@@ -75,21 +72,6 @@ func init() {
 	gob.Register(ItemIDService{})
 }
 
-type (
-	DownloadWorkflowService struct {
-		Src        []string `json:"src"`
-		SrcFile    string   `json:"src_file"`
-		Dst        string   `json:"dst" binding:"required"`
-		FileName   string   `json:"file_name" binding:"omitempty,max=255"`
-		Username   string   `json:"username" binding:"omitempty,max=255"`
-		Password   string   `json:"password" binding:"omitempty,max=255"`
-		Headers    []string `json:"headers" binding:"omitempty,max=32,dive,max=2048"`
-		Provider   string   `json:"provider" binding:"omitempty,max=64"`
-		TargetNode string   `json:"target_node" binding:"omitempty,max=64"`
-	}
-	CreateDownloadParamCtx struct{}
-)
-
 // resolveNodeSelection validates the caller's target_node pick against group
 // constraints and returns the NodeSelection for task creation. An empty
 // target means auto dispatch; the group's allowed pool always applies.
@@ -122,181 +104,6 @@ func resolveNodeSelection(c *gin.Context, dep dependency.Dep, target string, cap
 
 	sel.TargetNodeID = nodeID
 	return sel, nil
-}
-
-func (service *DownloadWorkflowService) CreateDownloadTask(c *gin.Context) ([]*TaskResponse, error) {
-	dep := dependency.FromContext(c)
-	user := inventory.UserFromContext(c)
-	hasher := dep.HashIDEncoder()
-	m := manager.NewFileManager(dep, user)
-	defer m.Recycle()
-
-	if !inventory.EffectiveGroup(user).Permissions.Enabled(int(types.GroupPermissionRemoteDownload)) {
-		return nil, serializer.NewError(serializer.CodeGroupNotAllowed, "Group not allowed to download files", nil)
-	}
-
-	// Src must be set
-	if service.SrcFile == "" && len(service.Src) == 0 {
-		return nil, serializer.NewError(serializer.CodeParamErr, "No source files", nil)
-	}
-
-	// Only one of src and src_file can be set
-	if service.SrcFile != "" && len(service.Src) > 0 {
-		return nil, serializer.NewError(serializer.CodeParamErr, "Invalid source files", nil)
-	}
-
-	dst, err := fs.NewUriFromString(service.Dst)
-	if err != nil {
-		return nil, serializer.NewError(serializer.CodeParamErr, "Invalid destination", err)
-	}
-
-	// Validate dst
-	_, err = m.Get(c, dst, dbfs.WithRequiredCapabilities(dbfs.NavigatorCapabilityCreateFile))
-	if err != nil {
-		return nil, serializer.NewError(serializer.CodeParamErr, "Invalid destination", err)
-	}
-
-	// 检查批量任务数量
-	limit := inventory.EffectiveGroup(user).Settings.Aria2BatchSize
-	if limit > 0 && len(service.Src) > limit {
-		return nil, serializer.NewError(serializer.CodeBatchAria2Size, "", nil)
-	}
-
-	// Concurrent active-task quota for this user's group.
-	if taskLimit := inventory.EffectiveGroup(user).Settings.Aria2TaskLimit; taskLimit > 0 {
-		active, err := dep.TaskClient().List(c, &inventory.ListTaskArgs{
-			PaginationArgs: &inventory.PaginationArgs{PageSize: 1},
-			UserID:         user.ID,
-			Types:          []string{queue.RemoteDownloadTaskType},
-			Status:         []task.Status{task.StatusQueued, task.StatusProcessing, task.StatusSuspending},
-		})
-		if err != nil {
-			return nil, serializer.NewError(serializer.CodeDBError, "Failed to count download tasks", err)
-		}
-		if active.PaginationResults.TotalItems >= taskLimit {
-			return nil, serializer.NewError(serializer.CodeBatchAria2Size,
-				fmt.Sprintf("Concurrent download task limit reached (%d)", taskLimit), nil)
-		}
-	}
-
-	// Validate src file
-	if service.SrcFile != "" {
-		src, err := fs.NewUriFromString(service.SrcFile)
-		if err != nil {
-			return nil, serializer.NewError(serializer.CodeParamErr, "Invalid source file uri", err)
-		}
-
-		_, err = m.Get(c, src, dbfs.WithRequiredCapabilities(dbfs.NavigatorCapabilityDownloadFile))
-		if err != nil {
-			return nil, serializer.NewError(serializer.CodeParamErr, "Invalid source file", err)
-		}
-	}
-
-	// Validate custom request headers: "Name: value" lines, no CRLF injection.
-	for _, h := range service.Headers {
-		name, _, ok := strings.Cut(h, ":")
-		if !ok || strings.TrimSpace(name) == "" || strings.ContainsAny(h, "\r\n") {
-			return nil, serializer.NewError(serializer.CodeParamErr, "Invalid header", nil)
-		}
-	}
-
-	// Distinguish BitTorrent sources (magnet links, .torrent files) from
-	// plain URLs: they require a BT-capable provider, and src_file must
-	// actually name a .torrent.
-	if service.SrcFile != "" && !strings.HasSuffix(strings.ToLower(service.SrcFile), ".torrent") {
-		return nil, serializer.NewError(serializer.CodeParamErr, "Source file must be a .torrent", nil)
-	}
-	torrentSrc := service.SrcFile != ""
-	for _, s := range service.Src {
-		if strings.HasPrefix(strings.ToLower(s), "magnet:") {
-			torrentSrc = true
-			break
-		}
-	}
-	if torrentSrc {
-		if service.Provider == string(types.DownloaderProviderYtDlp) {
-			return nil, serializer.NewError(serializer.CodeParamErr, "Downloader does not support torrent sources", nil)
-		}
-		if service.Provider == "" {
-			// Auto-pick a BitTorrent-capable provider, preferring qBittorrent.
-			for _, p := range []types.DownloaderProvider{types.DownloaderProviderQBittorrent, types.DownloaderProviderAria2} {
-				if providerNodeAvailable(c, dep, string(p)) != 0 {
-					service.Provider = string(p)
-					break
-				}
-			}
-			if service.Provider == "" {
-				return nil, serializer.NewError(serializer.CodeParamErr, "No BitTorrent-capable downloader node available", nil)
-			}
-		}
-	}
-
-	// Validate a requested downloader provider against what the node pool
-	// actually offers.
-	if service.Provider != "" && providerNodeAvailable(c, dep, service.Provider) == 0 {
-		return nil, serializer.NewError(serializer.CodeParamErr, "Invalid downloader provider", nil)
-	}
-
-	nodeSel, err := resolveNodeSelection(c, dep, service.TargetNode, types.NodeCapabilityRemoteDownload)
-	if err != nil {
-		return nil, err
-	}
-
-	// Custom file name only applies to single-source tasks; HTTP credentials
-	// and headers only apply to plain HTTP(S) source URLs.
-	taskOpts := &workflows.RemoteDownloadTaskOption{
-		Provider:     service.Provider,
-		HTTPUsername: service.Username,
-		HTTPPassword: service.Password,
-		HTTPHeaders:  service.Headers,
-		NodeSel:      *nodeSel,
-	}
-	if len(service.Src) <= 1 {
-		taskOpts.FileName = service.FileName
-	}
-	if service.SrcFile != "" {
-		taskOpts.HTTPUsername = ""
-		taskOpts.HTTPPassword = ""
-		taskOpts.HTTPHeaders = nil
-	}
-
-	// batch creating tasks
-	ae := serializer.NewAggregateError()
-	tasks := make([]queue.Task, 0, len(service.Src))
-	for _, src := range service.Src {
-		if src == "" {
-			continue
-		}
-
-		t, err := workflows.NewRemoteDownloadTask(c, src, service.SrcFile, service.Dst, taskOpts)
-		if err != nil {
-			ae.Add(src, err)
-			continue
-		}
-
-		if err := dep.RemoteDownloadQueue(c).QueueTask(c, t); err != nil {
-			ae.Add(src, err)
-		}
-
-		tasks = append(tasks, t)
-	}
-
-	if service.SrcFile != "" {
-		t, err := workflows.NewRemoteDownloadTask(c, "", service.SrcFile, service.Dst, taskOpts)
-		if err != nil {
-			ae.Add(service.SrcFile, err)
-		}
-
-		if err := dep.RemoteDownloadQueue(c).QueueTask(c, t); err != nil {
-			ae.Add(service.SrcFile, err)
-		}
-
-		tasks = append(tasks, t)
-	}
-
-	return lo.Map(tasks, func(item queue.Task, index int) *TaskResponse {
-		return BuildTaskResponse(item, nil, hasher)
-	}), ae.Aggregate()
 }
 
 type (
@@ -477,7 +284,7 @@ func (service *ImportWorkflowService) CreateImportTask(c *gin.Context) (*TaskRes
 type (
 	ListTaskService struct {
 		PageSize      int    `form:"page_size" binding:"required,min=10,max=100"`
-		Category      string `form:"category" binding:"required,eq=general|eq=downloading|eq=downloaded"`
+		Category      string `form:"category" binding:"required,eq=general"`
 		NextPageToken string `form:"next_page_token"`
 	}
 	ListTaskParamCtx struct{}
@@ -498,16 +305,6 @@ func (service *ListTaskService) ListTasks(c *gin.Context) (*TaskListResponse, er
 		Types:         []string{queue.CreateArchiveTaskType, queue.ExtractArchiveTaskType, queue.RelocateTaskType, queue.ImportTaskType},
 		UserID:        user.ID,
 		ExcludeHidden: true,
-	}
-
-	if service.Category != "general" {
-		args.Types = []string{queue.RemoteDownloadTaskType}
-		if service.Category == "downloading" {
-			args.PageSize = math.MaxInt
-			args.Status = []task.Status{task.StatusSuspending, task.StatusProcessing, task.StatusQueued}
-		} else if service.Category == "downloaded" {
-			args.Status = []task.Status{task.StatusCanceled, task.StatusError, task.StatusCompleted}
-		}
 	}
 
 	// Get tasks
@@ -558,32 +355,12 @@ func TaskPhaseProgress(c *gin.Context, taskID int) (queue.Progresses, error) {
 	return t.Progress(c), nil
 }
 
-func CancelDownloadTask(c *gin.Context, taskID int) error {
-	dep := dependency.FromContext(c)
-	u := inventory.UserFromContext(c)
-	r := dep.TaskRegistry()
-	t, found := r.Get(taskID)
-	if !found || t.Owner().ID != u.ID {
-		return serializer.NewError(serializer.CodeNotFound, "Task not found", nil)
-	}
-
-	if downloadTask, ok := t.(*workflows.RemoteDownloadTask); ok {
-		if err := downloadTask.CancelDownload(c); err != nil {
-			return serializer.NewError(serializer.CodeInternalSetting, "Failed to cancel download task", err)
-		}
-	}
-
-	return nil
-}
-
 // queueForTaskType maps a persisted task type to the dependency queue that
 // owns it. Other task types are not retryable from the UI.
 func queueForTaskType(c *gin.Context, dep dependency.Dep, taskType string) (queue.Queue, error) {
 	switch taskType {
 	case queue.CreateArchiveTaskType, queue.ExtractArchiveTaskType, queue.RelocateTaskType, queue.ImportTaskType:
 		return dep.IoIntenseQueue(c), nil
-	case queue.RemoteDownloadTaskType:
-		return dep.RemoteDownloadQueue(c), nil
 	case queue.MediaMetaTaskType, queue.FullTextIndexTaskType, queue.FullTextDeleteTaskType,
 		queue.FullTextRebuildTaskType, queue.FullTextCopyTaskType, queue.FullTextChangeOwnerTaskType:
 		return dep.MediaMetaQueue(c), nil
@@ -631,8 +408,7 @@ func RetryTask(c *gin.Context, taskID int) error {
 	return nil
 }
 
-// CancelTask terminates a queued or suspending task; running remote
-// downloads are canceled through their downloader handle (#2270).
+// CancelTask terminates a queued or suspending task (#2270).
 func CancelTask(c *gin.Context, taskID int) error {
 	dep := dependency.FromContext(c)
 	u := inventory.UserFromContext(c)
@@ -664,16 +440,6 @@ func CancelTask(c *gin.Context, taskID int) error {
 		}
 		return nil
 	case task.StatusProcessing:
-		// Only remote downloads expose a runtime cancel handle; other
-		// running tasks cannot be interrupted safely.
-		if t, found := dep.TaskRegistry().Get(taskID); found {
-			if dl, ok := t.(*workflows.RemoteDownloadTask); ok {
-				if err := dl.CancelDownload(c); err != nil {
-					return serializer.NewError(serializer.CodeInternalSetting, "Failed to cancel download task", err)
-				}
-				return nil
-			}
-		}
 		return serializer.NewError(serializer.CodeParamErr, "Running task cannot be canceled", nil)
 	default:
 		return serializer.NewError(serializer.CodeParamErr, "Only queued or running tasks can be canceled", nil)
@@ -705,44 +471,6 @@ func DeleteTask(c *gin.Context, taskID int) error {
 	if err := taskClient.HideByIDs(c, model.UserTasks, taskID); err != nil {
 		return serializer.NewError(serializer.CodeDBError, "Failed to delete task", err)
 	}
-	return nil
-}
-
-type (
-	SetDownloadFilesService struct {
-		Files []*downloader.SetFileToDownloadArgs `json:"files" binding:"required"`
-	}
-	SetDownloadFilesParamCtx struct{}
-)
-
-func (service *SetDownloadFilesService) SetDownloadFiles(c *gin.Context, taskID int) error {
-	dep := dependency.FromContext(c)
-	u := inventory.UserFromContext(c)
-	r := dep.TaskRegistry()
-
-	t, found := r.Get(taskID)
-	if !found || t.Owner().ID != u.ID {
-		return serializer.NewError(serializer.CodeNotFound, "Task not found", nil)
-	}
-
-	status := t.Status()
-	summary := t.Summarize(dep.HashIDEncoder())
-	// Task must be in processing state
-	if status != task.StatusSuspending && status != task.StatusProcessing {
-		return serializer.NewError(serializer.CodeNotFound, "Task not in processing state", nil)
-	}
-
-	// Task must in monitoring loop
-	if summary.Phase != workflows.RemoteDownloadTaskPhaseMonitor {
-		return serializer.NewError(serializer.CodeNotFound, "Task not in monitoring loop", nil)
-	}
-
-	if downloadTask, ok := t.(*workflows.RemoteDownloadTask); ok {
-		if err := downloadTask.SetDownloadTarget(c, service.Files...); err != nil {
-			return serializer.NewError(serializer.CodeInternalSetting, "Failed to set download files", err)
-		}
-	}
-
 	return nil
 }
 
@@ -809,14 +537,4 @@ func (service *BlobAuditWorkflowService) CreateBlobAuditTask(c *gin.Context) (*T
 	}
 
 	return BuildTaskResponse(t, nil, hasher), nil
-}
-
-// providerNodeAvailable returns the ID of an active remote-download node
-// offering the given provider, or 0 when none does.
-func providerNodeAvailable(c *gin.Context, dep dependency.Dep, provider string) int {
-	nodes, err := dep.NodeClient().ListActiveNodes(c, nil)
-	if err != nil {
-		return 0
-	}
-	return workflows.PickProviderNode(nodes, provider)
 }

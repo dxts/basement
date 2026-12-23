@@ -31,7 +31,6 @@ import CreateNew from "./CreateNew.tsx";
 import { useAppSelector } from "../../../redux/hooks.ts";
 import CreateArchive from "./CreateArchive.tsx";
 import ExtractArchive from "./ExtractArchive.tsx";
-import CreateRemoteDownload from "./CreateRemoteDownload.tsx";
 import AdvanceSearch from "../Search/AdvanceSearch/AdvanceSearch.tsx";
 import ColumnSetting from "../Explorer/ListView/ColumnSetting.tsx";
 import DirectLinks from "./DirectLinks/DirectLinks.tsx";
@@ -40,7 +39,6 @@ import DirectLinksControl from "./DirectLinksControl.tsx";
 const Dialogs = () => {
   const showCreateArchive = useAppSelector((state) => state.globalState.createArchiveDialogOpen);
   const showExtractArchive = useAppSelector((state) => state.globalState.extractArchiveDialogOpen);
-  const showRemoteDownload = useAppSelector((state) => state.globalState.remoteDownloadDialogOpen);
   const showAdvancedSearch = useAppSelector((state) => state.globalState.advanceSearchOpen);
   const showListViewColumnSetting = useAppSelector((state) => state.globalState.listViewColumnSettingDialogOpen);
   const directLink = useAppSelector((state) => state.globalState.directLinkDialogOpen);
@@ -78,7 +76,6 @@ const Dialogs = () => {
       <ModelViewer />
       {showCreateArchive != undefined && <CreateArchive />}
       {showExtractArchive != undefined && <ExtractArchive />}
-      {showRemoteDownload != undefined && <CreateRemoteDownload />}
       {showAdvancedSearch != undefined && <AdvanceSearch />}
       {showListViewColumnSetting != undefined && <ColumnSetting />}
       {directLink != undefined && <DirectLinks />}

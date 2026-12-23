@@ -316,9 +316,6 @@ func cloneGroupSetting(src *types.GroupSetting) *types.GroupSetting {
 	cpy.PreviewCDNRoutes = append([]string(nil), src.PreviewCDNRoutes...)
 	cpy.MediaCDNRoutes = append([]string(nil), src.MediaCDNRoutes...)
 	cpy.DownloadCDNRoutes = append([]string(nil), src.DownloadCDNRoutes...)
-	if src.RemoteDownloadOptions != nil {
-		cpy.RemoteDownloadOptions = lo.Assign(map[string]interface{}{}, src.RemoteDownloadOptions)
-	}
 	return &cpy
 }
 
@@ -347,9 +344,6 @@ func mergeGroupSettings(dst, src *types.GroupSetting) {
 	dst.DecompressSize = mostPermissiveInt64(dst.DecompressSize, src.DecompressSize)
 	// SourceBatchSize 0 disables the feature, so 0 is least permissive.
 	dst.SourceBatchSize = max(dst.SourceBatchSize, src.SourceBatchSize)
-	dst.Aria2BatchSize = mostPermissive(dst.Aria2BatchSize, src.Aria2BatchSize)
-	dst.Aria2TaskLimit = mostPermissive(dst.Aria2TaskLimit, src.Aria2TaskLimit)
-	dst.Aria2MaxFileSize = mostPermissiveInt64(dst.Aria2MaxFileSize, src.Aria2MaxFileSize)
 	// MaxWalkedFiles is clamped to >=1 at use, so 0 is least permissive.
 	dst.MaxWalkedFiles = max(dst.MaxWalkedFiles, src.MaxWalkedFiles)
 	// TrashRetention is a duration, not a quota — 0 collects trash
@@ -358,16 +352,6 @@ func mergeGroupSettings(dst, src *types.GroupSetting) {
 	dst.RedirectedSource = dst.RedirectedSource || src.RedirectedSource
 	dst.AllowSelectNode = dst.AllowSelectNode || src.AllowSelectNode
 	dst.WeightedPolicies = dst.WeightedPolicies || src.WeightedPolicies
-	if len(src.RemoteDownloadOptions) > 0 {
-		if dst.RemoteDownloadOptions == nil {
-			dst.RemoteDownloadOptions = map[string]interface{}{}
-		}
-		for k, v := range src.RemoteDownloadOptions {
-			if _, ok := dst.RemoteDownloadOptions[k]; !ok {
-				dst.RemoteDownloadOptions[k] = v
-			}
-		}
-	}
 	// Allowlists union: an IP/node/pinned share granted by any membership is
 	// granted. The login IP whitelist is a restriction, not a grant — an
 	// empty list means "allow all", so any unrestricted group wins.

@@ -10,8 +10,6 @@ import SessionManager from "../../../session";
 import { GroupBS } from "../../../session/utils.ts";
 import BoxMultiple from "../../Icons/BoxMultiple.tsx";
 import BoxMultipleFilled from "../../Icons/BoxMultipleFilled.tsx";
-import CloudDownload from "../../Icons/CloudDownload.tsx";
-import CloudDownloadOutlined from "../../Icons/CloudDownloadOutlined.tsx";
 import CubeSync from "../../Icons/CubeSync.tsx";
 import CubeSyncFilled from "../../Icons/CubeSyncFilled.tsx";
 import CubeTree from "../../Icons/CubeTree.tsx";
@@ -31,8 +29,6 @@ import PhoneLaptop from "../../Icons/PhoneLaptop.tsx";
 import PhoneLaptopOutlined from "../../Icons/PhoneLaptopOutlined.tsx";
 import SendLogging from "../../Icons/SendLogging.tsx";
 import SendLoggingFilled from "../../Icons/SendLoggingFilled.tsx";
-import Server from "../../Icons/Server.tsx";
-import ServerFilled from "../../Icons/ServerFilled.tsx";
 import Setting from "../../Icons/Setting.tsx";
 import SettingsOutlined from "../../Icons/SettingsOutlined.tsx";
 import ShareAndroid from "../../Icons/ShareAndroid.tsx";
@@ -73,12 +69,6 @@ const TaskNavigationItem: NavigationItem = {
   label: "navbar.taskQueue",
   icon: [CubeSyncFilled, CubeSync],
   path: "/tasks",
-};
-
-const RemoteDownloadNavigationItem: NavigationItem = {
-  label: "navbar.remoteDownload",
-  icon: [CloudDownload, CloudDownloadOutlined],
-  path: "/downloads",
 };
 
 // Public share directory — rendered for anonymous visitors too.
@@ -155,12 +145,6 @@ const AdminNavigationItems: NavigationItem[] = [
     label: "dashboard:nav.storagePolicy",
     icon: [Storage, StorageOutlined],
     path: "/admin/policy",
-    permission: GroupPermission.admin_storage,
-  },
-  {
-    label: "dashboard:nav.nodes",
-    icon: [ServerFilled, Server],
-    path: "/admin/node",
     permission: GroupPermission.admin_storage,
   },
   {
@@ -246,9 +230,6 @@ const PageNavigation = () => {
   const isAdmin = useMemo(() => {
     return isAnyAdmin(GroupBS(user?.user));
   }, [user?.user?.group?.permission]);
-  const remoteDownloadEnabled = useMemo(() => {
-    return GroupBS(user?.user).enabled(GroupPermission.remote_download);
-  }, [user?.user?.group?.permission]);
   const connectEnabled = useMemo(() => {
     return GroupBS(user?.user).enabled(GroupPermission.webdav) || appPromotionEnabled;
   }, [user?.user?.group?.permission, appPromotionEnabled]);
@@ -266,7 +247,6 @@ const PageNavigation = () => {
             ))}
             {connectEnabled && <SideNavItemComponent item={ConnectNavigationItem} />}
             <SideNavItemComponent item={TaskNavigationItem} />
-            {remoteDownloadEnabled && <SideNavItemComponent item={RemoteDownloadNavigationItem} />}
           </>
         </Box>
       )}

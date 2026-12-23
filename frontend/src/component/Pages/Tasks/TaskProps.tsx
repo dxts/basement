@@ -6,7 +6,6 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { FileType } from "../../../api/explorer.ts";
 import { TaskResponse, TaskStatus, TaskType } from "../../../api/workflow.ts";
-import { sizeToString } from "../../../util";
 import { formatDuration } from "../../../util/datetime.ts";
 import TimeBadge from "../../Common/TimeBadge.tsx";
 import FileBadge from "../../FileManager/FileBadge.tsx";
@@ -137,17 +136,11 @@ const TaskProps = ({ task }: TaskPropsProps) => {
           value={
             <FileBadge
               variant={"outlined"}
-              clickable={
-                task.type == TaskType.remote_download ||
-                task.type == TaskType.extract_archive ||
-                task.type == TaskType.import
-              }
+              clickable={task.type == TaskType.extract_archive || task.type == TaskType.import}
               simplifiedFile={{
                 path: task.summary?.props.dst,
                 type:
-                  task.type == TaskType.remote_download ||
-                  task.type == TaskType.extract_archive ||
-                  task.type == TaskType.import
+                  task.type == TaskType.extract_archive || task.type == TaskType.import
                     ? FileType.folder
                     : FileType.file,
               }}
@@ -163,21 +156,6 @@ const TaskProps = ({ task }: TaskPropsProps) => {
         />
       )}
       <TaskPropsBlock label={t("setting.retryCount")} value={task.retry_count ?? 0} />
-      {!!task.summary?.props.download?.num_pieces && (
-        <TaskPropsBlock label={t("download.chunkNumbers")} value={task.summary?.props.download?.num_pieces} />
-      )}
-      {!!task.summary?.props.download?.uploaded && (
-        <TaskPropsBlock label={t("download.uploaded")} value={sizeToString(task.summary?.props.download?.uploaded)} />
-      )}
-      {!!task.summary?.props.download?.upload_speed && (
-        <TaskPropsBlock
-          label={t("download.uploadSpeed")}
-          value={`${sizeToString(task.summary?.props.download?.upload_speed)}/s`}
-        />
-      )}
-      {!!task.summary?.props.download?.hash && (
-        <TaskPropsBlock label={t("download.InfoHash")} value={task.summary?.props.download?.hash} />
-      )}
     </Grid>
   );
 };

@@ -1,7 +1,7 @@
 import { Box, Checkbox, IconButton, Link, Skeleton, TableCell, TableRow } from "@mui/material";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link as RouterLink, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { batchDeleteTasks } from "../../../api/api";
 import { Task } from "../../../api/dashboard";
 import { useAppDispatch } from "../../../redux/hooks";
@@ -129,13 +129,7 @@ const TaskRow = ({
       </NoWrapTableCell>
       <TableCell>{task && <TaskContent task={task} openEntity={openEntity} openFile={openFile} />}</TableCell>
       <NoWrapTableCell>
-        <TaskSummaryStatus
-          simplified
-          type={task?.type ?? ""}
-          status={task?.status ?? ""}
-          summary={task?.summary}
-          error={task?.public_state?.error}
-        />
+        <TaskSummaryStatus status={task?.status ?? ""} error={task?.public_state?.error} />
       </NoWrapTableCell>
       <NoWrapTableCell>
         {task?.edges?.user && (
@@ -167,15 +161,7 @@ const TaskRow = ({
         )}
       </NoWrapTableCell>
       <NoWrapTableCell>
-        <NoWrapTypography variant="inherit">
-          {task?.node?.name ? (
-            <Link component={RouterLink} to={`/admin/node/${task?.node?.id}`} underline="hover">
-              {task?.node?.name}
-            </Link>
-          ) : (
-            "-"
-          )}
-        </NoWrapTypography>
+        <NoWrapTypography variant="inherit">{task?.node?.name ?? "-"}</NoWrapTypography>
       </NoWrapTableCell>
       <NoWrapTableCell>
         <TimeBadge datetime={task?.created_at ?? ""} variant="inherit" timeAgoThreshold={0} />

@@ -42,7 +42,6 @@ var (
 		types.NodeCapabilityNone,
 		types.NodeCapabilityCreateArchive,
 		types.NodeCapabilityExtractArchive,
-		types.NodeCapabilityRemoteDownload,
 	}
 )
 

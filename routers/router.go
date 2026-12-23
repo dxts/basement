@@ -438,28 +438,6 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 				controllers.FromJSON[explorer.ArchiveWorkflowService](explorer.CreateArchiveParamCtx{}),
 				controllers.ExtractArchive,
 			)
-
-			remoteDownload := wf.Group("download")
-			{
-				// Create task to download a file
-				remoteDownload.POST("",
-					middleware.RequiredScopes(types.ScopeWorkflowWrite),
-					controllers.FromJSON[explorer.DownloadWorkflowService](explorer.CreateDownloadParamCtx{}),
-					controllers.CreateRemoteDownload,
-				)
-				// Set download target
-				remoteDownload.PATCH(":id",
-					middleware.RequiredScopes(types.ScopeWorkflowWrite),
-					middleware.HashID(hashid.TaskID),
-					controllers.FromJSON[explorer.SetDownloadFilesService](explorer.SetDownloadFilesParamCtx{}),
-					controllers.SetDownloadTaskTarget,
-				)
-				remoteDownload.DELETE(":id",
-					middleware.RequiredScopes(types.ScopeWorkflowWrite),
-					middleware.HashID(hashid.TaskID),
-					controllers.CancelDownloadTask,
-				)
-			}
 		}
 
 		// 文件
@@ -1003,28 +981,6 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 						middleware.RequiredScopes(types.ScopeAdminWrite),
 						controllers.FromUri[adminsvc.SingleStoragePolicyService](adminsvc.GetStoragePolicyParamCtx{}),
 						controllers.AdminDeletePolicy,
-					)
-				}
-
-				node := admin.Group("node", middleware.AdminSection(types.GroupPermissionAdminStorage))
-				{
-					node.POST("",
-						controllers.FromJSON[adminsvc.AdminListService](adminsvc.AdminListServiceParamsCtx{}),
-						controllers.AdminListNodes,
-					)
-					node.GET(":id",
-						controllers.FromUri[adminsvc.SingleNodeService](adminsvc.SingleNodeParamCtx{}),
-						controllers.AdminGetNode,
-					)
-					node.POST("test/downloader",
-						controllers.FromJSON[adminsvc.TestNodeDownloaderService](adminsvc.TestNodeDownloaderParamCtx{}),
-						middleware.RequiredScopes(types.ScopeAdminWrite),
-						controllers.AdminTestDownloader,
-					)
-					node.PUT(":id",
-						middleware.RequiredScopes(types.ScopeAdminWrite),
-						controllers.FromJSON[adminsvc.UpsertNodeService](adminsvc.UpsertNodeParamCtx{}),
-						controllers.AdminUpdateNode,
 					)
 				}
 

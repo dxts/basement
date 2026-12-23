@@ -314,7 +314,6 @@ func migrateAdminGroup(l logging.Logger, client *ent.Client, ctx context.Context
 		types.GroupPermissionArchiveTask:         true,
 		types.GroupPermissionShareDownload:       true,
 		types.GroupPermissionShareFree:           true,
-		types.GroupPermissionRemoteDownload:      true,
 		types.GroupPermissionRedirectedSource:    true,
 		types.GroupPermissionAdvanceDelete:       true,
 		types.GroupPermissionSetExplicitUser:     true,
@@ -331,7 +330,6 @@ func migrateAdminGroup(l logging.Logger, client *ent.Client, ctx context.Context
 		SetPermissions(permissions).
 		SetSettings(&types.GroupSetting{
 			SourceBatchSize:  1000,
-			Aria2BatchSize:   50,
 			MaxWalkedFiles:   100000,
 			TrashRetention:   7 * 24 * 3600,
 			RedirectedSource: true,
@@ -363,7 +361,6 @@ func migrateUserGroup(l logging.Logger, client *ent.Client, ctx context.Context)
 		SetPermissions(permissions).
 		SetSettings(&types.GroupSetting{
 			SourceBatchSize:  10,
-			Aria2BatchSize:   1,
 			MaxWalkedFiles:   100000,
 			TrashRetention:   7 * 24 * 3600,
 			RedirectedSource: true,
@@ -411,28 +408,14 @@ func migrateMasterNode(l logging.Logger, client *ent.Client, ctx context.Context
 	boolset.Sets(map[types.NodeCapability]bool{
 		types.NodeCapabilityCreateArchive:  true,
 		types.NodeCapabilityExtractArchive: true,
-		types.NodeCapabilityRemoteDownload: true,
 	}, capabilities)
 
 	stm := client.Node.Create().
 		SetType(node.TypeMaster).
 		SetCapabilities(capabilities).
 		SetName("Master").
-		SetSettings(&types.NodeSetting{
-			Provider: types.DownloaderProviderAria2,
-		}).
+		SetSettings(&types.NodeSetting{}).
 		SetStatus(node.StatusActive)
-
-	_, enableAria2 := os.LookupEnv(EnvEnableAria2)
-	if enableAria2 {
-		l.Info("Aria2 is override as enabled.")
-		stm.SetSettings(&types.NodeSetting{
-			Provider: types.DownloaderProviderAria2,
-			Aria2Setting: &types.Aria2Setting{
-				Server: "http://127.0.0.1:6800/jsonrpc",
-			},
-		})
-	}
 
 	l.Info("Insert default master node...")
 	if _, err := stm.Save(ctx); err != nil {

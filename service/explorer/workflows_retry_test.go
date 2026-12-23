@@ -42,17 +42,15 @@ type retryDepStub struct {
 	dependency.Dep
 	taskClient inventory.TaskClient
 	ioQueue    queue.Queue
-	downloadQ  queue.Queue
 	recycleQ   queue.Queue
 	mediaMetaQ queue.Queue
 	registry   queue.TaskRegistry
 }
 
-func (d *retryDepStub) TaskClient() inventory.TaskClient                { return d.taskClient }
-func (d *retryDepStub) IoIntenseQueue(context.Context) queue.Queue      { return d.ioQueue }
-func (d *retryDepStub) RemoteDownloadQueue(context.Context) queue.Queue { return d.downloadQ }
-func (d *retryDepStub) EntityRecycleQueue(context.Context) queue.Queue  { return d.recycleQ }
-func (d *retryDepStub) MediaMetaQueue(context.Context) queue.Queue      { return d.mediaMetaQ }
+func (d *retryDepStub) TaskClient() inventory.TaskClient               { return d.taskClient }
+func (d *retryDepStub) IoIntenseQueue(context.Context) queue.Queue     { return d.ioQueue }
+func (d *retryDepStub) EntityRecycleQueue(context.Context) queue.Queue { return d.recycleQ }
+func (d *retryDepStub) MediaMetaQueue(context.Context) queue.Queue     { return d.mediaMetaQ }
 func (d *retryDepStub) TaskRegistry() queue.TaskRegistry {
 	if d.registry == nil {
 		d.registry = queue.NewTaskRegistry()
@@ -77,11 +75,9 @@ func TestRetryTask(t *testing.T) {
 	other := newUser("other@example.com")
 
 	ioQ := &captureQueue{}
-	downloadQ := &captureQueue{}
 	dep := &retryDepStub{
 		taskClient: inventory.NewTaskClient(client, conf.SQLiteDB, nil),
 		ioQueue:    ioQ,
-		downloadQ:  downloadQ,
 		recycleQ:   &captureQueue{},
 		mediaMetaQ: &captureQueue{},
 	}
@@ -114,11 +110,11 @@ func TestRetryTask(t *testing.T) {
 		require.Equal(t, m.ID, ioQ.submitted[0].ID())
 	})
 
-	t.Run("failed download task re-queues to download queue", func(t *testing.T) {
-		downloadQ.submitted = nil
+	t.Run("failed task of a removed type is not retryable", func(t *testing.T) {
+		ioQ.submitted = nil
 		m := newTask(owner.ID, queue.RemoteDownloadTaskType, enttask.StatusError)
-		require.NoError(t, RetryTask(newCtx(owner), m.ID))
-		require.Len(t, downloadQ.submitted, 1)
+		require.Error(t, RetryTask(newCtx(owner), m.ID))
+		require.Empty(t, ioQ.submitted)
 	})
 
 	t.Run("non-error task rejected", func(t *testing.T) {
@@ -160,7 +156,6 @@ func TestCancelTask(t *testing.T) {
 	dep := &retryDepStub{
 		taskClient: inventory.NewTaskClient(client, conf.SQLiteDB, nil),
 		ioQueue:    ioQ,
-		downloadQ:  &captureQueue{},
 		recycleQ:   &captureQueue{},
 		mediaMetaQ: &captureQueue{},
 	}
@@ -242,7 +237,6 @@ func TestDeleteTask(t *testing.T) {
 	dep := &retryDepStub{
 		taskClient: tc,
 		ioQueue:    &captureQueue{},
-		downloadQ:  &captureQueue{},
 		recycleQ:   &captureQueue{},
 		mediaMetaQ: &captureQueue{},
 	}

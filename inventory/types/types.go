@@ -62,15 +62,9 @@ type (
 
 	// GroupSetting 用户组其他配置
 	GroupSetting struct {
-		CompressSize          int64                  `json:"compress_size,omitempty"` // 可压缩大小
-		DecompressSize        int64                  `json:"decompress_size,omitempty"`
-		RemoteDownloadOptions map[string]interface{} `json:"remote_download_options,omitempty"` // 离线下载用户组配置
-		SourceBatchSize       int                    `json:"source_batch,omitempty"`
-		Aria2BatchSize        int                    `json:"aria2_batch,omitempty"`
-		// Aria2TaskLimit caps concurrent active remote-download tasks per user.
-		Aria2TaskLimit int `json:"aria2_task_limit,omitempty"`
-		// Aria2MaxFileSize caps the total byte size of a single download task.
-		Aria2MaxFileSize int64 `json:"aria2_max_file_size,omitempty"`
+		CompressSize     int64 `json:"compress_size,omitempty"` // 可压缩大小
+		DecompressSize   int64 `json:"decompress_size,omitempty"`
+		SourceBatchSize  int   `json:"source_batch,omitempty"`
 		MaxWalkedFiles   int   `json:"max_walked_files,omitempty"`
 		TrashRetention   int   `json:"trash_retention,omitempty"`
 		RedirectedSource bool  `json:"redirected_source,omitempty"`
@@ -210,60 +204,9 @@ type (
 	NodeCapability   int
 	AclPermission    int
 
-	NodeSetting struct {
-		Provider            DownloaderProvider `json:"provider,omitempty"`
-		*QBittorrentSetting `json:"qbittorrent,omitempty"`
-		*Aria2Setting       `json:"aria2,omitempty"`
-		*YtdlpSetting       `json:"ytdlp,omitempty"`
-		// 下载监控间隔
-		Interval       int  `json:"interval,omitempty"`
-		WaitForSeeding bool `json:"wait_for_seeding,omitempty"`
-		// URLValidation controls SSRF policy applied to user-supplied URLs
-		// fetched by this node's downloader. nil means the secure default
-		// (validation on, no extra allowlist) — existing nodes upgraded in
-		// place stay protected without admin action.
-		URLValidation *URLValidationSetting `json:"url_validation,omitempty"`
-	}
-
-	URLValidationSetting struct {
-		// Disabled turns the SSRF check off entirely on this node. Only set
-		// this when the downloader runs in a network segment that cannot
-		// reach any internal asset (e.g. dedicated egress namespace).
-		Disabled bool `json:"disabled,omitempty"`
-		// AllowedHosts is a list of hostnames or IP literals that bypass all
-		// checks. Exact, case-insensitive match against url.Hostname().
-		AllowedHosts []string `json:"allowed_hosts,omitempty"`
-		// AllowedCIDRs is a list of CIDR blocks (IPv4 or IPv6) whose IPs are
-		// treated as safe even if they would otherwise be rejected (private,
-		// link-local, etc.). Use this to whitelist a LAN range like
-		// "192.168.10.0/24" so a local NAS can be fetched.
-		AllowedCIDRs []string `json:"allowed_cidrs,omitempty"`
-	}
-
-	DownloaderProvider string
-
-	QBittorrentSetting struct {
-		Server   string         `json:"server,omitempty"`
-		User     string         `json:"user,omitempty"`
-		Password string         `json:"password,omitempty"`
-		Options  map[string]any `json:"options,omitempty"`
-		TempPath string         `json:"temp_path,omitempty"`
-	}
-
-	Aria2Setting struct {
-		Server   string         `json:"server,omitempty"`
-		Token    string         `json:"token,omitempty"`
-		Options  map[string]any `json:"options,omitempty"`
-		TempPath string         `json:"temp_path,omitempty"`
-	}
-
-	// YtdlpSetting configures a yt-dlp CLI downloader. Options keys become
-	// "--<key> <value>" CLI flags verbatim (bool true -> flag only).
-	YtdlpSetting struct {
-		Binary   string         `json:"binary,omitempty"`
-		Options  map[string]any `json:"options,omitempty"`
-		TempPath string         `json:"temp_path,omitempty"`
-	}
+	// NodeSetting is empty since remote download was removed; downloader keys
+	// left in stored node rows are ignored.
+	NodeSetting struct{}
 
 	TaskPublicState struct {
 		Error            string        `json:"error,omitempty"`
@@ -369,6 +312,8 @@ const (
 	// GroupPermissionShareFree is unused since paid shares were removed; the
 	// bit position stays so stored group permissions keep their meaning.
 	GroupPermissionShareFree
+	// GroupPermissionRemoteDownload is unused since remote download was
+	// removed; the bit position stays so stored group permissions keep their meaning.
 	GroupPermissionRemoteDownload
 	GroupPermission_CommunityPlaceholder2
 	GroupPermissionRedirectedSource // not used
@@ -451,6 +396,8 @@ const (
 	NodeCapabilityNone NodeCapability = iota
 	NodeCapabilityCreateArchive
 	NodeCapabilityExtractArchive
+	// NodeCapabilityRemoteDownload is unused since remote download was removed;
+	// the bit position stays for stored node capabilities.
 	NodeCapabilityRemoteDownload
 	NodeCapability_CommunityPlaceholder
 )
@@ -497,12 +444,6 @@ const (
 	// policies. It is resolved to a concrete child policy before use and
 	// never reaches a storage driver.
 	PolicyTypeLoadBalance = "load_balance"
-)
-
-const (
-	DownloaderProviderAria2       = DownloaderProvider("aria2")
-	DownloaderProviderQBittorrent = DownloaderProvider("qbittorrent")
-	DownloaderProviderYtDlp       = DownloaderProvider("ytdlp")
 )
 
 type (
