@@ -311,17 +311,6 @@ func UserBackup2FA(c *gin.Context) {
 	})
 }
 
-// UserPerformCopySession copy to create new session or refresh current session
-func UserPerformCopySession(c *gin.Context) {
-	//var service user.CopySessionService
-	//if err := c.ShouldBindUri(&service); err == nil {
-	//	res := service.Copy(c)
-	//	c.JSON(200, res)
-	//} else {
-	//	c.JSON(200, ErrorResponse(err))
-	//}
-}
-
 // UserPrepareLogin validates precondition for login
 func UserPrepareLogin(c *gin.Context) {
 	service := ParametersFromContext[*user.PrepareLoginService](c, user.PrepareLoginParameterCtx{})
