@@ -224,8 +224,6 @@ data class ShareCreateRequest(
 @Serializable
 data class SiteConfig(
     val authn: Boolean = false,
-    @SerialName("register_enabled") val registerEnabled: Boolean = false,
-    @SerialName("invitation_code") val invitationCode: Boolean = false,
     @SerialName("tos_url") val tosUrl: String = "",
     @SerialName("privacy_policy_url") val privacyPolicyUrl: String = "",
 )

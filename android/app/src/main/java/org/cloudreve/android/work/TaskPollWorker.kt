@@ -38,9 +38,7 @@ class TaskPollWorker(context: Context, params: WorkerParameters) :
         val seen = settings.seenNow()
         val tasks = runCatching {
             app.apiClient.service().listTasks(pageSize = 20, category = "general")
-                .body()?.data?.tasks.orEmpty() +
-                app.apiClient.service().listTasks(pageSize = 20, category = "downloaded")
-                    .body()?.data?.tasks.orEmpty()
+                .body()?.data?.tasks.orEmpty()
         }.getOrDefault(emptyList())
 
         val fresh = seen.isNotEmpty()

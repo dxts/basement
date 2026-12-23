@@ -295,7 +295,7 @@ class FileRepository(private val api: ApiClient) {
         if (session.rapidUploaded) return session
 
         val urls = session.uploadUrls
-        // Local/slave policies return no presigned URLs: chunks go to the
+        // Local policies return no presigned URLs: chunks go to the
         // conventional POST /api/v4/file/upload/{session}/{index} endpoint and
         // the server completes the session once every chunk has landed.
         val conventional = urls.isNullOrEmpty()

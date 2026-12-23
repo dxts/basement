@@ -284,7 +284,7 @@ fun SettingsScreen(
             SectionLabel("Notifications")
             SwitchRow(
                 title = "Notify on finished tasks",
-                subtitle = "Server-side jobs such as archive extraction or remote downloads",
+                subtitle = "Server-side jobs such as creating or extracting archives",
                 checked = notifyEnabled,
                 onCheckedChange = { want ->
                     when {
