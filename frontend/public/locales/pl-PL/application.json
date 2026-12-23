@@ -1200,25 +1200,6 @@
     "reportDescription": "Dodatkowy opis",
     "reportAbuseSuccess": "Zgłoszenie przesłane."
   },
-  "vault": {
-    "title": "Przestrzeń prywatna",
-    "description": "Pliki w Twojej przestrzeni prywatnej są ukryte przed przeglądaniem i wyszukiwaniem, dopóki nie odblokujesz jej osobnym hasłem. Plików z przestrzeni prywatnej nie można udostępniać ani otwierać przez WebDAV.",
-    "enable": "Włącz przestrzeń prywatną",
-    "enabled": "Przestrzeń prywatna włączona",
-    "disable": "Wyłącz",
-    "disabled": "Przestrzeń prywatna wyłączona",
-    "disableDescription": "Wyłączenie usuwa blokadę; folder i jego zawartość pozostają zwykłymi plikami.",
-    "confirmDisable": "Potwierdź wyłączenie",
-    "setPassword": "Ustaw hasło przestrzeni prywatnej",
-    "confirmPassword": "Hasło przestrzeni prywatnej",
-    "enterPassword": "Hasło przestrzeni prywatnej",
-    "lockNow": "Zablokuj teraz",
-    "locked": "Przestrzeń prywatna zablokowana",
-    "unlocked": "Odblokowano",
-    "lockedState": "Zablokowano",
-    "lockedTitle": "Ten folder znajduje się w Twojej przestrzeni prywatnej. Odblokuj, aby kontynuować.",
-    "badge": "Przestrzeń prywatna"
-  },
   "shop": {
     "memberships": "Członkostwa",
     "storagePacks": "Pakiety miejsca",

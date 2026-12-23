@@ -1199,25 +1199,6 @@
     "reportDescription": "補充說明",
     "reportAbuseSuccess": "舉報已提交"
   },
-  "vault": {
-    "title": "私密空間",
-    "description": "私密空間中的檔案在解鎖前不會出現在瀏覽與搜尋結果中，使用獨立密碼解鎖。空間內檔案無法分享，也無法透過 WebDAV 訪問。",
-    "enable": "啟用私密空間",
-    "enabled": "私密空間已啟用",
-    "disable": "關閉",
-    "disabled": "私密空間已關閉",
-    "disableDescription": "關閉將解除鎖定；資料夾及其內容會保留為普通檔案。",
-    "confirmDisable": "確認關閉",
-    "setPassword": "設定私密空間密碼",
-    "confirmPassword": "私密空間密碼",
-    "enterPassword": "私密空間密碼",
-    "lockNow": "立即鎖定",
-    "locked": "私密空間已鎖定",
-    "unlocked": "已解鎖",
-    "lockedState": "已鎖定",
-    "lockedTitle": "此資料夾位於私密空間內，請解鎖後繼續。",
-    "badge": "私密空間"
-  },
   "shop": {
     "memberships": "會員",
     "storagePacks": "容量包",

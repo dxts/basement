@@ -1389,25 +1389,6 @@
     "openPaymentLink": "Ouvrir le lien de paiement",
     "creditReasonAdjust": "Ajustement manuel"
   },
-  "vault": {
-    "title": "Espace privé",
-    "description": "Les fichiers de votre espace privé sont masqués lors de la navigation et de la recherche tant que vous ne le déverrouillez pas avec un mot de passe distinct. Les fichiers du coffre ne peuvent pas être partagés ni accédés via WebDAV.",
-    "enable": "Activer l'espace privé",
-    "enabled": "Espace privé activé",
-    "disable": "Désactiver",
-    "disabled": "Espace privé désactivé",
-    "disableDescription": "La désactivation supprime le verrou ; le dossier et son contenu restent des fichiers ordinaires.",
-    "confirmDisable": "Confirmer la désactivation",
-    "setPassword": "Définir le mot de passe du coffre",
-    "confirmPassword": "Mot de passe du coffre",
-    "enterPassword": "Mot de passe du coffre",
-    "lockNow": "Verrouiller maintenant",
-    "locked": "Espace privé verrouillé",
-    "unlocked": "Déverrouillé",
-    "lockedState": "Verrouillé",
-    "lockedTitle": "Ce dossier se trouve dans votre espace privé. Déverrouillez-le pour continuer.",
-    "badge": "Espace privé"
-  },
   "shop": {
     "memberships": "Adhésions",
     "storagePacks": "Packs de stockage",

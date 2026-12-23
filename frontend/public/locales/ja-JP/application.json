@@ -1204,25 +1204,6 @@
     "reportDescription": "詳細説明",
     "reportAbuseSuccess": "報告を受け付けました"
   },
-  "vault": {
-    "title": "プライベートスペース",
-    "description": "プライベートスペース内のファイルは、別のパスワードでロックを解除するまで閲覧や検索から隠されます。Vaultファイルは共有やWebDAV経由でのアクセスはできません。",
-    "enable": "プライベートスペースを有効化",
-    "enabled": "プライベートスペースが有効です",
-    "disable": "無効化",
-    "disabled": "プライベートスペースが無効です",
-    "disableDescription": "無効化するとロックが解除されます。フォルダとその内容は通常のファイルとして残ります。",
-    "confirmDisable": "無効化を確認",
-    "setPassword": "Vaultパスワードを設定",
-    "confirmPassword": "Vaultパスワード",
-    "enterPassword": "Vaultパスワード",
-    "lockNow": "今すぐロック",
-    "locked": "プライベートスペースはロックされています",
-    "unlocked": "ロック解除済み",
-    "lockedState": "ロック中",
-    "lockedTitle": "このフォルダはプライベートスペース内にあります。続行するにはロックを解除してください。",
-    "badge": "プライベートスペース"
-  },
   "shop": {
     "memberships": "メンバーシップ",
     "storagePacks": "ストレージパック",

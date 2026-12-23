@@ -1386,25 +1386,6 @@
     "openPaymentLink": "Zahlungslink direkt öffnen",
     "creditReasonAdjust": "Manuelle Anpassung"
   },
-  "vault": {
-    "title": "Privater Bereich",
-    "description": "Dateien in Ihrem privaten Bereich sind für Durchsuchen und Suche verborgen, bis Sie ihn mit einem separaten Passwort entsperren. Vault-Dateien können nicht geteilt oder per WebDAV aufgerufen werden.",
-    "enable": "Privaten Bereich aktivieren",
-    "enabled": "Privater Bereich aktiviert",
-    "disable": "Deaktivieren",
-    "disabled": "Privater Bereich deaktiviert",
-    "disableDescription": "Deaktivieren entfernt die Sperre; der Ordner und sein Inhalt bleiben als normale Dateien erhalten.",
-    "confirmDisable": "Deaktivieren bestätigen",
-    "setPassword": "Vault-Passwort festlegen",
-    "confirmPassword": "Vault-Passwort",
-    "enterPassword": "Vault-Passwort",
-    "lockNow": "Jetzt sperren",
-    "locked": "Privater Bereich gesperrt",
-    "unlocked": "Entsperrt",
-    "lockedState": "Gesperrt",
-    "lockedTitle": "Dieser Ordner liegt in Ihrem privaten Bereich. Zum Fortfahren entsperren.",
-    "badge": "Privater Bereich"
-  },
   "shop": {
     "memberships": "Mitgliedschaften",
     "storagePacks": "Speicherpakete",

@@ -1389,25 +1389,6 @@
     "openPaymentLink": "Abrir link de pagamento",
     "creditReasonAdjust": "Ajuste manual"
   },
-  "vault": {
-    "title": "Espaço privado",
-    "description": "Arquivos no seu espaço privado ficam ocultos da navegação e da busca até você desbloqueá-los com uma senha separada. Arquivos do cofre não podem ser compartilhados nem acessados via WebDAV.",
-    "enable": "Ativar espaço privado",
-    "enabled": "Espaço privado ativado",
-    "disable": "Desativar",
-    "disabled": "Espaço privado desativado",
-    "disableDescription": "Desativar remove o bloqueio; a pasta e seu conteúdo permanecem como arquivos comuns.",
-    "confirmDisable": "Confirmar desativação",
-    "setPassword": "Definir senha do cofre",
-    "confirmPassword": "Senha do cofre",
-    "enterPassword": "Senha do cofre",
-    "lockNow": "Bloquear agora",
-    "locked": "Espaço privado bloqueado",
-    "unlocked": "Desbloqueado",
-    "lockedState": "Bloqueado",
-    "lockedTitle": "Esta pasta está no seu espaço privado. Desbloqueie para continuar.",
-    "badge": "Espaço privado"
-  },
   "shop": {
     "memberships": "Assinaturas",
     "storagePacks": "Pacotes de armazenamento",

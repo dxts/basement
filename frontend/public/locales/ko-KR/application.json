@@ -1389,25 +1389,6 @@
     "openPaymentLink": "결제 링크 직접 열기",
     "creditReasonAdjust": "수동 조정"
   },
-  "vault": {
-    "title": "비공개 공간",
-    "description": "비공개 공간의 파일은 별도의 비밀번호로 잠금 해제할 때까지 둘러보기와 검색에서 숨겨집니다. Vault 파일은 공유하거나 WebDAV로 접근할 수 없습니다.",
-    "enable": "비공개 공간 활성화",
-    "enabled": "비공개 공간이 활성화됨",
-    "disable": "비활성화",
-    "disabled": "비공개 공간이 비활성화됨",
-    "disableDescription": "비활성화하면 잠금이 제거되며, 폴더와 그 내용은 일반 파일로 남습니다.",
-    "confirmDisable": "비활성화 확인",
-    "setPassword": "Vault 비밀번호 설정",
-    "confirmPassword": "Vault 비밀번호",
-    "enterPassword": "Vault 비밀번호",
-    "lockNow": "지금 잠그기",
-    "locked": "비공개 공간이 잠겨 있습니다",
-    "unlocked": "잠금 해제됨",
-    "lockedState": "잠김",
-    "lockedTitle": "이 폴더는 비공개 공간에 있습니다. 계속하려면 잠금을 해제하세요.",
-    "badge": "비공개 공간"
-  },
   "shop": {
     "memberships": "멤버십",
     "storagePacks": "저장 공간 팩",

@@ -1386,25 +1386,6 @@
     "openPaymentLink": "Abrir enlace de pago directamente",
     "creditReasonAdjust": "Ajuste manual"
   },
-  "vault": {
-    "title": "Espacio privado",
-    "description": "Los archivos de tu espacio privado están ocultos en la navegación y en la búsqueda hasta que lo desbloqueas con una contraseña independiente. Los archivos del espacio privado no se pueden compartir ni acceder vía WebDAV.",
-    "enable": "Activar espacio privado",
-    "enabled": "Espacio privado activado",
-    "disable": "Desactivar",
-    "disabled": "Espacio privado desactivado",
-    "disableDescription": "Al desactivar se elimina el bloqueo; la carpeta y su contenido permanecen como archivos normales.",
-    "confirmDisable": "Confirmar desactivación",
-    "setPassword": "Establecer contraseña del espacio privado",
-    "confirmPassword": "Contraseña del espacio privado",
-    "enterPassword": "Contraseña del espacio privado",
-    "lockNow": "Bloquear ahora",
-    "locked": "Espacio privado bloqueado",
-    "unlocked": "Desbloqueado",
-    "lockedState": "Bloqueado",
-    "lockedTitle": "Esta carpeta está en tu espacio privado. Desbloquéala para continuar.",
-    "badge": "Espacio privado"
-  },
   "shop": {
     "memberships": "Membresías",
     "storagePacks": "Packs de almacenamiento",

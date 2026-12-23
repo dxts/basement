@@ -152,8 +152,6 @@ export interface UserSettings {
   trash_retention?: number;
   preferred_policy?: string;
   oauth_grants?: OAuthGrant[];
-  vault_enabled: boolean;
-  vault_unlocked: boolean;
 }
 
 export interface OAuthGrant {
