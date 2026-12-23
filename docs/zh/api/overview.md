@@ -99,7 +99,6 @@ Cloudreve 服务端提供 RESTful API 接口，您可以通过这些接口实现
 | 40031 | Email Provider Banned                     |
 | 40032 | Email Already Exists                      |
 | 40033 | Email Has Been Resent                     |
-| 40034 | User Cannot Be Activated                  |
 | 40035 | Storage Policy Does Not Exist             |
 | 40036 | Cannot Delete Default Storage Policy      |
 | 40037 | Storage Policy Still Has Files            |
@@ -125,12 +124,9 @@ Cloudreve 服务端提供 RESTful API 接口，您可以通过这些接口实现
 | 40057 | Available Storage Policy Changed          |
 | 40058 | Share Link Not Found                      |
 | 40059 | Cannot Save Own Share                     |
-| 40060 | Slave Cannot Send Callback to Master      |
 | 40061 | Cloudreve Version Mismatch                |
-| 40062 | Insufficient Credit                       |
 | 40063 | Group Conflict                            |
 | 40064 | Already in Current User Group             |
-| 40065 | Invalid Gift Code                         |
 | 40066 | Account Already Bound                     |
 | 40067 | Account Bound to Another User             |
 | 40068 | Account Not Linked                        |
@@ -148,7 +144,6 @@ Cloudreve 服务端提供 RESTful API 接口，您可以通过这些接口实现
 | 40080 | Invalid Password                          |
 | 40081 | Batch Operation Not Fully Completed       |
 | 40082 | Owner Operation Only                      |
-| 40083 | Purchase Required                         |
 | 40084 | Managed Account Minimum OpenID            |
 | 40085 | Amount Too Small                          |
 | 40086 | Node Used by Storage Policy               |

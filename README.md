@@ -32,9 +32,8 @@ Its focus is changing from a file drive to a personal data management platform: 
 ## Inherited from the community fork
 
 - **Security hardening on top of upstream's fixes.** OAuth public clients no longer ship hardcoded
-  secrets (PKCE only, per RFC 8252); SSRF validation on remote-download URLs; delegated-admin access
-  is audit-logged; auth endpoints are rate-limited; the downloader layer was reviewed for process
-  execution and path-safety.
+  secrets (PKCE only, per RFC 8252); SSRF validation on outbound SSO URLs; delegated-admin access
+  is audit-logged; auth endpoints are rate-limited.
 - **One monorepo.** Backend + frontend + desktop + Android live here; no submodules.
 - **Tests and CI.** GitHub Actions run backend tests, frontend typecheck/build, and the
   desktop matrix (Windows/macOS/Linux) on every PR.
@@ -56,10 +55,8 @@ docs/                Documentation site — VitePress, EN + ZH (vendored from cl
 
 ## Features
 
-- Storage providers: local, remote node, S3-compatible, OneDrive, OSS, COS, Qiniu, Upyun, KS3, OBS.
+- Storage providers: local, S3-compatible, OneDrive, OSS, COS, Qiniu, Upyun, KS3, OBS.
 - Direct upload/download between client and storage; chunked, resumable, parallel uploads.
-- Remote download: aria2, qBittorrent, **and yt-dlp** providers, multi-node with per-node settings,
-  group-level concurrent/size quotas.
 - Share links with expiration — plus fork additions: upload-only drop boxes, edit-in-place,
   preview-only mode, anonymous upload, IP-restricted views.
 - Archive compress/extract, media metadata extraction, metadata/tag search.
@@ -69,13 +66,12 @@ docs/                Documentation site — VitePress, EN + ZH (vendored from cl
 - SSO: generic OIDC inbound consumer (auth-code + nonce, JWKS-verified, auto-provisioning),
   OAuth public clients with PKCE, passkeys, TOTP 2FA.
 - Multi-user, multi-group; admin task list with CIDR-capable creator-IP filtering; per-user trash
-  retention; per-group remote-download quotas.
+  retention.
 - Preview: image (progressive thumbnail→full-res), video, audio, ePub, Markdown, diagrams,
   Office documents (WOPI), 3D models.
 - PWA, dark mode, i18n (en-US, zh-CN, and more), theme customization, custom HTML injection.
 - Desktop client: on-demand placeholder sync (Windows cfapi, Linux FUSE), FileCloud-style share
   dialog from the Explorer right-click menu, in-app self-updates.
-- Server self-update: admins can upgrade in place from the dashboard.
 
 ## Agents (MCP)
 

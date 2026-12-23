@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-* For security issues with high impact (e.g. related to payments or user permissions), we support 3.8.x and all 4.x versions. Fixes for 4.x will be released only in the latest sub-version.
+* For security issues with high impact (e.g. related to user permissions), we support 3.8.x and all 4.x versions. Fixes for 4.x will be released only in the latest sub-version.
 * For all other security issues, we mainly support versions >= 4.x (where `x` is the latest stable sub-version).
 
 ## Reporting a Vulnerability

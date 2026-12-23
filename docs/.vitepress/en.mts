@@ -76,10 +76,6 @@ export default defineConfig({
                 link: "/en/usage/storage/local",
               },
               {
-                text: "Remote",
-                link: "/en/usage/storage/remote",
-              },
-              {
                 text: "Alibaba Cloud OSS",
                 link: "/en/usage/storage/oss",
               },
@@ -117,24 +113,8 @@ export default defineConfig({
               },
             ],
           },
-          {
-            collapsed: true,
-            text: "Payment",
-            items: [
-              {
-                text: "Official Payment Provider",
-                link: "/en/payment/official",
-              },
-              {
-                text: "Custom Payment Provider",
-                link: "/en/payment/custom",
-              },
-            ],
-          },
-          { text: "Slave Node", link: "/en/usage/slave-node" },
           { text: "Thumbnails", link: "/en/usage/thumbnails" },
           { text: "Extract Media Metadata", link: "/en/usage/media-meta" },
-          { text: "Remote Download", link: "/en/usage/remote-download" },
           { text: "File Apps", link: "/en/usage/file-apps" },
           {
             text: "Office Document Online Collaboration",

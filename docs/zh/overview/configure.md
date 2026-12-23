@@ -14,7 +14,7 @@ Cloudreve 的配置文件结构如下：
 
 ```ini
 [System]
-; 运行模式，可选值为 master/slave
+; 运行模式，仅支持 master
 Mode = master
 ; HTTP 监听端口，默认为 5212
 Listen = :5212
@@ -73,15 +73,6 @@ DatabaseURL =
 ; SQLite 忽略此项。大于 5000 会被截断。也可通过环境变量 CR_CONF_Database.MaxOpenConns 设置。
 MaxOpenConns = 100
 
-; 从机模式下的配置
-[Slave]
-; 通信密钥，默认为空
-Secret =
-; 回调请求超时时间 (s)，默认为 20
-CallbackTimeout = 20
-; 签名有效期 (s)，默认为 600
-SignatureTTL = 600
-
 ; 跨域配置
 [CORS]
 AllowOrigins = *
@@ -105,11 +96,6 @@ User =
 UseTLS = false
 ; 是否跳过 TLS 验证，默认为 false
 TLSSkipVerify = false
-
-; 从机配置应用配置覆盖
-[OptionOverwrite]
-; 可直接使用 `设置名称 = 值` 的格式覆盖
-queue_slave_worker_num = 50
 ```
 
 ::: tip
@@ -193,23 +179,3 @@ Debug = true
 - 启动时打印所有可用路由；
 - 所有数据库查询都会打印详细的日志信息，注意，这可能包含部分敏感信息。
 - 针对用户展示的报错提示会包含原始错误信息。
-
-## 从机节点配置覆盖 {#slave-node-configuration-override}
-
-从机节点可以覆盖主机的配置，你可以在从机节点的配置文件中使用 `[OptionOverwrite]` 段落来覆盖主机的配置，比如，修改从机任务队列的配置：
-
-```ini
-[OptionOverwrite]
-; 最大 Worker 数量
-queue_slave_worker_num = 15
-; 最大执行时间 (s)
-queue_slave_max_execution = 2800
-; 重试因子
-queue_slave_backoff_factor = 4
-; 最大重试等待时间 (s)
-queue_slave_backoff_max_duration = 3600
-; 最大重试次数
-queue_slave_max_retry = 5
-; 重试延迟 (s)
-queue_slave_retry_delay = 5
-```

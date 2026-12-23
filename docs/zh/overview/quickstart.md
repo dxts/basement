@@ -67,7 +67,7 @@ Windows 下，直接解压获取到的 ZIP 压缩包，在终端中运行 `cloud
 
 你可以在 [Pro 授权管理面板](https://cloudreve.org/login) 获取你的授权密钥。
 
-Cloudreve 默认会监听 5212 端口。你可以在浏览器中访问 `http://localhost:5212`进入 Cloudreve。请注册一个账户，首个注册的账户会被设置为管理员。
+Cloudreve 默认会监听 5212 端口。你可以在浏览器中访问 `http://localhost:5212`进入 Cloudreve。使用 `cloudreve admin create --email <email>` 创建管理员（密码从标准输入的第一行读取），然后登录。
 
 ## 下一步 {#next-steps}
 

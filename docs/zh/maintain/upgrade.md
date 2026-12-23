@@ -25,7 +25,3 @@
 <!--@include: ../parts/docker-compose-upgrade.md-->
 
 :::
-
-## 后续 {#after}
-
-如果你正在使用从机节点，请将从机节点上的 Cloudreve 也升级到相同版本。

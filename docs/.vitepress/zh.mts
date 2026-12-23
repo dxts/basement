@@ -78,10 +78,6 @@ export default defineConfig({
                 link: "/zh/usage/storage/local",
               },
               {
-                text: "从机存储",
-                link: "/zh/usage/storage/remote",
-              },
-              {
                 text: "阿里云 OSS",
                 link: "/zh/usage/storage/oss",
               },
@@ -119,24 +115,8 @@ export default defineConfig({
               },
             ],
           },
-          {
-            collapsed: true,
-            text: "支付",
-            items: [
-              {
-                text: "官方支付平台",
-                link: "/zh/payment/official",
-              },
-              {
-                text: "自定义支付渠道",
-                link: "/zh/payment/custom",
-              },
-            ],
-          },
-          { text: "从机节点", link: "/zh/usage/slave-node" },
           { text: "缩略图", link: "/zh/usage/thumbnails" },
           { text: "媒体信息提取", link: "/zh/usage/media-meta" },
-          { text: "离线下载", link: "/zh/usage/remote-download" },
           { text: "文件浏览应用", link: "/zh/usage/file-apps" },
           { text: "Office 文档在线编辑", link: "/zh/usage/wopi" },
           { text: "自定义前端", link: "/zh/usage/custom-frontend" },

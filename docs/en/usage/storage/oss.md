@@ -30,8 +30,6 @@ When you configure an intranet endpoint for a storage policy, the following scen
 - Server-side relayed download (when storage policy has `Download relay` enabled);
 - Other requests that require the server to download files;
 
-When using slave nodes to process tasks, the public endpoint will be used.
-
 ## Using Custom Domain Endpoint {#custom-endpoint}
 
 If you only need to use a custom domain (such as a CDN) in file download URLs, you can configure a `Download CDN` in the storage policy. After configured, the hostname and path in the file download URL will be replaced with the CDN URL you provided, but file upload and management requests will still use the official endpoint provided by OSS. This section will explain how to configure a custom endpoint for all requests.

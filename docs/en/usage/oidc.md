@@ -10,10 +10,6 @@ Cloudreve supports connecting to authentication services that comply with the [O
 
 Cloudreve natively supports [Logto](https://logto.io/). You can directly configure Logto's authentication service in the Cloudreve admin panel under `Settings` -> `User Session` -> `Third-party sign-in`.
 
-## Tencent QQ
-
-Cloudreve natively supports [QQ Connect](https://connect.qq.com/). You can directly configure Tencent QQ's authentication service in the Cloudreve admin panel under `Settings` -> `User Session` -> `Third-party sign-in`.
-
 ## Microsoft Entra ID (Azure AD) {#microsoft-entra-id-azure-ad}
 
 ### Create an Application Registration

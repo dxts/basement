@@ -108,11 +108,6 @@ By default, all non-native storage policies only support using the storage polic
 
 Uses the storage policy's native image processing service to generate thumbnails. You can set the file extensions and size limits to use in `Storage Policy Settings` -> `Thumbnails`. Different storage providers support different file formats; please refer to the storage provider's documentation.
 
-::: tip
-
-For remote storage policies, you can refer to the [Native Thumbnails](./storage/remote#native-thumbnail) section to extend native thumbnail capabilities.
-
-:::
 
 ### Music Cover {#song-cover}
 

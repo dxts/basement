@@ -96,7 +96,7 @@ const encoded = bs.toString();
 | `6`      | Can enable WebDAV proxy                                                      |
 | `7`      | Can download shares from others                                              |
 | `8`      | Can download shares for free                                                 |
-| `9`      | Can perform remote downloads                                                 |
+| `9`      | Reserved (was remote download, removed)                                      |
 | `10`     | Can relocate storage policy                                                  |
 | `11`     | Use redirect direct link                                                     |
 | `12`     | Can use advanced delete options                                              |
@@ -152,7 +152,7 @@ const encoded = bs.toString();
 | `0`      | Reserved, do not use    |
 | `1`      | Create compressed file  |
 | `2`      | Decompress file         |
-| `3`      | Remote download         |
+| `3`      | Reserved (was remote download, removed) |
 | `4`      | Transfer storage policy |
 
 ### WebDAV Account Settings {#webdav-account-settings}

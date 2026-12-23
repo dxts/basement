@@ -10,10 +10,6 @@ Cloudreve 支持对接符合 [OpenID Connect (OIDC)](https://openid.net/develope
 
 Cloudreve 原生适配了 [Logto](https://logto.io/)，你可以直接在 Cloudreve 管理面板 `设置` -> `用户会话` -> `第三方登录` 中配置 Logto 的认证服务。
 
-## 腾讯 QQ
-
-Cloudreve 原生适配了 [QQ 互联](https://connect.qq.com/)，你可以直接在 Cloudreve 管理面板 `设置` -> `用户会话` -> `第三方登录` 中配置腾讯 QQ 的认证服务。
-
 ## Microsoft Entra ID (Azure AD) {#microsoft-entra-id-azure-ad}
 
 ### 创建应用注册

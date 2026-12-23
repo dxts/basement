@@ -31,14 +31,9 @@ Use the [Create upload session](https://cloudrevev4.apifox.cn/create-upload-sess
 
 The chunk upload method depends on the storage policy type:
 
-### Local / Remote Storage Policy {#local-remote}
+### Local Storage Policy {#local-remote}
 
 For local storage, or any storage policy with `storage_policy.relay` set to `true`, use the [Upload file chunk](https://cloudrevev4.apifox.cn/upload-file-chunk-306698012e0) API.
-
-For remote (slave node) storage, send chunks to the URL in `upload_urls` (single element). The request format is similar to the local chunk upload, with these differences:
-
-- Chunk index is passed via query parameter `chunk`, e.g., `http://slave.example.com/api/v4/slave/upload/{session_id}?chunk=2`
-- `Authorization` header uses the `credential` value from the upload session, e.g., `Bearer Cr sBnnQ3rZ-UBr7d8ohKpUFtsQc8OMLuWwn1VhuJtdc5k=:1749623351`
 
 ### S3-Compatible Storage Policies {#s3-compatible}
 
@@ -68,7 +63,7 @@ The completion step varies by storage policy:
 
 | Storage Policy | Completion Method |
 | -------------- | ----------------- |
-| Local / Remote / Upyun | Automatic - no action required after last chunk |
+| Local / Upyun | Automatic - no action required after last chunk |
 | OneDrive | [Complete OneDrive upload](https://cloudrevev4.apifox.cn/complete-onedrive-upload-295173813e0) |
 | S3 / KS3 | [CompleteMultipartUpload](https://docs.aws.amazon.com/AmazonS3/latest/API/API_CompleteMultipartUpload.html), then [Complete S3 upload](https://cloudrevev4.apifox.cn/complete-s3-upload-295177181e0) callback |
 | OSS | [CompleteMultipartUpload](https://www.alibabacloud.com/help/en/oss/developer-reference/completemultipartupload) (callback handled automatically) |

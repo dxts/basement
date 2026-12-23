@@ -32,8 +32,6 @@ docker login -u 获取到的用户名 -p 获取到的密码 release.cloudreve.or
 ```bash
 docker run -d --name cloudreve \
     -p 5212:5212 \
-    -p 6888:6888 \
-    -p 6888:6888/udp \
     -v ~/cloudreve/data:/cloudreve/data \
     cloudreve/cloudreve:latest
 ```
@@ -45,17 +43,11 @@ docker run -d --name cloudreve \
 ```bash
 docker run -d --name cloudreve \
     -p 5212:5212 \
-    -p 6888:6888 \
-    -p 6888:6888/udp \
     -v ~/cloudreve/data:/cloudreve/data \
     -e CR_LICENSE_KEY=你的授权密钥 \
     release.cloudreve.org/cloudreve/pro:latest
 ```
 
-:::
-
-::: tip
-上述命令额外暴露了 `6888` 端口，用于给 Aria2 离线下载使用。
 :::
 
 ### 容器 Volume {#container-volume}
@@ -74,8 +66,6 @@ docker run -d --name cloudreve \
 ```bash{5-10}
 docker run -d --name cloudreve \
     -p 5212:5212 \
-    -p 6888:6888 \
-    -p 6888:6888/udp \
     -v ~/cloudreve/data:/cloudreve/data \
     -e CR_CONF_Database.Type=postgres \
     -e CR_CONF_Database.Host=127.0.0.1 \
@@ -149,8 +139,6 @@ Name = cloudreve
 ```bash{3-7}
 docker run -d --name cloudreve \
     -p 5212:5212 \
-    -p 6888:6888 \
-    -p 6888:6888/udp \
     -v ~/cloudreve/data:/cloudreve/data \
     -e CR_CONF_Redis.Server=127.0.0.1:6379 \
     -e CR_CONF_Redis.Password=your_redis_password \
@@ -213,7 +201,7 @@ DB = 0
 
 ## 下一步 {#next-steps}
 
-Cloudreve 默认会监听 5212 端口。你可以在浏览器中访问 `http://localhost:5212` 进入 Cloudreve。请注册一个账户，首个注册的账户会被设置为管理员。
+Cloudreve 默认会监听 5212 端口。你可以在浏览器中访问 `http://localhost:5212` 进入 Cloudreve。使用 `cloudreve admin create --email <email>` 创建管理员（密码从标准输入的第一行读取），然后登录。
 
 至此，Cloudreve 已经启动成功并监听 5212 端口，请继续前往 [后续步骤](./configure) 页面，完善你的部署。
 

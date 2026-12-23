@@ -67,7 +67,7 @@ For the Pro edition, you need to pass the license key through the command line p
 
 You can obtain your license key from the [Pro License Management Panel](https://cloudreve.org/login).
 
-Cloudreve will listen on port 5212 by default. You can access Cloudreve by visiting `http://localhost:5212` in your browser. Please register an account; the first registered account will be set as the administrator.
+Cloudreve will listen on port 5212 by default. You can access Cloudreve by visiting `http://localhost:5212` in your browser. Create the administrator with `cloudreve admin create --email <email>`, which reads the password from the first line of stdin, then sign in.
 
 ## Next Steps {#next-steps}
 

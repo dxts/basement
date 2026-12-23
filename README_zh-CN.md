@@ -28,7 +28,7 @@
   WebDAV 挂载/只读/冲突处理、上传卡死、回收站保护、SQLite WAL、MySQL `parseTime`、
   unix socket 迁移等。
 - **在上游修复之上的安全加固。** OAuth 公共客户端不再内置硬编码密钥（仅 PKCE，符合 RFC 8252）；
-  离线下载 URL 做 SSRF 校验；委派管理员操作记入审计日志；认证端点限流。
+  SSO 外部 URL 做 SSRF 校验；委派管理员操作记入审计日志；认证端点限流。
 - **单仓 monorepo。** 后端、前端、桌面端、Android 端同仓管理，无 submodule。
 - **测试与 CI 真实运行。** 每个 PR 执行后端测试、前端类型检查/构建、桌面端三平台构建。
 
@@ -45,10 +45,8 @@ android/             原生 Android 客户端 — Kotlin + Jetpack Compose（v1.
 
 ## 功能
 
-- 存储端：本地、远程节点、S3 兼容、OneDrive、OSS、COS、Qiniu、Upyun、KS3、OBS。
+- 存储端：本地、S3 兼容、OneDrive、OSS、COS、Qiniu、Upyun、KS3、OBS。
 - 客户端与存储端直传；分块、断点续传、并行上传。
-- 离线下载：aria2、qBittorrent、**yt-dlp** 三种提供方，多节点、按节点配置，
-  用户组级并发/体积配额。
 - 分享链接：过期时间、仅上传投递箱、在线编辑、仅预览、匿名上传、IP 限制访问。
 - 压缩包解压/打包、媒体元数据提取、元数据/标签检索。
 - 全存储端 WebDAV（本分支修复了只读用户组的权限执行问题）。
@@ -56,13 +54,11 @@ android/             原生 Android 客户端 — Kotlin + Jetpack Compose（v1.
   「连接 → MCP」中创建，并以该用户身份操作文件。
 - SSO：通用 OIDC 接入（授权码 + nonce、JWKS 校验、自动开户）、OAuth 公共客户端 PKCE、
   Passkey、TOTP 两步验证。
-- 多用户多用户组；管理员任务列表支持 CIDR 创建者 IP 过滤；按用户回收站保留期；
-  按用户组离线下载配额。
+- 多用户多用户组；管理员任务列表支持 CIDR 创建者 IP 过滤；按用户回收站保留期。
 - 预览：图片（缩略图渐进加载到原图）、视频、音频、ePub、Markdown、图表、Office 文档、3D 模型。
 - PWA、深色模式、多语言、主题自定义、自定义 HTML 注入。
 - 桌面客户端：按需占位同步（Windows cfapi、Linux FUSE），资源管理器右键菜单
   FileCloud 式分享对话框，应用内自动更新。
-- 服务端自更新：管理员可在后台一键升级。
 
 ## 智能体 (MCP)
 

@@ -32,8 +32,6 @@ docker login -u obtained_username -p obtained_password release.cloudreve.org
 ```bash
 docker run -d --name cloudreve \
     -p 5212:5212 \
-    -p 6888:6888 \
-    -p 6888:6888/udp \
     -v ~/cloudreve/data:/cloudreve/data \
     cloudreve/cloudreve:latest
 ```
@@ -45,17 +43,11 @@ In the [Pro license management panel](https://cloudreve.org/login), click the `G
 ```bash
 docker run -d --name cloudreve \
     -p 5212:5212 \
-    -p 6888:6888 \
-    -p 6888:6888/udp \
     -v ~/cloudreve/data:/cloudreve/data \
     -e CR_LICENSE_KEY=your_authorization_key \
     release.cloudreve.org/cloudreve/pro:latest
 ```
 
-:::
-
-::: tip
-The above commands expose the `6888` port additionally, which is used for Aria2 remote download.
 :::
 
 ### Container Volume {#container-volume}
@@ -74,8 +66,6 @@ When starting the container, you can pass database configuration through environ
 ```bash{5-10}
 docker run -d --name cloudreve \
     -p 5212:5212 \
-    -p 6888:6888 \
-    -p 6888:6888/udp \
     -v ~/cloudreve/data:/cloudreve/data \
     -e CR_CONF_Database.Type=postgres \
     -e CR_CONF_Database.Host=127.0.0.1 \
@@ -149,8 +139,6 @@ When starting the container, you can pass Redis configuration through environmen
 ```bash{3-7}
 docker run -d --name cloudreve \
     -p 5212:5212 \
-    -p 6888:6888 \
-    -p 6888:6888/udp \
     -v ~/cloudreve/data:/cloudreve/data \
     -e CR_CONF_Redis.Server=127.0.0.1:6379 \
     -e CR_CONF_Redis.Password=your_redis_password \
@@ -214,7 +202,7 @@ If you'd rather not manage Docker run commands yourself, Cloudreve has a one-cli
 
 ## Next Steps {#next-steps}
 
-Cloudreve will listen on port 5212 by default. You can access Cloudreve by visiting `http://localhost:5212` in your browser. Please register an account; the first registered account will be set as the administrator.
+Cloudreve will listen on port 5212 by default. You can access Cloudreve by visiting `http://localhost:5212` in your browser. Create the administrator with `cloudreve admin create --email <email>`, which reads the password from the first line of stdin, then sign in.
 
 At this point, Cloudreve has started successfully and is listening on port 5212. Please continue to the [Next Steps](./configure) page to complete your deployment.
 

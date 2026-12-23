@@ -25,7 +25,3 @@ Replace the Cloudreve executable file with the new version, then restart Cloudre
 <!--@include: ../parts/docker-compose-upgrade.md-->
 
 :::
-
-## Afterward {#after}
-
-If you are using slave nodes, please also upgrade the Cloudreve on the slave nodes to the same version.

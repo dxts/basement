@@ -14,7 +14,7 @@ Cloudreve's configuration file structure is as follows:
 
 ```ini
 [System]
-; Running mode, available values are master/slave
+; Running mode, only master is supported
 Mode = master
 ; HTTP listening port, default is 5212
 Listen = :5212
@@ -73,15 +73,6 @@ DatabaseURL =
 ; SQLite ignores this. Values above 5000 are clamped. Also settable as CR_CONF_Database.MaxOpenConns.
 MaxOpenConns = 100
 
-; Slave mode configuration
-[Slave]
-; Communication secret key, default is empty
-Secret =
-; Callback request timeout (s), default is 20
-CallbackTimeout = 20
-; Signature validity period (s), default is 600
-SignatureTTL = 600
-
 ; CORS configuration
 [CORS]
 AllowOrigins = *
@@ -105,11 +96,6 @@ User =
 UseTLS = false
 ; Skip TLS verification, default is false
 TLSSkipVerify = false
-
-; Slave configuration application override
-[OptionOverwrite]
-; Directly use the `setting name = value` format to override
-queue_slave_worker_num = 50
 ```
 
 ::: tip
@@ -193,23 +179,3 @@ In Debug mode:
 - All available routes are printed at startup;
 - All database queries will print detailed log information. Note that this may include some sensitive information.
 - Error messages displayed to users will include the original error information.
-
-## Slave Node Configuration Override {#slave-node-configuration-override}
-
-Slave nodes can override the master's configuration. You can use the `[OptionOverwrite]` section in the slave node's configuration file to override the master's configuration. For example, to modify the slave task queue configuration:
-
-```ini
-[OptionOverwrite]
-; Maximum number of workers
-queue_slave_worker_num = 15
-; Maximum execution time (s)
-queue_slave_max_execution = 2800
-; Retry factor
-queue_slave_backoff_factor = 4
-; Maximum retry wait time (s)
-queue_slave_backoff_max_duration = 3600
-; Maximum retry count
-queue_slave_max_retry = 5
-; Retry delay (s)
-queue_slave_retry_delay = 5
-```

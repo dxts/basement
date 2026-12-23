@@ -31,14 +31,9 @@
 
 分片上传方法取决于存储策略类型：
 
-### 本机 / 从机存储策略 {#local-remote}
+### 本机存储策略 {#local-remote}
 
 对于本机存储，或任何 `storage_policy.relay` 设置为 `true` 的存储策略，使用 [Upload file chunk](https://cloudrevev4.apifox.cn/upload-file-chunk-306698012e0) API。
-
-对于从机存储，将分片发送到 `upload_urls` 中的 URL（单个元素）。请求格式与本机分片上传类似，但有以下区别：
-
-- 分片索引通过查询参数 `chunk` 传递，例如 `http://slave.example.com/api/v4/slave/upload/{session_id}?chunk=2`
-- `Authorization` 请求头使用上传会话中的 `credential` 值，例如 `Bearer Cr sBnnQ3rZ-UBr7d8ohKpUFtsQc8OMLuWwn1VhuJtdc5k=:1749623351`
 
 ### S3 兼容存储策略 {#s3-compatible}
 
@@ -68,7 +63,7 @@
 
 | 存储策略 | 完成方式 |
 | -------- | -------- |
-| 本机 / 从机 / 又拍云 | 自动完成 - 最后一个分片上传后无需额外操作 |
+| 本机 / 又拍云 | 自动完成 - 最后一个分片上传后无需额外操作 |
 | OneDrive | [Complete OneDrive upload](https://cloudrevev4.apifox.cn/complete-onedrive-upload-295173813e0) |
 | S3 / KS3 | [CompleteMultipartUpload](https://docs.aws.amazon.com/AmazonS3/latest/API/API_CompleteMultipartUpload.html)，然后调用 [Complete S3 upload](https://cloudrevev4.apifox.cn/complete-s3-upload-295177181e0) 回调 |
 | OSS | [CompleteMultipartUpload](https://www.alibabacloud.com/help/zh/oss/developer-reference/completemultipartupload)（回调自动处理） |
