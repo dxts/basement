@@ -242,8 +242,6 @@ const (
 	// CodeRateLimited 请求频率超限
 	CodeRateLimited = 40090
 
-	// CodeVaultLocked 私密空间未解锁
-	CodeVaultLocked = 40093
 	// CodeInsufficientTraffic 直链流量不足
 	CodeInsufficientTraffic = 40094
 	// CodeFailedSendSms 短信发送失败

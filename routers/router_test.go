@@ -69,10 +69,6 @@ func TestMasterRouteWiring(t *testing.T) {
 		"PATCH /api/v4/file/tag",
 		"DELETE /api/v4/file/tag",
 		"GET /api/v4/share/listed",
-		"POST /api/v4/user/vault",
-		"PUT /api/v4/user/vault/unlock",
-		"DELETE /api/v4/user/vault/unlock",
-		"DELETE /api/v4/user/vault",
 		"PUT /api/v4/user/setting/2fa/backup",
 		"GET /f/:id/:name",
 	}

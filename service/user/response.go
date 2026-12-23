@@ -44,10 +44,6 @@ type UserSettings struct {
 	TrashRetention          int               `json:"trash_retention,omitempty"`
 	PreferredPolicy         string            `json:"preferred_policy,omitempty"`
 	OAuthGrants             []OauthGrant      `json:"oauth_grants,omitempty"`
-	// VaultEnabled reports whether the private space is set up.
-	VaultEnabled bool `json:"vault_enabled"`
-	// VaultUnlocked reports whether an unlock session is currently active.
-	VaultUnlocked bool `json:"vault_unlocked"`
 }
 
 func BuildUserSettings(u *ent.User, passkeys []*ent.Passkey, parser *uaparser.Parser, grants []*ent.OAuthGrant) *UserSettings {
@@ -79,7 +75,6 @@ func BuildUserSettings(u *ent.User, passkeys []*ent.Passkey, parser *uaparser.Pa
 		OAuthGrants: lo.Map(grants, func(item *ent.OAuthGrant, index int) OauthGrant {
 			return BuildOauthGrant(item)
 		}),
-		VaultEnabled: u.VaultFolder > 0,
 	}
 }
 

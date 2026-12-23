@@ -108,10 +108,6 @@ type (
 		UpdateNickname(ctx context.Context, u *ent.User, name string) (*ent.User, error)
 		// UpdatePassword updates user password.
 		UpdatePassword(ctx context.Context, u *ent.User, newPassword string) (*ent.User, error)
-		// UpdateVault sets or clears the user's private-space credential and
-		// root folder ID. passwordDigest must be produced by DigestPassword;
-		// pass an empty digest and folderID 0 to disable the vault.
-		UpdateVault(ctx context.Context, u *ent.User, passwordDigest string, folderID int) (*ent.User, error)
 		// UpdateTwoFASecret updates user two factor secret.
 		UpdateTwoFASecret(ctx context.Context, u *ent.User, secret string) (*ent.User, error)
 		// UpdateTwoFABackupCodes replaces the stored one-time recovery code
@@ -272,16 +268,6 @@ func (c *userClient) UpdatePassword(ctx context.Context, u *ent.User, newPasswor
 	}
 
 	return c.client.User.UpdateOne(u).SetPassword(digest).Save(ctx)
-}
-
-func (c *userClient) UpdateVault(ctx context.Context, u *ent.User, passwordDigest string, folderID int) (*ent.User, error) {
-	stm := c.client.User.UpdateOne(u).SetVaultFolder(folderID)
-	if passwordDigest == "" {
-		stm = stm.ClearVaultPassword()
-	} else {
-		stm = stm.SetVaultPassword(passwordDigest)
-	}
-	return stm.Save(ctx)
 }
 
 func (c *userClient) SetClient(newClient *ent.Client) TxOperator {
@@ -855,13 +841,6 @@ func getUserOrderOption(args *ListUserParameters) []user.OrderOption {
 // IsAnonymousUser check if given user is anonymous user.
 func IsAnonymousUser(u *ent.User) bool {
 	return u.ID == 0
-}
-
-// CheckVaultPassword verifies the private-space password against the vault
-// digest stored on the user record. Returns ErrorIncorrectPassword on
-// mismatch, same contract as CheckPassword.
-func CheckVaultPassword(u *ent.User, password string) error {
-	return CheckPassword(&ent.User{Password: u.VaultPassword}, password)
 }
 
 // CheckPassword 根据明文校验密码
