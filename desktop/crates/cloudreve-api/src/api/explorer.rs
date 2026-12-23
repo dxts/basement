@@ -325,11 +325,8 @@ impl ExplorerApi for Client {
 
         let query = format!("?{}", query_params.join("&"));
 
-        self.get(
-            &format!("/file{}", query),
-            RequestOptions::new().with_purchase_ticket(),
-        )
-        .await
+        self.get(&format!("/file{}", query), RequestOptions::new())
+            .await
     }
 
     async fn get_file_thumb(
@@ -341,10 +338,7 @@ impl ExplorerApi for Client {
 
         // TODO: Add context hint header support if needed
         let mut response: FileThumbResponse = self
-            .get(
-                &format!("/file/thumb{}", query),
-                RequestOptions::new().with_purchase_ticket(),
-            )
+            .get(&format!("/file/thumb{}", query), RequestOptions::new())
             .await?;
 
         if response.obfuscated {
@@ -382,50 +376,35 @@ impl ExplorerApi for Client {
             format!("?{}", query_params.join("&"))
         };
 
-        self.get(
-            &format!("/file/info{}", query),
-            RequestOptions::new().with_purchase_ticket(),
-        )
-        .await
+        self.get(&format!("/file/info{}", query), RequestOptions::new())
+            .await
     }
 
     async fn create_file(&self, request: &CreateFileService) -> ApiResult<FileResponse> {
-        self.post(
-            "/file/create",
-            request,
-            RequestOptions::new().with_purchase_ticket(),
-        )
-        .await
+        self.post("/file/create", request, RequestOptions::new())
+            .await
     }
 
     async fn delete_files(&self, request: &DeleteFileService) -> ApiResult<()> {
         let opts = if request.uris.len() == 1 {
-            RequestOptions::new()
-                .with_purchase_ticket()
-                .skip_batch_error()
+            RequestOptions::new().skip_batch_error()
         } else {
-            RequestOptions::new().with_purchase_ticket()
+            RequestOptions::new()
         };
 
         self.delete_with_body("/file", request, opts).await
     }
 
     async fn rename_file(&self, request: &RenameFileService) -> ApiResult<FileResponse> {
-        self.post(
-            "/file/rename",
-            request,
-            RequestOptions::new().with_purchase_ticket(),
-        )
-        .await
+        self.post("/file/rename", request, RequestOptions::new())
+            .await
     }
 
     async fn move_files(&self, request: &MoveFileService) -> ApiResult<()> {
         let opts = if request.uris.len() == 1 {
-            RequestOptions::new()
-                .with_purchase_ticket()
-                .skip_batch_error()
+            RequestOptions::new().skip_batch_error()
         } else {
-            RequestOptions::new().with_purchase_ticket()
+            RequestOptions::new()
         };
 
         self.post("/file/move", request, opts).await
@@ -433,28 +412,23 @@ impl ExplorerApi for Client {
 
     async fn restore_files(&self, request: &DeleteFileService) -> ApiResult<()> {
         let opts = if request.uris.len() == 1 {
-            RequestOptions::new()
-                .with_purchase_ticket()
-                .skip_batch_error()
+            RequestOptions::new().skip_batch_error()
         } else {
-            RequestOptions::new().with_purchase_ticket()
+            RequestOptions::new()
         };
 
         self.post("/file/restore", request, opts).await
     }
 
     async fn empty_trash(&self) -> ApiResult<()> {
-        self.delete("/file/trash", RequestOptions::new().with_purchase_ticket())
-            .await
+        self.delete("/file/trash", RequestOptions::new()).await
     }
 
     async fn patch_metadata(&self, request: &PatchMetadataService) -> ApiResult<()> {
         let opts = if request.uris.len() == 1 {
-            RequestOptions::new()
-                .with_purchase_ticket()
-                .skip_batch_error()
+            RequestOptions::new().skip_batch_error()
         } else {
-            RequestOptions::new().with_purchase_ticket()
+            RequestOptions::new()
         };
 
         self.patch("/file/metadata", request, opts).await
@@ -462,11 +436,9 @@ impl ExplorerApi for Client {
 
     async fn get_file_url(&self, request: &FileURLService) -> ApiResult<FileURLResponse> {
         let opts = if request.uris.len() == 1 {
-            RequestOptions::new()
-                .with_purchase_ticket()
-                .skip_batch_error()
+            RequestOptions::new().skip_batch_error()
         } else {
-            RequestOptions::new().with_purchase_ticket()
+            RequestOptions::new()
         };
 
         self.post("/file/url", request, opts).await
@@ -482,21 +454,13 @@ impl ExplorerApi for Client {
     }
 
     async fn set_current_version(&self, request: &VersionControlService) -> ApiResult<()> {
-        self.post(
-            "/file/version/current",
-            request,
-            RequestOptions::new().with_purchase_ticket(),
-        )
-        .await
+        self.post("/file/version/current", request, RequestOptions::new())
+            .await
     }
 
     async fn delete_version(&self, request: &VersionControlService) -> ApiResult<()> {
-        self.delete_with_body(
-            "/file/version",
-            request,
-            RequestOptions::new().with_purchase_ticket(),
-        )
-        .await
+        self.delete_with_body("/file/version", request, RequestOptions::new())
+            .await
     }
 
     async fn update_file(
@@ -546,21 +510,15 @@ impl ExplorerApi for Client {
         &self,
         request: &MountPolicyService,
     ) -> ApiResult<Vec<StoragePolicy>> {
-        self.patch(
-            "/file/policy",
-            request,
-            RequestOptions::new().with_purchase_ticket(),
-        )
-        .await
+        self.patch("/file/policy", request, RequestOptions::new())
+            .await
     }
 
     async fn set_permissions(&self, request: &SetPermissionService) -> ApiResult<()> {
         let opts = if request.uris.len() == 1 {
-            RequestOptions::new()
-                .with_purchase_ticket()
-                .skip_batch_error()
+            RequestOptions::new().skip_batch_error()
         } else {
-            RequestOptions::new().with_purchase_ticket()
+            RequestOptions::new()
         };
 
         self.post("/file/permission", request, opts).await
@@ -570,12 +528,8 @@ impl ExplorerApi for Client {
         &self,
         request: &UploadSessionRequest,
     ) -> ApiResult<UploadCredential> {
-        self.put(
-            "/file/upload",
-            request,
-            RequestOptions::new().with_purchase_ticket(),
-        )
-        .await
+        self.put("/file/upload", request, RequestOptions::new())
+            .await
     }
 
     async fn upload_chunk(
@@ -635,12 +589,8 @@ impl ExplorerApi for Client {
     }
 
     async fn delete_upload_session(&self, request: &DeleteUploadSessionService) -> ApiResult<()> {
-        self.delete_with_body(
-            "/file/upload",
-            request,
-            RequestOptions::new().with_purchase_ticket(),
-        )
-        .await
+        self.delete_with_body("/file/upload", request, RequestOptions::new())
+            .await
     }
 
     async fn complete_s3_upload(

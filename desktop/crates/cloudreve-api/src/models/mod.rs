@@ -7,5 +7,4 @@ pub mod share;
 pub mod site;
 pub mod uri;
 pub mod user;
-pub mod vas;
 pub mod workflow;

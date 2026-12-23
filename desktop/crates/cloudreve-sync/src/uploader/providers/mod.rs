@@ -23,8 +23,6 @@ use std::time::Duration;
 pub enum PolicyType {
     /// Local storage (upload directly to Cloudreve)
     Local,
-    /// Remote slave node
-    Remote,
     /// Alibaba Cloud OSS
     Oss,
     /// Qiniu Cloud Storage
@@ -48,7 +46,8 @@ impl PolicyType {
     pub fn from_api(api_type: &ApiPolicyType) -> Self {
         match api_type {
             ApiPolicyType::Local => PolicyType::Local,
-            ApiPolicyType::Remote => PolicyType::Remote,
+            // Retired slave-node policy; the server refuses uploads to it.
+            ApiPolicyType::Remote => PolicyType::Local,
             ApiPolicyType::Oss => PolicyType::Oss,
             ApiPolicyType::Qiniu => PolicyType::Qiniu,
             ApiPolicyType::Onedrive => PolicyType::OneDrive,
@@ -65,7 +64,6 @@ impl PolicyType {
     pub fn from_str(s: &str) -> Self {
         match s.to_lowercase().as_str() {
             "local" => PolicyType::Local,
-            "remote" => PolicyType::Remote,
             "oss" => PolicyType::Oss,
             "qiniu" => PolicyType::Qiniu,
             "onedrive" => PolicyType::OneDrive,
@@ -82,7 +80,6 @@ impl PolicyType {
     pub fn as_str(&self) -> &'static str {
         match self {
             PolicyType::Local => "local",
-            PolicyType::Remote => "remote",
             PolicyType::Oss => "oss",
             PolicyType::Qiniu => "qiniu",
             PolicyType::OneDrive => "onedrive",
@@ -129,9 +126,7 @@ where
     S: Stream<Item = Result<Bytes, io::Error>> + Send + Sync + Unpin + 'static,
 {
     match policy_type {
-        PolicyType::Local | PolicyType::Remote => {
-            local::upload_chunk_generic(http_client, cr_client, chunk, stream, session).await
-        }
+        PolicyType::Local => local::upload_chunk_generic(cr_client, chunk, stream, session).await,
         PolicyType::Oss => s3::upload_chunk_oss_generic(http_client, chunk, stream, session).await,
         PolicyType::Cos => s3::upload_chunk_cos_generic(http_client, chunk, stream, session).await,
         PolicyType::S3 | PolicyType::Ks3 => {
@@ -159,8 +154,8 @@ pub async fn complete_upload(
     };
 
     match policy_type {
-        PolicyType::Local | PolicyType::Remote => {
-            // Local/Remote uploads are completed automatically by Cloudreve
+        PolicyType::Local => {
+            // Local uploads are completed automatically by Cloudreve
             Ok(())
         }
         PolicyType::Oss => s3::complete_upload_oss(http_client, session).await,

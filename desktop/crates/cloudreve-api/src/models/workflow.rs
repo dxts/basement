@@ -20,7 +20,6 @@ pub enum TaskType {
     CreateArchive,
     ExtractArchive,
     Relocate,
-    RemoteDownload,
     #[serde(rename = "media_meta")]
     MediaMetadata,
     EntityRecycleRoutine,
@@ -77,50 +76,6 @@ pub struct TaskProps {
     pub dst_policy_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub failed: Option<i32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub download: Option<DownloadTaskStatus>,
-}
-
-/// Download task state
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
-#[serde(rename_all = "lowercase")]
-pub enum DownloadTaskState {
-    #[default]
-    Seeding,
-    Downloading,
-    Error,
-    Completed,
-    Unknown,
-}
-
-/// Download task status
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
-pub struct DownloadTaskStatus {
-    pub name: String,
-    pub state: DownloadTaskState,
-    pub total: i64,
-    pub downloaded: i64,
-    pub download_speed: i64,
-    pub upload_speed: i64,
-    pub uploaded: i64,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub files: Option<Vec<DownloadTaskFile>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub hash: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub pieces: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub num_pieces: Option<i32>,
-}
-
-/// Download task file
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
-pub struct DownloadTaskFile {
-    pub index: i32,
-    pub name: String,
-    pub size: i64,
-    pub progress: f64,
-    pub selected: bool,
 }
 
 /// Node summary
@@ -138,7 +93,6 @@ pub struct NodeSummary {
 #[serde(rename_all = "lowercase")]
 pub enum NodeTypes {
     Master,
-    Slave,
 }
 
 /// Archive workflow service
@@ -161,18 +115,6 @@ pub struct ArchiveWorkflowService {
 pub struct RelocateWorkflowService {
     pub src: Vec<String>,
     pub dst_policy_id: String,
-}
-
-/// Download workflow service
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DownloadWorkflowService {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub src: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub src_file: Option<String>,
-    pub dst: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub preferred_node_id: Option<String>,
 }
 
 /// Import workflow service
@@ -202,8 +144,6 @@ pub struct ListTaskService {
 #[serde(rename_all = "lowercase")]
 pub enum ListTaskCategory {
     General,
-    Downloading,
-    Downloaded,
 }
 
 /// Task list response
@@ -213,23 +153,9 @@ pub struct TaskListResponse {
     pub pagination: PaginationResults,
 }
 
-/// Set download files service
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SetDownloadFilesService {
-    pub files: Vec<SetFileToDownloadArgs>,
-}
-
-/// Set file to download args
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SetFileToDownloadArgs {
-    pub index: i32,
-    pub download: bool,
-}
-
 /// Node capability constants
 pub mod node_capability {
     pub const NONE: i32 = 0;
     pub const CREATE_ARCHIVE: i32 = 1;
     pub const EXTRACT_ARCHIVE: i32 = 2;
-    pub const REMOTE_DOWNLOAD: i32 = 3;
 }

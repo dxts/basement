@@ -110,8 +110,6 @@ impl TokenStore {
 pub struct RequestOptions {
     /// Don't include authentication credentials
     pub no_credential: bool,
-    /// Include purchase ticket header
-    pub with_purchase_ticket: bool,
     /// Skip batch error handling (return first error)
     pub skip_batch_error: bool,
     /// Skip lock conflict handling
@@ -125,11 +123,6 @@ impl RequestOptions {
 
     pub fn no_credential(mut self) -> Self {
         self.no_credential = true;
-        self
-    }
-
-    pub fn with_purchase_ticket(mut self) -> Self {
-        self.with_purchase_ticket = true;
         self
     }
 
@@ -158,7 +151,6 @@ pub struct Client {
     pub(crate) http_client: HttpClient,
     pub(crate) tokens: Arc<RwLock<TokenStore>>,
     refresh_lock: Arc<Mutex<()>>,
-    pub(crate) purchase_ticket: Arc<RwLock<Option<String>>>,
     on_credential_refreshed: Option<OnCredentialRefreshed>,
     on_credential_invalid: Option<OnCredentialInvalid>,
 }
@@ -180,7 +172,6 @@ impl Client {
             http_client,
             tokens: Arc::new(RwLock::new(TokenStore::new())),
             refresh_lock: Arc::new(Mutex::new(())),
-            purchase_ticket: Arc::new(RwLock::new(None)),
             on_credential_refreshed: None,
             on_credential_invalid: None,
         }
@@ -330,12 +321,6 @@ impl Client {
         *store = TokenStore::new();
     }
 
-    /// Set the purchase ticket for subsequent requests
-    pub async fn set_purchase_ticket(&self, ticket: Option<String>) {
-        let mut pt = self.purchase_ticket.write().await;
-        *pt = ticket;
-    }
-
     /// Get a valid access token, refreshing if necessary
     pub(crate) async fn get_access_token(&self) -> ApiResult<String> {
         let store = self.tokens.read().await;
@@ -467,14 +452,6 @@ impl Client {
                 format!("{}Client-Id", CR_HEADER_PREFIX),
                 self.config.client_id.clone(),
             );
-        }
-
-        // Add purchase ticket if requested
-        if options.with_purchase_ticket {
-            let ticket = self.purchase_ticket.read().await;
-            if let Some(t) = ticket.as_ref() {
-                request = request.header(format!("{}Purchase-Ticket", CR_HEADER_PREFIX), t);
-            }
         }
 
         // Add body if present

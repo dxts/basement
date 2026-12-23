@@ -271,10 +271,6 @@ let client = Client::new(config);
 let opts = RequestOptions::new()
     .skip_batch_error();
 
-// Include purchase ticket
-let opts = RequestOptions::new()
-    .with_purchase_ticket();
-
 // No authentication
 let opts = RequestOptions::new()
     .no_credential();
@@ -294,7 +290,6 @@ The library handles these Cloudreve error codes:
 - `40073` - Lock conflict (file locked by another user)
 - `40076` - Stale version
 - `40081` - Batch operation not fully completed
-- `40083` - Purchase required
 - `40087` - Domain not licensed
 - `40088` - Anonymous access denied
 

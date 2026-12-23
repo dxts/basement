@@ -11,9 +11,6 @@ pub trait SiteApi {
 
     /// Get captcha
     async fn get_captcha(&self) -> ApiResult<CaptchaResponse>;
-
-    /// Create abuse report
-    async fn create_abuse_report(&self, request: &CreateAbuseReportService) -> ApiResult<()>;
 }
 
 #[async_trait]
@@ -29,14 +26,5 @@ impl SiteApi for Client {
     async fn get_captcha(&self) -> ApiResult<CaptchaResponse> {
         self.get("/site/captcha", RequestOptions::new().no_credential())
             .await
-    }
-
-    async fn create_abuse_report(&self, request: &CreateAbuseReportService) -> ApiResult<()> {
-        self.post(
-            "/site/abuse",
-            request,
-            RequestOptions::new().no_credential(),
-        )
-        .await
     }
 }

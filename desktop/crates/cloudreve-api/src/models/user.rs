@@ -1,4 +1,3 @@
-use crate::models::common::PaginationResults;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -16,8 +15,6 @@ pub struct User {
     pub created_at: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub preferred_theme: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub credit: Option<i32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub anonymous: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -140,9 +137,6 @@ pub struct UserSettings {
     pub passkeys: Option<Vec<Passkey>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub login_activity: Option<Vec<LoginActivity>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub storage_packs: Option<Vec<StoragePack>>,
-    pub credit: i32,
     pub disable_view_sync: bool,
     pub share_links_in_profile: ShareLinksInProfileLevel,
 }
@@ -183,8 +177,6 @@ pub struct PatchUserSetting {
 pub enum OpenIDProvider {
     #[serde(rename = "0")]
     Logto = 0,
-    #[serde(rename = "1")]
-    QQ = 1,
     #[serde(rename = "2")]
     OIDC = 2,
 }
@@ -221,53 +213,6 @@ pub struct LoginActivity {
     pub webdav: bool,
 }
 
-/// Storage pack information
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct StoragePack {
-    pub name: String,
-    pub active_since: String,
-    pub expire_at: String,
-    pub size: i64,
-}
-
-/// Credit change log entry
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
-pub struct CreditChangeLog {
-    pub changed_at: String,
-    pub diff: i32,
-    pub reason: String,
-}
-
-/// Credit change log response
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
-pub struct CreditChangeLogResponse {
-    pub changes: Vec<CreditChangeLog>,
-    pub pagination: PaginationResults,
-}
-
-/// Get credit log service parameters
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
-pub struct GetCreditLogService {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub page_size: Option<i32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub order_by: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub order_direction: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub next_page_token: Option<String>,
-}
-
-/// Sign up request
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SignUpService {
-    pub email: String,
-    pub password: String,
-    pub language: String,
-    #[serde(flatten)]
-    pub captcha: Option<HashMap<String, serde_json::Value>>,
-}
-
 /// Send reset email request
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SendResetEmailService {
@@ -294,7 +239,6 @@ pub mod group_permission {
     pub const WEBDAV_PROXY: i32 = 6;
     pub const SHARE_DOWNLOAD: i32 = 7;
     pub const SHARE_FREE: i32 = 8;
-    pub const REMOTE_DOWNLOAD: i32 = 9;
     pub const RELOCATE: i32 = 10;
     pub const REDIRECTED_SOURCE: i32 = 11;
     pub const ADVANCE_DELETE: i32 = 12;

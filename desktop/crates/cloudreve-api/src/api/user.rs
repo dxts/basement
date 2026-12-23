@@ -25,15 +25,6 @@ pub trait UserApi {
     /// Update user settings
     async fn patch_user_settings(&self, settings: &PatchUserSetting) -> ApiResult<()>;
 
-    /// Get credit change log
-    async fn get_credit_log(
-        &self,
-        params: &GetCreditLogService,
-    ) -> ApiResult<CreditChangeLogResponse>;
-
-    /// Sign up a new user
-    async fn sign_up(&self, request: &SignUpService) -> ApiResult<()>;
-
     /// Send password reset email
     async fn send_reset_email(&self, request: &SendResetEmailService) -> ApiResult<()>;
 
@@ -95,44 +86,6 @@ impl UserApi for Client {
     async fn patch_user_settings(&self, settings: &PatchUserSetting) -> ApiResult<()> {
         self.patch("/user/setting", settings, RequestOptions::new())
             .await
-    }
-
-    async fn get_credit_log(
-        &self,
-        params: &GetCreditLogService,
-    ) -> ApiResult<CreditChangeLogResponse> {
-        // Build query string from params
-        let mut query_params = vec![];
-        if let Some(page_size) = params.page_size {
-            query_params.push(format!("page_size={}", page_size));
-        }
-        if let Some(order_by) = &params.order_by {
-            query_params.push(format!("order_by={}", order_by));
-        }
-        if let Some(order_direction) = &params.order_direction {
-            query_params.push(format!("order_direction={}", order_direction));
-        }
-        if let Some(next_page_token) = &params.next_page_token {
-            query_params.push(format!("next_page_token={}", next_page_token));
-        }
-
-        let query = if query_params.is_empty() {
-            String::new()
-        } else {
-            format!("?{}", query_params.join("&"))
-        };
-
-        self.get(&format!("/user/credit/log{}", query), RequestOptions::new())
-            .await
-    }
-
-    async fn sign_up(&self, request: &SignUpService) -> ApiResult<()> {
-        self.post(
-            "/user/register",
-            request,
-            RequestOptions::new().no_credential(),
-        )
-        .await
     }
 
     async fn send_reset_email(&self, request: &SendResetEmailService) -> ApiResult<()> {
