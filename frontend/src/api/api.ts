@@ -19,7 +19,6 @@ import {
   GetSettingService,
   GroupEnt,
   HomepageSummary,
-  UpdateInfo,
   ListEntityResponse,
   ListFileResponse,
   ListOAuthClientResponse,
@@ -1627,18 +1626,6 @@ export function sendReset(uid: string, req: ResetPasswordService): ThunkResponse
         },
       ),
     );
-  };
-}
-
-export function getServerUpdateInfo(): ThunkResponse<UpdateInfo> {
-  return async (dispatch, _getState) => {
-    return await dispatch(send(`/admin/tool/update`, { method: "GET" }, { ...defaultOpts }));
-  };
-}
-
-export function applyServerUpdate(): ThunkResponse<UpdateInfo> {
-  return async (dispatch, _getState) => {
-    return await dispatch(send(`/admin/tool/update`, { method: "POST" }, { ...defaultOpts }));
   };
 }
 
