@@ -119,11 +119,11 @@ export async function account(c) {
 
   assert.equal(server.version, c.version);
   assert.equal(server.isPro, false);
-  assert.equal(server.auth.register_enabled, true);
+  assert.equal(typeof server.auth, "object");
 
   prove(
     "server info",
-    "Exact backend version and its enabled registration capability are inspected through the consolidated auth option",
+    "Exact backend version and its login capabilities are inspected through the consolidated auth option",
     "auth",
   );
 
@@ -143,13 +143,8 @@ export async function account(c) {
   c.secret(email, password, changed);
 
   const auth = new Authentication(c.fixture.endpoint, fetch);
-  const registration = await auth.register({ email, password });
 
-  assert.equal(
-    registration.status,
-    "active",
-    "Account fixture needs registration enabled and activation disabled",
-  );
+  await c.support.createUser(email, password);
 
   let oracle = await loginSdk(c.fixture.endpoint, email, password);
   const user = await oracle.account.me();

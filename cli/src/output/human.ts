@@ -259,8 +259,6 @@ const success: Record<string, string> = {
   "share revoke": "Share access revoked.",
   "link revoke": "Direct link revoked.",
   "webdav revoke": "WebDAV account revoked.",
-  "job cancel": "Cancellation requested.",
-  "job select": "Download selection saved.",
   "account passkey delete": "Passkey deleted.",
   "account grant revoke": "Application access revoked.",
   "transfer forget": "Transfer record forgotten.",
@@ -593,13 +591,10 @@ export function renderHuman(command: string, data: unknown, options: HumanOption
         ...properties(row, ["password", "readonly", "proxy", "disable_sys_files", "created_at"]),
       ]);
     case "job list":
-    case "job create":
       return (
         table(
           ["ID", "TYPE", "STATUS", "CREATED"],
-          list(command === "job list" ? row.tasks : data).map((item) =>
-            values(item, ["id", "type", "status", "created_at"]),
-          ),
+          list(row.tasks).map((item) => values(item, ["id", "type", "status", "created_at"])),
           "No jobs.",
         ) + pagination(row)
       );
@@ -608,34 +603,13 @@ export function renderHuman(command: string, data: unknown, options: HumanOption
     case "archive extract": {
       const summary = object(row.summary);
       const props = object(summary.props);
-      const download = object(props.download);
 
-      return (
-        details("Job", [
-          ...properties(row, ["id", "type", "status", "created_at", "updated_at", "error"]),
-          ["Phase", summary.phase],
-          ["Source", path(props.src)],
-          ["Destination", path(props.dst)],
-          ["Download", download.name],
-          [
-            "Downloaded",
-            download.downloaded === undefined ? undefined : humanBytes(download.downloaded),
-          ],
-          ["Total", download.total === undefined ? undefined : humanBytes(download.total)],
-        ]) +
-        (Array.isArray(download.files)
-          ? table(
-              ["INDEX", "NAME", "SIZE", "SELECTED"],
-              list(download.files).map((item) => [
-                item.index,
-                item.name,
-                humanBytes(item.size),
-                item.selected,
-              ]),
-              "No download files.",
-            )
-          : "")
-      );
+      return details("Job", [
+        ...properties(row, ["id", "type", "status", "created_at", "updated_at", "error"]),
+        ["Phase", summary.phase],
+        ["Source", path(props.src)],
+        ["Destination", path(props.dst)],
+      ]);
     }
 
     case "watch":

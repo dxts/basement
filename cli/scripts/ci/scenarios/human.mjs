@@ -38,15 +38,7 @@ export function humanRunner(c) {
   const read = async (path, args = [], options = {}) =>
     (await c.run(path, args, { ...options, json: true, capture: false })).data;
 
-  const taskList = async () => {
-    const pages = await Promise.all(
-      ["general", "downloading", "downloaded"].map((category) =>
-        read("job list", ["--category", category]),
-      ),
-    );
-
-    return pages.flatMap((page) => page.tasks);
-  };
+  const taskList = async () => (await read("job list", ["--category", "general"])).tasks;
 
   return async (path, args = [], options = {}) => {
     // Existing negative assertions inspect structured errors; these are not gallery samples.
@@ -64,7 +56,7 @@ export function humanRunner(c) {
       before = (await read("webdav list")).accounts;
     }
 
-    if (["job create", "archive create", "archive extract"].includes(path)) {
+    if (["archive create", "archive extract"].includes(path)) {
       before = await taskList();
     }
 
@@ -116,7 +108,6 @@ export function humanRunner(c) {
       }));
     } else if (before) {
       const expectedType = {
-        "job create": "remote_download",
         "archive create": "create_archive",
         "archive extract": "extract_archive",
       }[path];
@@ -136,7 +127,7 @@ export function humanRunner(c) {
       const unique = [...new Map(created.map((item) => [item.id, item])).values()];
 
       assert.equal(unique.length, 1, "CLI mutation must create exactly one owned job");
-      result.data = path === "job create" ? unique : unique[0];
+      result.data = unique[0];
     }
 
     return result;

@@ -19,11 +19,6 @@ it("preserves the account failure while exercising real SDK session cleanup", as
   const { Profile } = await import("@cloudreve/sdk/profile");
   const user = { id: "isolated", nickname: "Fixture" };
 
-  vi.spyOn(Authentication.prototype, "register").mockResolvedValue({
-    status: "active",
-    user,
-  });
-
   vi.spyOn(Authentication.prototype, "password").mockResolvedValue({
     kind: "authenticated",
     session: {
@@ -50,7 +45,7 @@ it("preserves the account failure while exercising real SDK session cleanup", as
             data: {
               version: "4.18.0",
               isPro: false,
-              auth: { register_enabled: true },
+              auth: { login_captcha: false },
             },
           };
         }
@@ -81,6 +76,7 @@ it("preserves the account failure while exercising real SDK session cleanup", as
         version: "4.18.0",
         fixture: { endpoint: "http://localhost:43111" },
         sdk: { account: { me: async () => ({ id: "primary" }) } },
+        support: { createUser: vi.fn(async () => ({ id: "isolated" })) },
       });
 
       if (failCleanup) {

@@ -576,13 +576,7 @@ export function createProgram(
     job
       .command("list")
       .description("List jobs")
-      .addOption(
-        new Option("--category <category>", "Job category").choices([
-          "general",
-          "downloading",
-          "downloaded",
-        ]),
-      )
+      .addOption(new Option("--category <category>", "Job category").choices(["general"]))
       .option("--cursor <token>", "Next page"),
     control.job_list,
   );
@@ -590,22 +584,6 @@ export function createProgram(
   bind(
     job.command("view <id>").description("Inspect job").option("--type <type>", "Job type"),
     control.job_view,
-  );
-
-  bind(
-    job
-      .command("cancel <id>")
-      .description("Cancel remote download")
-      .option("--yes", "Confirm cancellation"),
-    control.job_cancel,
-  );
-
-  bind(
-    job
-      .command("select <id>")
-      .description("Select remote-download members")
-      .requiredOption("--indices <indices>", "Comma-separated indexes"),
-    control.job_select,
   );
 
   const archive = root.command("archive").description("Manage archive workflows");
@@ -652,21 +630,6 @@ export function createProgram(
       integer,
     ),
     explorer.search,
-  );
-
-  bind(
-    job
-      .command("create <destination>")
-      .description("Create remote URL/torrent download jobs")
-      .addOption(
-        new Option("--sources-stdin", "Read JSON URL array without credentials in argv").conflicts(
-          "torrent",
-        ),
-      )
-      .addOption(
-        new Option("--torrent <path>", "Existing remote torrent file").conflicts("sourcesStdin"),
-      ),
-    explorer.createDownload,
   );
 
   bind(

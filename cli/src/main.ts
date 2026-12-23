@@ -45,7 +45,6 @@ export function validate(inv: Invocation): void {
       "secrets-stdin",
       "share-password-stdin",
       "link-stdin",
-      "sources-stdin",
     ].filter((k) => inv.flags[k]).length + (inv.flags.input === "-" ? 1 : 0);
 
   if (count > 1) {

@@ -40,20 +40,14 @@ const share = {
 
 const job = {
   id: "j1",
-  type: "remote_download",
+  type: "create_archive",
   status: "processing",
   created_at: "2026-09-15",
   summary: {
-    phase: "downloading",
+    phase: "compress_files",
     props: {
       src: file.path,
-      dst: "cloudreve://my/Inbox",
-      download: {
-        name: "Manual",
-        downloaded: 1024,
-        total: 4096,
-        files: [{ index: 2, name: "manual.pdf", size: 4096, selected: true }],
-      },
+      dst: "cloudreve://my/Inbox/manual.zip",
     },
   },
 };
@@ -113,7 +107,6 @@ const fixtures: Record<string, unknown> = {
     online: true,
   },
   edit: file,
-  "job create": [job],
   "job list": { tasks: [job], pagination: { next_token: "next" } },
   "job view": job,
   "link create": [{ file_url: "https://files.example/a", link: "https://files.example/f/a" }],
@@ -287,7 +280,6 @@ describe("human command presentation", () => {
       "link create",
       "webdav list",
       "job list",
-      "job create",
       "transfer list",
       "account passkey list",
       "account grant list",
@@ -303,12 +295,6 @@ describe("human command presentation", () => {
     expect(renderHuman("transfer retry", { retried: 0, outcomes: [] })).toContain(
       "No failed transfers",
     );
-
-    expect(
-      renderHuman("job view", {
-        summary: { props: { download: { files: [] } } },
-      }),
-    ).toContain("No download files.");
 
     expect(renderHuman("job view", {})).toContain("Job");
     expect(renderHuman("unknown", undefined)).toBe("");

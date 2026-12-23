@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFile, writeFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { Authentication } from "@cloudreve/sdk/session";
 
 /** Two real users share one endpoint; every account selection is a fresh CLI process. */
 export async function accounts(c) {
@@ -24,9 +23,7 @@ export async function accounts(c) {
 
   c.secret(email, password);
 
-  const auth = new Authentication(c.fixture.endpoint, fetch);
-
-  assert.equal((await auth.register({ email, password })).status, "active");
+  await c.support.createUser(email, password);
 
   const before = await config();
 

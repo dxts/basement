@@ -240,27 +240,6 @@ export async function job_view(c: Context): Promise<unknown> {
   );
 }
 
-export async function job_cancel(c: Context): Promise<unknown> {
-  await c.confirm(`Cancel job ${arg(c.inv, 0)}`);
-
-  return (await c.backend()).jobs.cancel(
-    await (await c.backend()).jobs.get(arg(c.inv, 0), "remote_download", c.signal),
-  );
-}
-
-export async function job_select(c: Context): Promise<unknown> {
-  const selected = flag(c.inv, "indices").split(",").map(Number);
-
-  if (selected.some((n) => !Number.isSafeInteger(n) || n < 0)) {
-    throw new CliError("usage", "Indices must be nonnegative integers");
-  }
-
-  return (await c.backend()).jobs.selectFiles(
-    await (await c.backend()).jobs.get(arg(c.inv, 0), "remote_download", c.signal),
-    selected,
-  );
-}
-
 export async function archive_list(c: Context): Promise<unknown> {
   return (await c.backend()).jobs.archiveFiles(
     uri(c),

@@ -60,9 +60,17 @@ export async function services(io, fixture, sdk, images) {
   assert.equal(version.pkgVersion, images.search.version);
   assert.equal(search.revision, images.search.revision);
 
+  // Fixture accounts are created by the admin; self-registration does not exist.
+  const createUser = async (email, password) =>
+    request("/api/v4/admin/user", {
+      method: "PUT",
+      body: JSON.stringify({
+        user: { email, nick: email.split("@")[0], status: "active", group_users: 2, edges: {} },
+        password,
+      }),
+    });
+
   await set({
-    register_enabled: "1",
-    email_active: "0",
     fts_enabled: "1",
     fts_index_type: "meilisearch",
     fts_extractor_type: "tika",
@@ -78,6 +86,7 @@ export async function services(io, fixture, sdk, images) {
     search: search.endpoint,
     extractor: extractor.endpoint,
     set,
+    createUser,
     auxiliaries: [
       {
         name: "meilisearch",

@@ -1,6 +1,6 @@
 import { EntityType } from "@cloudreve/sdk/files";
 import type { Context } from "../composition.js";
-import { arg, numberFlag, stringArrayFlag } from "../input.js";
+import { arg, numberFlag } from "../input.js";
 import { remote, resolveOperand } from "../paths.js";
 import { watchLine } from "../output/streaming.js";
 import { webLocations } from "../output/links.js";
@@ -32,36 +32,6 @@ export async function search(c: Context) {
         ? offset + result.hits.length
         : null,
   };
-}
-
-export async function createDownload(c: Context) {
-  let sources: string[] | undefined;
-
-  if (c.inv.flags["sources-stdin"]) {
-    const text = (await c.io.input(262144)).toString();
-
-    sources = stringArrayFlag(
-      { command: c.inv.command, args: [], flags: { sources: text } },
-      "sources",
-    );
-  }
-
-  const torrent = c.inv.flags.torrent;
-
-  if (!!sources === !!torrent) {
-    throw new CliError("usage", "Choose URL sources on stdin or one remote torrent path");
-  }
-
-  return (await c.backend()).jobs.createDownload(
-    {
-      src: sources,
-      src_file: torrent
-        ? remote(String(torrent), String(c.inv.flags.cwd ?? "/my/")).toString()
-        : undefined,
-      dst: uri(c),
-    },
-    c.signal,
-  );
 }
 
 export async function watch(c: Context) {

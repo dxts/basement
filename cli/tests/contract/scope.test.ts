@@ -26,10 +26,7 @@ const expected = [
   "cp",
   "diagnostics",
   "edit",
-  "job cancel",
-  "job create",
   "job list",
-  "job select",
   "job view",
   "link create",
   "link list",
@@ -114,6 +111,9 @@ const retired = [
   "backup watch",
   "icon remove",
   "icon set",
+  "job cancel",
+  "job create",
+  "job select",
   "link download",
   "metadata typed-remove",
   "metadata typed-set",
@@ -147,7 +147,7 @@ const retired = [
   "viewer session",
 ] as const;
 
-it("exposes exactly the declared 75 command paths", () => {
+it("exposes exactly the declared 72 command paths", () => {
   expect(commandPaths().sort()).toEqual([...expected]);
 });
 

@@ -21,8 +21,6 @@ it("maps every portable control group to the public SDK", async () => {
     [["webdav", "revoke", "d", "--yes"], "webdav", "revoke"],
     [["job", "list"], "jobs", "list"],
     [["job", "view", "j"], "jobs", "get"],
-    [["job", "cancel", "j", "--yes"], "jobs", "cancel"],
-    [["job", "select", "j", "--indices", "1,2"], "jobs", "selectFiles"],
     [["archive", "list", "/my/a.zip"], "jobs", "archiveFiles"],
     [["archive", "create", "/my/a", "/my/a.zip"], "jobs", "archive"],
     [["archive", "extract", "/my/a.zip", "/my/"], "jobs", "archive"],
@@ -43,7 +41,7 @@ it("maps every portable control group to the public SDK", async () => {
 it("rejects invalid host inputs before SDK mutation", async () => {
   for (const args of [
     ["job", "list", "--category", "bad"],
-    ["job", "select", "j", "--indices=-1"],
+    ["job", "list", "--category", "downloading"],
     ["unknown"],
   ]) {
     await expect(async () => control(context(args).c)).rejects.toThrow();

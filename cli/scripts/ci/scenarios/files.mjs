@@ -435,10 +435,7 @@ export async function files(c) {
 
   const ownerAuth = new Authentication(c.fixture.endpoint, fetch);
 
-  assert.equal(
-    (await ownerAuth.register({ email: ownerEmail, password: ownerPassword })).status,
-    "active",
-  );
+  await c.support.createUser(ownerEmail, ownerPassword);
 
   const ownerLogin = await ownerAuth.password(ownerEmail, ownerPassword);
 

@@ -103,15 +103,12 @@ export function context(argv: string[] = []) {
     pins: vi.fn(async () => []),
     publicList: vi.fn(async () => ({ shares: [] })),
     revokeMany: vi.fn(),
-    createDownload: vi.fn(async () => [{ id: "job" }]),
     oauthApplication: vi.fn(async () => ({ id: "app" })),
     consentOAuth: vi.fn(async () => ({ code: "code", state: "state" })),
     searchUsers: vi.fn(async () => []),
     avatar: vi.fn(),
     archive: vi.fn(),
     archiveFiles: vi.fn(),
-    cancel: vi.fn(),
-    selectFiles: vi.fn(),
   });
 
   const b = {

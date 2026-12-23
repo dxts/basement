@@ -29,7 +29,7 @@ it("routes file controls to SDK and scopes destructive mutations", async () => {
   expect(remove.b.files.deleteVersion).not.toHaveBeenCalled();
 });
 
-it("reports explicit search continuation and accepts only unambiguous remote task sources", async () => {
+it("reports explicit search continuation", async () => {
   const x = context(["search", "phrase", "--offset", "2", "--json"]);
 
   x.b.files.fullTextSearch.mockResolvedValue({
@@ -51,38 +51,6 @@ it("reports explicit search continuation and accepts only unambiguous remote tas
   } as never);
 
   await dispatch(done.c);
-
-  const invalid = context(["job", "create", "/my/"]);
-
-  await expect(dispatch(invalid.c)).rejects.toThrow("Choose");
-  expect(invalid.b.jobs.createDownload).not.toHaveBeenCalled();
-
-  const urls = context(["job", "create", "/my/", "--sources-stdin"]);
-
-  urls.raw.io.input.mockResolvedValue(Buffer.from('["https://source.test/file?key=private"]'));
-  await dispatch(urls.c);
-
-  expect(urls.b.jobs.createDownload).toHaveBeenCalledWith(
-    {
-      src: ["https://source.test/file?key=private"],
-      src_file: undefined,
-      dst: "cloudreve://my/",
-    },
-    urls.c.signal,
-  );
-
-  const torrent = context(["job", "create", "/my/", "--torrent", "/my/a.torrent"]);
-
-  await dispatch(torrent.c);
-
-  expect(torrent.b.jobs.createDownload).toHaveBeenCalledWith(
-    {
-      src: undefined,
-      src_file: "cloudreve://my/a.torrent",
-      dst: "cloudreve://my/",
-    },
-    torrent.c.signal,
-  );
 });
 
 it("streams bounded watch records with caller-owned reconnect identity and closes the SDK iterator", async () => {
